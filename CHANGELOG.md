@@ -1,5 +1,13 @@
 # Changelog of Flus
 
+## unreleased
+
+### Migration notes
+
+Flus now refuses to fetch URLs pointing to private, loopback, link-local or otherwise reserved IP addresses (e.g. `127.0.0.1`, `192.168.1.1` or `169.254.169.254`).
+Hosts without a dot (e.g. `localhost` or Docker service names) are refused as well.
+If your instance fetches feeds or links from a private network, these requests will now fail.
+
 ## 2026-11-25 - v3.0.3
 
 ### Migration notes
