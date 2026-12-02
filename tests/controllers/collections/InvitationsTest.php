@@ -1,0 +1,391 @@
+<?php
+
+namespace App\controllers\collections;
+
+use App\forms;
+use App\models;
+use tests\factories\CollectionFactory;
+use tests\factories\TokenFactory;
+use tests\factories\UserFactory;
+
+class InvitationsTest extends \PHPUnit\Framework\TestCase
+{
+    use \Minz\Tests\ApplicationHelper;
+    use \Minz\Tests\CsrfHelper;
+    use \Minz\Tests\InitializerHelper;
+    use \Minz\Tests\MailerAsserts;
+    use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
+    use \tests\FakerHelper;
+    use \tests\LoginHelper;
+
+    public function testCreateCreatesInvitationAndSendsEmail(): void
+    {
+        $this->freeze();
+        /** @var string */
+        $username = $this->fake('username');
+        $user = $this->login([
+            'username' => $username,
+        ]);
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+            'name' => $collection_name,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => ' Camille@Example.org ',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseContains($response, 'Invitation sent to camille@example.org.');
+        $invitation = models\Invitation::take();
+        $this->assertNotNull($invitation);
+        $this->assertSame('camille@example.org', $invitation->email);
+        $this->assertSame($user->id, $invitation->user_id);
+        $this->assertSame($collection->id, $invitation->collection_id);
+        $this->assertNull($invitation->stream_id);
+        $this->assertSame(
+            \Minz\Time::fromNow(7, 'days')->getTimestamp(),
+            $invitation->expiredAt()->getTimestamp(),
+        );
+        $this->assertSame(1, models\SentEmail::count());
+        $this->assertEmailsCount(1);
+        $email = \Minz\Tests\Mailer::take();
+        $this->assertNotNull($email);
+        $this->assertEmailSubject($email, "{$username} invites you on Flus");
+        $this->assertEmailContainsTo($email, 'camille@example.org');
+        $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
+        $this->assertEmailContainsBody($email, 'invites you to access a collection');
+        $this->assertStringNotContainsString($collection_name, $email->Body);
+    }
+
+    public function testCreateWorksIfEmailMatchesAnAccountWithoutAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => $other_user->email,
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, "Invitation sent to {$other_user->email}.");
+        $this->assertSame(1, models\Invitation::count());
+        $this->assertEmailsCount(1);
+    }
+
+    public function testCreateWorksIfCollectionIsSharedWithWriteAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'write');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $invitation = models\Invitation::take();
+        $this->assertNotNull($invitation);
+        $this->assertSame($user->id, $invitation->user_id);
+    }
+
+    public function testCreateWorksIfAnExpiredInvitationExistsForTheEmail(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $this->createInvitation($user, $collection, 'camille@example.org', expired: true);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertSame(2, models\Invitation::count());
+        $this->assertEmailsCount(1);
+    }
+
+    public function testCreateWorksIfTheLimitWasReachedMoreThanADayAgo(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $yesterday = \Minz\Time::ago(25, 'hours');
+        foreach (range(1, 20) as $index) {
+            $sent_email = new models\SentEmail($user, 'invitation');
+            $sent_email->created_at = $yesterday;
+            $sent_email->save();
+        }
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertSame(1, models\Invitation::count());
+    }
+
+    public function testCreateRedirectsToLoginIfNotConnected(): void
+    {
+        $user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
+        $this->assertSame(0, models\Invitation::count());
+    }
+
+    public function testCreateFailsIfCollectionDoesNotExist(): void
+    {
+        $this->login();
+
+        $response = $this->appRun('POST', '/collections/not-an-id/invitations', [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $this->assertSame(0, models\Invitation::count());
+    }
+
+    public function testCreateFailsIfCollectionIsNotShared(): void
+    {
+        $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => true,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertSame(0, models\Invitation::count());
+    }
+
+    public function testCreateFailsIfCollectionIsSharedWithReadAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'read');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertSame(0, models\Invitation::count());
+    }
+
+    public function testCreateFailsIfCsrfIsInvalid(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => 'not the token',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'A security verification failed');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfUserIsNotValidated(): void
+    {
+        $user = $this->login([
+            'created_at' => \Minz\Time::now(),
+            'validated_at' => null,
+        ]);
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'You must validate your account before inviting people.');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfEmailIsInvalid(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'not an email',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'The address email is invalid.');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfEmailIsTheEmailOfTheUser(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => $user->email,
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'You can’t invite yourself.');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfAnInvitationIsAlreadyPending(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $this->createInvitation($user, $collection, 'camille@example.org');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'An invitation is already pending for this address.');
+        $this->assertSame(1, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfThePersonAlreadyHasAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $collection->shareWith($other_user, 'read');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => $other_user->email,
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'This person already has access.');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfThePersonIsTheOwner(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'write');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => $other_user->email,
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'This person already has access.');
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCreateFailsIfTheLimitPerDayIsReached(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        foreach (range(1, 20) as $index) {
+            $sent_email = new models\SentEmail($user, 'invitation');
+            $sent_email->save();
+        }
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'camille@example.org',
+            'csrf_token' => $this->csrfToken(forms\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains(
+            $response,
+            'You have reached the limit of 20 invitations per day. Try again tomorrow.'
+        );
+        $this->assertSame(0, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
+    private function createInvitation(
+        models\User $user,
+        models\Collection $collection,
+        string $email,
+        bool $expired = false,
+    ): models\Invitation {
+        $invitation = new models\Invitation($user, $collection);
+        $invitation->setEmail($email);
+
+        if ($expired) {
+            $token = TokenFactory::create([
+                'expired_at' => \Minz\Time::ago(1, 'day'),
+            ]);
+            $invitation->token = $token->token;
+        } else {
+            $invitation->initToken();
+        }
+
+        $invitation->save();
+
+        return $invitation;
+    }
+}

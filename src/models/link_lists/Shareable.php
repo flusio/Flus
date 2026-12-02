@@ -3,6 +3,7 @@
 namespace App\models\link_lists;
 
 use App\models\CollectionShare;
+use App\models\Invitation;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Sorter;
@@ -256,5 +257,15 @@ trait Shareable
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Return the valid invitations to the collection, sorted by email.
+     *
+     * @return Invitation[]
+     */
+    public function invitations(): array
+    {
+        return $this->memoize('invitations', fn (): array => Invitation::listValidByResource($this));
     }
 }

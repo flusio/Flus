@@ -335,6 +335,33 @@ CREATE TABLE collection_shares (
 CREATE UNIQUE INDEX idx_collection_shares ON collection_shares(user_id, collection_id);
 CREATE INDEX idx_collection_shares_collection_id ON collection_shares(collection_id);
 
+CREATE TABLE invitations (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL,
+    token TEXT NOT NULL REFERENCES tokens ON DELETE CASCADE ON UPDATE CASCADE,
+    email TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
+    collection_id TEXT REFERENCES collections ON DELETE CASCADE ON UPDATE CASCADE,
+    stream_id TEXT REFERENCES streams ON DELETE CASCADE ON UPDATE CASCADE,
+
+    CONSTRAINT invitations_resource_check CHECK ((collection_id IS NULL) <> (stream_id IS NULL))
+);
+
+CREATE UNIQUE INDEX idx_invitations_token ON invitations(token);
+CREATE INDEX idx_invitations_email ON invitations(email);
+CREATE INDEX idx_invitations_user_id ON invitations(user_id);
+CREATE INDEX idx_invitations_collection_id ON invitations(collection_id) WHERE collection_id IS NOT NULL;
+CREATE INDEX idx_invitations_stream_id ON invitations(stream_id) WHERE stream_id IS NOT NULL;
+
+CREATE TABLE sent_emails (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL,
+    type TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_sent_emails_user_id_type_created_at ON sent_emails(user_id, type, created_at);
+
 CREATE TABLE notes (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL,

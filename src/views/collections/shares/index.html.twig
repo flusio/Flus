@@ -12,6 +12,12 @@
             {% endif %}
         </p>
 
+        {{ include('invitations/_form.html.twig', {
+            url: url('invite to collection', { id: collection.id }),
+            form: invitation_form,
+            success: invitation_success ?? '',
+        }) }}
+
         <form method="post" action="{{ url('share collection', { id: collection.id }) }}" class="flow">
             {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
@@ -186,5 +192,7 @@
                 </ul>
             </div>
         {% endif %}
+
+        {{ include('invitations/_list.html.twig', { invitations: collection.invitations }) }}
     </div>
 {% endblock %}

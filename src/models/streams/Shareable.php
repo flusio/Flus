@@ -2,6 +2,7 @@
 
 namespace App\models\streams;
 
+use App\models\Invitation;
 use App\models\StreamShare;
 use App\models\User;
 use App\utils;
@@ -104,5 +105,15 @@ trait Shareable
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Return the valid invitations to the stream, sorted by email.
+     *
+     * @return Invitation[]
+     */
+    public function invitations(): array
+    {
+        return $this->memoize('invitations', fn (): array => Invitation::listValidByResource($this));
     }
 }

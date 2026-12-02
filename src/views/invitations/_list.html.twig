@@ -1,0 +1,31 @@
+{% types {
+    invitations: 'array',
+} %}
+
+{% if invitations %}
+    <div class="flow">
+        <h2 class="text--normal">{{ t('Pending invitations') }}</h2>
+
+        <ul class="list list--nostyle flow">
+            {% for invitation in invitations %}
+                <li class="cols cols--always cols--center cols--gap-small">
+                    <span class="text--secondary">
+                        {{ icon('avatar') }}
+                    </span>
+
+                    <div class="col--extend">
+                        <p class="text--bold text--break">
+                            {{ invitation.email }}
+                        </p>
+
+                        <p class="text--secondary text--small">
+                            <time datetime="{{ invitation.expiredAt | date_iso }}">
+                                {{ t('Expires on %s', [d(invitation.expiredAt, 'd MMM y')]) }}
+                            </time>
+                        </p>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

@@ -1,0 +1,28 @@
+{% extends 'mailers/base.html.twig' %}
+
+{% block logo %}
+    {{ include('mailers/_logo.html.twig', { cid: logo_cid }) }}
+{% endblock %}
+
+{% block body %}
+    <p>
+        {{ t('Hello,') }}
+    </p>
+
+    <p>
+        {% if is_collection %}
+            {{ t('%s invites you to access a collection on %s.', [inviter_username, app.brand]) }}
+        {% else %}
+            {{ t('%s invites you to access a stream on %s.', [inviter_username, app.brand]) }}
+        {% endif %}
+        {{ t('To accept or refuse the invitation, click on the following link:') }}<br />
+
+        <a href="{{ url_full('invitation', { token: token }) }}" style="word-break: break-all;">
+            {{ url_full('invitation', { token: token }) }}
+        </a>
+    </p>
+
+    <p>
+        {{ t('This invitation expires on %s.', [d(expired_at, 'd MMMM y')]) }}
+    </p>
+{% endblock %}

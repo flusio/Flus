@@ -1,0 +1,228 @@
+<?php
+
+namespace App\models;
+
+use App\utils;
+use Minz\Database;
+use Minz\Translatable;
+use Minz\Validable;
+
+/**
+ * An invitation sent by email to access a collection or a stream.
+ *
+ * @author  Marien Fressinaud <dev@marienfressinaud.fr>
+ * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
+ */
+#[Database\Table(name: 'invitations')]
+class Invitation
+{
+    use Database\Recordable;
+    use utils\Memoizer;
+    use Validable;
+
+    public const VALIDITY = [7, 'days'];
+
+    #[Database\Column]
+    public int $id;
+
+    #[Database\Column]
+    public \DateTimeImmutable $created_at;
+
+    #[Database\Column]
+    public string $token;
+
+    #[Database\Column]
+    #[Validable\Presence(
+        message: new Translatable('The address email is required.'),
+    )]
+    #[Validable\Email(
+        message: new Translatable('The address email is invalid.'),
+    )]
+    public string $email = '';
+
+    #[Database\Column]
+    public string $user_id;
+
+    #[Database\Column]
+    public ?string $collection_id = null;
+
+    #[Database\Column]
+    public ?string $stream_id = null;
+
+    public function __construct(User $user, Collection|Stream $resource)
+    {
+        $this->setUser($user);
+        $this->setResource($resource);
+    }
+
+    /**
+     * Return the user who sent the invitation.
+     */
+    public function user(): User
+    {
+        return $this->memoize('user', fn (): User => User::require($this->user_id));
+    }
+
+    public function setUser(User $user): void
+    {
+        $this->user_id = $user->id;
+        $this->memoizeValue('user', $user);
+    }
+
+    /**
+     * Return the collection or the stream the invitation gives access to.
+     */
+    public function resource(): Collection|Stream
+    {
+        return $this->memoize('resource', function (): Collection|Stream {
+            if ($this->collection_id) {
+                return Collection::require($this->collection_id);
+            }
+
+            if ($this->stream_id) {
+                return Stream::require($this->stream_id);
+            }
+
+            throw new \LogicException("Invitation {$this->id} has neither collection nor stream.");
+        });
+    }
+
+    public function setResource(Collection|Stream $resource): void
+    {
+        if ($resource instanceof Collection) {
+            $this->collection_id = $resource->id;
+        } else {
+            $this->stream_id = $resource->id;
+        }
+        $this->memoizeValue('resource', $resource);
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->email = \Minz\Email::sanitize($email);
+    }
+
+    /**
+     * Generate a new token for the invitation.
+     *
+     * The token is saved, but the invitation is not.
+     */
+    public function initToken(): void
+    {
+        [$number, $unit] = self::VALIDITY;
+        $token = new Token($number, $unit);
+        $token->save();
+
+        $this->token = $token->token;
+        $this->memoizeValue('token', $token);
+    }
+
+    /**
+     * Return the token of the invitation.
+     */
+    private function tokenModel(): Token
+    {
+        return $this->memoize('token', fn (): Token => Token::require($this->token));
+    }
+
+    /**
+     * Return the date when the invitation expires.
+     */
+    public function expiredAt(): \DateTimeImmutable
+    {
+        return $this->tokenModel()->expired_at;
+    }
+
+    /**
+     * Return the valid invitations of the given resource, sorted by email.
+     *
+     * @return self[]
+     */
+    public static function listValidByResource(Collection|Stream $resource): array
+    {
+        $resource_column = self::resourceColumn($resource);
+
+        $sql = <<<SQL
+            SELECT i.*
+            FROM invitations i, tokens t
+
+            WHERE i.token = t.token
+            AND i.{$resource_column} = :resource_id
+            AND t.expired_at > :now
+            AND t.invalidated_at IS NULL
+
+            ORDER BY i.email
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':resource_id' => $resource->id,
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
+        ]);
+
+        $invitations = self::fromDatabaseRows($statement->fetchAll());
+
+        if (!$invitations) {
+            return [];
+        }
+
+        $tokens = Token::listBy([
+            'token' => array_column($invitations, 'token'),
+        ]);
+        $tokens_by_values = array_column($tokens, null, 'token');
+
+        foreach ($invitations as $invitation) {
+            $invitation->memoizeValue('token', $tokens_by_values[$invitation->token]);
+        }
+
+        return $invitations;
+    }
+
+    /**
+     * Return whether a valid invitation exists for the given email and
+     * resource.
+     */
+    public static function existsValidByEmailAndResource(string $email, Collection|Stream $resource): bool
+    {
+        $resource_column = self::resourceColumn($resource);
+
+        $sql = <<<SQL
+            SELECT EXISTS (
+                SELECT 1
+                FROM invitations i, tokens t
+
+                WHERE i.token = t.token
+                AND i.email = :email
+                AND i.{$resource_column} = :resource_id
+                AND t.expired_at > :now
+                AND t.invalidated_at IS NULL
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':email' => $email,
+            ':resource_id' => $resource->id,
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
+        ]);
+
+        return (bool) $statement->fetchColumn();
+    }
+
+    /**
+     * Return the column of the invitations table referencing the given
+     * resource.
+     *
+     * @return 'collection_id'|'stream_id'
+     */
+    private static function resourceColumn(Collection|Stream $resource): string
+    {
+        if ($resource instanceof Collection) {
+            return 'collection_id';
+        } else {
+            return 'stream_id';
+        }
+    }
+}

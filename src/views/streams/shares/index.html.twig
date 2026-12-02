@@ -12,6 +12,12 @@
             {% endif %}
         </p>
 
+        {{ include('invitations/_form.html.twig', {
+            url: url('invite to stream', { id: stream.id }),
+            form: invitation_form,
+            success: invitation_success ?? '',
+        }) }}
+
         <form method="post" action="{{ url('share stream', { id: stream.id }) }}" class="flow">
             {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
@@ -89,5 +95,7 @@
                 </ul>
             </div>
         {% endif %}
+
+        {{ include('invitations/_list.html.twig', { invitations: stream.invitations }) }}
     </div>
 {% endblock %}

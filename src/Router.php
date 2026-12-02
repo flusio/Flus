@@ -32,6 +32,9 @@ class Router
 
         $router->addRoute('GET', '/altcha', 'Altcha#show', 'altcha');
 
+        // Invitations
+        $router->addRoute('GET', '/invitations/:token', 'Invitations#show', 'invitation');
+
         // Registration
         $router->addRoute('GET', '/registration', 'Registrations#new', 'registration');
         $router->addRoute('POST', '/registration', 'Registrations#create', 'create user');
@@ -176,6 +179,12 @@ class Router
         );
         $router->addRoute('POST', '/collections/:id/unshare', 'collections/Shares#delete', 'unshare collection');
         $router->addRoute('POST', '/collections/:id/leave', 'collections/Shares#leave', 'leave collection');
+        $router->addRoute(
+            'POST',
+            '/collections/:id/invitations',
+            'collections/Invitations#create',
+            'invite to collection',
+        );
 
         $router->addRoute('GET', '/read', 'Read#index', 'read list');
         $router->addRoute('GET', '/read/later', 'ReadLater#index', 'read later');
@@ -322,6 +331,7 @@ class Router
         $router->addRoute('POST', '/streams/:id/share', 'streams/Shares#create', 'share stream');
         $router->addRoute('POST', '/streams/:id/unshare', 'streams/Shares#delete', 'unshare stream');
         $router->addRoute('POST', '/streams/:id/leave', 'streams/Shares#leave', 'leave stream');
+        $router->addRoute('POST', '/streams/:id/invitations', 'streams/Invitations#create', 'invite to stream');
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');
