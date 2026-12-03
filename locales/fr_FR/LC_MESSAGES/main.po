@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-03 22:14+0100\n"
-"PO-Revision-Date: 2026-12-03 22:15+0100\n"
+"POT-Creation-Date: 2026-12-03 23:02+0100\n"
+"PO-Revision-Date: 2026-12-03 23:02+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -64,12 +64,12 @@ msgstr "Liens wallabag"
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
 
-#: controllers/Invitations.php:89
+#: controllers/Invitations.php:120
 #, php-format
 msgid "You now have access to “%s”."
 msgstr "Vous avez désormais accès à « %s »."
 
-#: controllers/Invitations.php:139
+#: controllers/Invitations.php:171
 msgid "The invitation has been refused."
 msgstr "L’invitation a été refusée."
 
@@ -107,7 +107,7 @@ msgstr "Invitation envoyée à %s."
 msgid "Invitation sent again to %s."
 msgstr "Invitation envoyée à nouveau à %s."
 
-#: controllers/collections/Shares.php:259
+#: controllers/collections/Shares.php:267
 #, php-format
 msgid "You left the collection “%s”."
 msgstr "Vous avez quitté la collection « %s »."
@@ -267,12 +267,12 @@ msgid "You already have configured a Mastodon account."
 msgstr "Vous avez déjà configuré un compte Mastodon."
 
 #: forms/security/AskResetPassword.php:22 models/Invitation.php:37
-#: models/User.php:56
+#: models/User.php:57
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
 #: forms/security/AskResetPassword.php:25 models/Invitation.php:40
-#: models/User.php:59
+#: models/User.php:60
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
 
@@ -480,19 +480,19 @@ msgstr "Le nom est obligatoire."
 msgid "The label must be less than {max} characters."
 msgstr "Le nom doit faire moins de {max} caractères."
 
-#: models/User.php:62
+#: models/User.php:63
 msgid "An account already exists with this email address."
 msgstr "Un compte existe déjà avec cette adresse courriel."
 
-#: models/User.php:68
+#: models/User.php:69
 msgid "The username is required."
 msgstr "Le nom d’utilisateur·ice est obligatoire."
 
-#: models/User.php:72
+#: models/User.php:73
 msgid "The username must be less than {max} characters."
 msgstr "Le nom d’utilisateur·ice ne doit pas faire plus de {max} caractères."
 
-#: models/User.php:76
+#: models/User.php:77
 msgid "The username cannot contain the character ‘@’."
 msgstr "Le nom d’utilisateur·ice ne doit pas contenir le caractère ‘@’."
 
@@ -1347,7 +1347,7 @@ msgstr "La personne recevra un courriel pour accepter l’invitation."
 msgid "Pending invitations"
 msgstr "Invitations en attente"
 
-#: views/invitations/_list.html.twig:23
+#: views/invitations/_list.html.twig:23 views/invitations/index.html.twig:42
 #, php-format
 msgid "Expires on %s"
 msgstr "Expire le %s"
@@ -1378,6 +1378,44 @@ msgid "The link of the invitation email will no longer work. Are you sure?"
 msgstr ""
 "Le lien du courriel d’invitation ne fonctionnera plus. Êtes-vous sur·e ?"
 
+#: views/invitations/index.html.twig:3 views/invitations/index.html.twig:12
+msgid "Invitations"
+msgstr "Invitations"
+
+#: views/invitations/index.html.twig:17
+msgid ""
+"You must validate your account to see the invitations sent to your email "
+"address."
+msgstr ""
+"Vous devez valider votre compte pour voir les invitations envoyées à votre "
+"adresse e-mail."
+
+#: views/invitations/index.html.twig:23 views/my/account/show.html.twig:25
+msgid "Validate your account"
+msgstr "Valider votre compte"
+
+#: views/invitations/index.html.twig:34 views/invitations/show.html.twig:19
+#, php-format
+msgid "%s invites you to access the collection “%s”."
+msgstr "%s vous invite à accéder à la collection « %s »."
+
+#: views/invitations/index.html.twig:36 views/invitations/show.html.twig:21
+#, php-format
+msgid "%s invites you to access the stream “%s”."
+msgstr "%s vous invite à accéder au fil « %s »."
+
+#: views/invitations/index.html.twig:49 views/invitations/show.html.twig:47
+msgid "Refuse"
+msgstr "Refuser"
+
+#: views/invitations/index.html.twig:58 views/invitations/show.html.twig:55
+msgid "Accept"
+msgstr "Accepter"
+
+#: views/invitations/index.html.twig:69
+msgid "No pending invitations."
+msgstr "Aucune invitation en attente."
+
 #: views/invitations/invalid.html.twig:3 views/invitations/invalid.html.twig:6
 msgid "Invalid invitation"
 msgstr "Échec d’invitation"
@@ -1389,16 +1427,6 @@ msgstr "Cette invitation n’est plus valable."
 #: views/invitations/show.html.twig:3 views/invitations/show.html.twig:15
 msgid "Invitation"
 msgstr "Invitation"
-
-#: views/invitations/show.html.twig:19
-#, php-format
-msgid "%s invites you to access the collection “%s”."
-msgstr "%s vous invite à accéder à la collection « %s »."
-
-#: views/invitations/show.html.twig:21
-#, php-format
-msgid "%s invites you to access the stream “%s”."
-msgstr "%s vous invite à accéder au fil « %s »."
 
 #: views/invitations/show.html.twig:26
 #, php-format
@@ -1414,14 +1442,6 @@ msgstr "Créer un compte"
 msgid "Log in"
 msgstr "Connexion"
 
-#: views/invitations/show.html.twig:47
-msgid "Refuse"
-msgstr "Refuser"
-
-#: views/invitations/show.html.twig:55
-msgid "Accept"
-msgstr "Accepter"
-
 #: views/invitations/show.html.twig:64
 #, php-format
 msgid ""
@@ -1432,7 +1452,7 @@ msgstr ""
 "l’adresse à laquelle l’invitation a été envoyée."
 
 #: views/invitations/show.html.twig:71
-#: views/layouts/_header-connected.html.twig:148
+#: views/layouts/_header-connected.html.twig:159
 msgid "Log out"
 msgstr "Se déconnecter"
 
@@ -1545,26 +1565,31 @@ msgid "Menu of %s"
 msgstr "Menu de %s"
 
 #: views/layouts/_header-connected.html.twig:108
+#, php-format
+msgid "Invitations (%d)"
+msgstr "Invitations (%d)"
+
+#: views/layouts/_header-connected.html.twig:119
 #: views/my/profile/edit.html.twig:3
 msgid "Profile"
 msgstr "Profil"
 
-#: views/layouts/_header-connected.html.twig:116
+#: views/layouts/_header-connected.html.twig:127
 #: views/my/preferences/edit.html.twig:3 views/my/preferences/edit.html.twig:11
 #: views/my/preferences/edit.html.twig:15
 msgid "Preferences"
 msgstr "Préférences"
 
-#: views/layouts/_header-connected.html.twig:123
+#: views/layouts/_header-connected.html.twig:134
 msgid "Account & data"
 msgstr "Compte & données"
 
-#: views/layouts/_header-connected.html.twig:132 views/pages/addons.html.twig:3
+#: views/layouts/_header-connected.html.twig:143 views/pages/addons.html.twig:3
 #: views/pages/addons.html.twig:11 views/pages/addons.html.twig:15
 msgid "Add-ons"
 msgstr "Extensions"
 
-#: views/layouts/_header-connected.html.twig:139 views/support/show.html.twig:3
+#: views/layouts/_header-connected.html.twig:150 views/support/show.html.twig:3
 #: views/support/show.html.twig:11 views/support/show.html.twig:15
 msgid "Help & support"
 msgstr "Aide & support"
@@ -2490,10 +2515,6 @@ msgstr "Aperçu du compte"
 #, php-format
 msgid "You are registered since %s."
 msgstr "Vous êtes inscrit‧e depuis le %s."
-
-#: views/my/account/show.html.twig:25
-msgid "Validate your account"
-msgstr "Valider votre compte"
 
 #: views/my/account/show.html.twig:31
 msgid "You have a <strong>free subscription</strong>! 😊"

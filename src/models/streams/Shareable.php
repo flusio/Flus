@@ -3,6 +3,7 @@
 namespace App\models\streams;
 
 use App\models\Invitation;
+use App\models\invitations\Preloader as InvitationsPreloader;
 use App\models\StreamShare;
 use App\models\User;
 use App\utils;
@@ -114,6 +115,12 @@ trait Shareable
      */
     public function invitations(): array
     {
-        return $this->memoize('invitations', fn (): array => Invitation::listValidByResource($this));
+        return $this->memoize('invitations', function (): array {
+            $invitations = Invitation::listValidByResource($this);
+
+            InvitationsPreloader::for($invitations)->tokens();
+
+            return $invitations;
+        });
     }
 }

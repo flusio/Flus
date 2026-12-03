@@ -33,6 +33,7 @@ class Router
         $router->addRoute('GET', '/altcha', 'Altcha#show', 'altcha');
 
         // Invitations
+        $router->addRoute('GET', '/invitations', 'Invitations#index', 'invitations');
         $router->addRoute('GET', '/invitations/:token', 'Invitations#show', 'invitation');
         $router->addRoute('POST', '/invitations/:token/accept', 'Invitations#accept', 'accept invitation');
         $router->addRoute('POST', '/invitations/:token/refuse', 'Invitations#refuse', 'refuse invitation');

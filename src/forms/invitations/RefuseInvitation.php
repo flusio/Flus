@@ -3,6 +3,7 @@
 namespace App\forms\invitations;
 
 use App\forms\BaseForm;
+use App\forms\traits;
 
 /**
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
@@ -10,4 +11,5 @@ use App\forms\BaseForm;
  */
 class RefuseInvitation extends BaseForm
 {
+    use traits\Redirectable;
 }

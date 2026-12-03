@@ -19,6 +19,95 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     use \tests\FakerHelper;
     use \tests\LoginHelper;
 
+    public function testIndexListsTheInvitationsSentToTheUser(): void
+    {
+        $this->login([
+            'email' => 'alix@example.org',
+        ]);
+        $inviter = UserFactory::create();
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $collection_name,
+        ]);
+        /** @var string */
+        $stream_name = $this->fake('words', 3, true);
+        $stream = StreamFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $stream_name,
+        ]);
+        /** @var string */
+        $other_collection_name = $this->fake('words', 3, true);
+        $other_collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $other_collection_name,
+        ]);
+        /** @var string */
+        $expired_collection_name = $this->fake('words', 3, true);
+        $expired_collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $expired_collection_name,
+        ]);
+        InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
+        InvitationFactory::invite($inviter, 'alix@example.org', to: $stream);
+        InvitationFactory::invite($inviter, 'charlie@example.org', to: $other_collection);
+        InvitationFactory::invite($inviter, 'alix@example.org', to: $expired_collection, expired: true);
+
+        $response = $this->appRun('GET', '/invitations');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'invitations/index.html.twig');
+        $this->assertResponseContains($response, $collection_name);
+        $this->assertResponseContains($response, $stream_name);
+        $this->assertResponseNotContains($response, $other_collection_name);
+        $this->assertResponseNotContains($response, $expired_collection_name);
+    }
+
+    public function testIndexRendersAMessageIfThereIsNoInvitation(): void
+    {
+        $this->login([
+            'email' => 'alix@example.org',
+        ]);
+
+        $response = $this->appRun('GET', '/invitations');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'No pending invitations.');
+    }
+
+    public function testIndexDoesNotListTheInvitationsIfUserIsNotValidated(): void
+    {
+        $this->login([
+            'email' => 'alix@example.org',
+            'created_at' => \Minz\Time::now(),
+            'validated_at' => null,
+        ]);
+        $inviter = UserFactory::create();
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $collection_name,
+        ]);
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('GET', '/invitations');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'You must validate your account to see the invitations');
+        $this->assertResponseNotContains($response, $collection_name);
+        $this->assertResponseNotContains($response, $invitation->token);
+    }
+
+    public function testIndexRedirectsToLoginIfNotConnected(): void
+    {
+        $response = $this->appRun('GET', '/invitations');
+
+        $redirect_to = urlencode('/invitations');
+        $this->assertResponseCode($response, 302, "/login?redirect_to={$redirect_to}");
+    }
+
     public function testShowRendersCorrectly(): void
     {
         $this->login([
@@ -349,6 +438,26 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($collection->sharedWith($user));
         $this->assertFalse(models\Invitation::exists($invitation->id));
         $this->assertFalse(models\Token::exists($invitation->token));
+    }
+
+    public function testRefuseRedirectsToRedirectTo(): void
+    {
+        $this->login([
+            'email' => 'alix@example.org',
+        ]);
+        $inviter = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+        ]);
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/invitations/{$invitation->token}/refuse", [
+            'redirect_to' => '/invitations',
+            'csrf_token' => $this->csrfToken(forms\invitations\RefuseInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/invitations');
+        $this->assertFalse(models\Invitation::exists($invitation->id));
     }
 
     public function testRefuseFailsIfEmailDoesNotMatch(): void

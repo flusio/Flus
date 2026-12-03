@@ -1,6 +1,5 @@
 .layout__content--error {
     display: flex;
-    width: 100%;
     padding-top: var(--space-large);
 
     flex: 1;

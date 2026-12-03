@@ -1,0 +1,73 @@
+{% extends 'layouts/simple.html.twig' %}
+
+{% block title %}{{ t('Invitations') }}{% endblock %}
+{% block canonical %}{{ url_full('invitations') }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'invitations' }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="flow flow--large">
+        <h1 class="text--center">{{ t('Invitations') }}</h1>
+
+        {% if not app.user.isEmailValidated() %}
+            <div>
+                {{ include('alerts/_info.html.twig', {
+                    message: t('You must validate your account to see the invitations sent to your email address.'),
+                }) }}
+            </div>
+
+            <p class="text--center">
+                <a class="button" href="{{ url('account validation') }}">
+                    {{ t('Validate your account') }}
+                </a>
+            </p>
+        {% elseif invitations %}
+            <ul class="list list--nostyle flow">
+                {% for invitation in invitations %}
+                    {% set resource = invitation.resource %}
+
+                    <li class="panel panel--rounded flow">
+                        <p>
+                            {% if invitation.collection_id %}
+                                {{ t('%s invites you to access the collection “%s”.', [invitation.user.username, resource.name]) }}
+                            {% else %}
+                                {{ t('%s invites you to access the stream “%s”.', [invitation.user.username, resource.name]) }}
+                            {% endif %}
+                        </p>
+
+                        <p class="text--secondary text--small">
+                            <time datetime="{{ invitation.expiredAt | date_iso }}">
+                                {{ t('Expires on %s', [d(invitation.expiredAt, 'd MMM y')]) }}
+                            </time>
+                        </p>
+
+                        <div class="stack stack--gap-small">
+                            <form method="post" action="{{ url('refuse invitation', { token: invitation.token }) }}">
+                                <button type="submit">
+                                    {{ t('Refuse') }}
+                                </button>
+
+                                <input type="hidden" name="redirect_to" value="{{ url('invitations') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token('invitations\\RefuseInvitation') }}">
+                            </form>
+
+                            <form method="post" action="{{ url('accept invitation', { token: invitation.token }) }}">
+                                <button type="submit" class="button--primary">
+                                    {{ t('Accept') }}
+                                </button>
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token('invitations\\AcceptInvitation') }}">
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text--center text--secondary">
+                {{ t('No pending invitations.') }}
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

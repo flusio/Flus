@@ -20,6 +20,37 @@ use Minz\Template\TwigExtension;
 class Invitations extends BaseController
 {
     /**
+     * List the valid invitations sent to the email of the current user.
+     *
+     * @response 200
+     *     On success.
+     *
+     * @throws auth\MissingCurrentUserError
+     *     If the user is not connected.
+     */
+    public function index(): Response
+    {
+        $user = auth\CurrentUser::require();
+
+        $invitations = [];
+        // The invitations are listed only if the email of the user is validated.
+        // Otherwise, anyone could create an account with the email of someone
+        // else, and see who invites them and to what.
+        if ($user->isEmailValidated()) {
+            $invitations = $user->receivedInvitations();
+
+            models\invitations\Preloader::for($invitations)
+                ->tokens()
+                ->users()
+                ->resources();
+        }
+
+        return Response::ok('invitations/index.html.twig', [
+            'invitations' => $invitations,
+        ]);
+    }
+
+    /**
      * Show an invitation to accept or refuse.
      *
      * If the user is not connected, the page invites them to log in or to
@@ -101,12 +132,13 @@ class Invitations extends BaseController
      * Refuse an invitation.
      *
      * @request_param string token
+     * @request_param string redirect_to
      * @request_param string csrf_token
      *
      * @response 302 /invitations/:token
      * @flash error
      *     If the CSRF token is invalid.
-     * @response 302 /
+     * @response 302 :redirect_to
      * @flash notification.success
      *     On success.
      *
@@ -138,7 +170,7 @@ class Invitations extends BaseController
 
         utils\Notification::success(_('The invitation has been refused.'));
 
-        return Response::redirect('home');
+        return Response::found($form->redirect_to);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\models\link_lists;
 
 use App\models\CollectionShare;
 use App\models\Invitation;
+use App\models\invitations\Preloader as InvitationsPreloader;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Sorter;
@@ -266,7 +267,13 @@ trait Shareable
      */
     public function invitations(): array
     {
-        return $this->memoize('invitations', fn (): array => Invitation::listValidByResource($this));
+        return $this->memoize('invitations', function (): array {
+            $invitations = Invitation::listValidByResource($this);
+
+            InvitationsPreloader::for($invitations)->tokens();
+
+            return $invitations;
+        });
     }
 
     /**

@@ -150,6 +150,36 @@ class Invitation
     }
 
     /**
+     * Set the token of the invitation without querying the database.
+     *
+     * @see invitations\Preloader::tokens
+     */
+    public function preloadToken(Token $token): void
+    {
+        $this->memoizeValue('token', $token);
+    }
+
+    /**
+     * Set the user who sent the invitation without querying the database.
+     *
+     * @see invitations\Preloader::users
+     */
+    public function preloadUser(User $user): void
+    {
+        $this->memoizeValue('user', $user);
+    }
+
+    /**
+     * Set the resource of the invitation without querying the database.
+     *
+     * @see invitations\Preloader::resources
+     */
+    public function preloadResource(Collection|Stream $resource): void
+    {
+        $this->memoizeValue('resource', $resource);
+    }
+
+    /**
      * Return whether the invitation has been sent to the email of the given
      * user.
      */
@@ -264,22 +294,61 @@ class Invitation
             ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
         ]);
 
-        $invitations = self::fromDatabaseRows($statement->fetchAll());
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
 
-        if (!$invitations) {
-            return [];
-        }
+    /**
+     * Return the valid invitations sent to the given email.
+     *
+     * @return self[]
+     */
+    public static function listValidByEmail(string $email): array
+    {
+        $sql = <<<SQL
+            SELECT i.*
+            FROM invitations i, tokens t
 
-        $tokens = Token::listBy([
-            'token' => array_column($invitations, 'token'),
+            WHERE i.token = t.token
+            AND i.email = :email
+            AND t.expired_at > :now
+            AND t.invalidated_at IS NULL
+
+            ORDER BY i.created_at DESC, i.id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':email' => $email,
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
         ]);
-        $tokens_by_values = array_column($tokens, null, 'token');
 
-        foreach ($invitations as $invitation) {
-            $invitation->memoizeValue('token', $tokens_by_values[$invitation->token]);
-        }
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
 
-        return $invitations;
+    /**
+     * Return the number of valid invitations sent to the given email.
+     */
+    public static function countValidByEmail(string $email): int
+    {
+        $sql = <<<SQL
+            SELECT COUNT(*)
+            FROM invitations i, tokens t
+
+            WHERE i.token = t.token
+            AND i.email = :email
+            AND t.expired_at > :now
+            AND t.invalidated_at IS NULL
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':email' => $email,
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
+        ]);
+
+        return intval($statement->fetchColumn());
     }
 
     /**

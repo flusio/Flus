@@ -26,6 +26,7 @@ class User
     use users\HasCollections;
     use users\HasFeatureFlags;
     use users\HasFollows;
+    use users\HasInvitations;
     use users\HasJournal;
     use users\HasLinks;
     use users\HasMastodonAccount;
