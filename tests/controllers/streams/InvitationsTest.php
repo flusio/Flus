@@ -4,6 +4,7 @@ namespace App\controllers\streams;
 
 use App\forms;
 use App\models;
+use tests\factories\InvitationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -28,16 +29,16 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
-        $this->assertResponseContains($response, 'Invitation sent to camille@example.org.');
+        $this->assertResponseContains($response, 'Invitation sent to alix@example.org.');
         $invitation = models\Invitation::take();
         $this->assertNotNull($invitation);
-        $this->assertSame('camille@example.org', $invitation->email);
+        $this->assertSame('alix@example.org', $invitation->email);
         $this->assertSame($user->id, $invitation->user_id);
         $this->assertSame($stream->id, $invitation->stream_id);
         $this->assertNull($invitation->collection_id);
@@ -45,7 +46,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertEmailsCount(1);
         $email = \Minz\Tests\Mailer::take();
         $this->assertNotNull($email);
-        $this->assertEmailContainsTo($email, 'camille@example.org');
+        $this->assertEmailContainsTo($email, 'alix@example.org');
         $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
         $this->assertEmailContainsBody($email, 'invites you to access a stream');
         $this->assertStringNotContainsString($stream_name, $email->Body);
@@ -59,8 +60,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
@@ -72,8 +73,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->login();
 
         $response = $this->appRun('POST', '/streams/not-an-id/invitations', [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 404);
@@ -90,8 +91,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 403);
@@ -108,8 +109,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $stream->shareWith($user);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 403);
@@ -122,14 +123,11 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $stream = StreamFactory::create([
             'user_id' => $user->id,
         ]);
-        $invitation = new models\Invitation($user, $stream);
-        $invitation->setEmail('camille@example.org');
-        $invitation->initToken();
-        $invitation->save();
+        InvitationFactory::invite($user, 'alix@example.org', to: $stream);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -149,7 +147,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
             'email' => $other_user->email,
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);

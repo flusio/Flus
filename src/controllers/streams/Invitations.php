@@ -44,7 +44,7 @@ class Invitations extends BaseController
 
         auth\Access::require($user, 'update', $stream);
 
-        $form = new forms\Invite(
+        $form = new forms\invitations\Invite(
             model: new models\Invitation($user, $stream),
         );
         $form->handleRequest($request);
@@ -78,7 +78,7 @@ class Invitations extends BaseController
             'form' => new forms\streams\ShareStream(options: [
                 'stream' => $stream,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             'invitation_success' => TwigExtension::translate('Invitation sent to %s.', [
                 $invitation->email,
             ]),

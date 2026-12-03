@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-02 22:59+0100\n"
-"PO-Revision-Date: 2026-12-02 23:02+0100\n"
+"POT-Creation-Date: 2026-12-03 20:58+0100\n"
+"PO-Revision-Date: 2026-12-03 21:00+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -63,6 +63,15 @@ msgstr "Liens wallabag"
 #: cli/Wallabag.php:92
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
+
+#: controllers/Invitations.php:90
+#, php-format
+msgid "You now have access to “%s”."
+msgstr "Vous avez désormais accès à « %s »."
+
+#: controllers/Invitations.php:140
+msgid "The invitation has been refused."
+msgstr "L’invitation a été refusée."
 
 #: controllers/Links.php:369
 #, php-format
@@ -139,30 +148,6 @@ msgstr ""
 #: forms/Exportation.php:49
 msgid "You already have an ongoing exportation."
 msgstr "Vous avez déjà une exportation en cours."
-
-#: forms/Invite.php:34
-msgid "You must validate your account before inviting people."
-msgstr "Vous devez valider votre compte avant d’inviter des personnes."
-
-#: forms/Invite.php:55
-#, php-format
-msgid ""
-"You have reached the limit of %d invitations per day. Try again tomorrow."
-msgstr ""
-"Vous avez atteint la limite de %d invitations par jour. Essayez à nouveau "
-"demain."
-
-#: forms/Invite.php:78
-msgid "You can’t invite yourself."
-msgstr "Vous ne pouvez pas vous inviter vous-même."
-
-#: forms/Invite.php:89
-msgid "An invitation is already pending for this address."
-msgstr "Une invitation est déjà en attente pour cette adresse."
-
-#: forms/Invite.php:100
-msgid "This person already has access."
-msgstr "Cette personne a déjà accès."
 
 #: forms/Login.php:51 forms/security/AskResetPassword.php:45
 msgid "We can’t find any account with this email address."
@@ -246,6 +231,30 @@ msgstr "Aucun flux valide n’a été détecté à cette adresse."
 #: forms/importations/OpmlImportation.php:91
 msgid "You already have an ongoing OPML importation."
 msgstr "Vous avez déjà une importation OPML en cours."
+
+#: forms/invitations/Invite.php:35
+msgid "You must validate your account before inviting people."
+msgstr "Vous devez valider votre compte avant d’inviter des personnes."
+
+#: forms/invitations/Invite.php:56
+#, php-format
+msgid ""
+"You have reached the limit of %d invitations per day. Try again tomorrow."
+msgstr ""
+"Vous avez atteint la limite de %d invitations par jour. Essayez à nouveau "
+"demain."
+
+#: forms/invitations/Invite.php:79
+msgid "You can’t invite yourself."
+msgstr "Vous ne pouvez pas vous inviter vous-même."
+
+#: forms/invitations/Invite.php:90
+msgid "An invitation is already pending for this address."
+msgstr "Une invitation est déjà en attente pour cette adresse."
+
+#: forms/invitations/Invite.php:101
+msgid "This person already has access."
+msgstr "Cette personne a déjà accès."
 
 #: forms/links/RepairLink.php:68
 msgid "You already have a link with this URL."
@@ -1094,7 +1103,7 @@ msgstr "Vous n’avez pas les permissions nécessaires pour accéder à cette pa
 
 #: views/errors/forbidden.html.twig:18
 #: views/errors/internal_server_error.html.twig:18
-#: views/errors/not_found.html.twig:18
+#: views/errors/not_found.html.twig:18 views/invitations/invalid.html.twig:14
 msgid "Back to the home page"
 msgstr "Retour à la page d’accueil"
 
@@ -1336,6 +1345,55 @@ msgstr "Invitations en attente"
 msgid "Expires on %s"
 msgstr "Expire le %s"
 
+#: views/invitations/invalid.html.twig:3 views/invitations/invalid.html.twig:6
+msgid "Invalid invitation"
+msgstr "Échec d’invitation"
+
+#: views/invitations/invalid.html.twig:9
+msgid "This invitation is no longer valid."
+msgstr "Cette invitation n’est plus valable."
+
+#: views/invitations/show.html.twig:3 views/invitations/show.html.twig:15
+msgid "Invitation"
+msgstr "Invitation"
+
+#: views/invitations/show.html.twig:19
+#, php-format
+msgid "%s invites you to access the collection “%s”."
+msgstr "%s vous invite à accéder à la collection « %s »."
+
+#: views/invitations/show.html.twig:21
+#, php-format
+msgid "%s invites you to access the stream “%s”."
+msgstr "%s vous invite à accéder au fil « %s »."
+
+#: views/invitations/show.html.twig:26
+#, php-format
+msgid "This invitation has been sent to %s."
+msgstr "Cette invitation a été envoyée à %s."
+
+#: views/invitations/show.html.twig:33
+msgid "Refuse"
+msgstr "Refuser"
+
+#: views/invitations/show.html.twig:41
+msgid "Accept"
+msgstr "Accepter"
+
+#: views/invitations/show.html.twig:50
+#, php-format
+msgid ""
+"You are logged in with the address %s. You must log in with the address that "
+"the invitation was sent to."
+msgstr ""
+"Vous êtes connecté·e avec l’adresse %s. Vous devez vous connecter avec "
+"l’adresse à laquelle l’invitation a été envoyée."
+
+#: views/invitations/show.html.twig:57
+#: views/layouts/_header-connected.html.twig:148
+msgid "Log out"
+msgstr "Se déconnecter"
+
 #: views/journal/_popup_actions.html.twig:21 views/sources/show.html.twig:238
 #: views/streams/_popup_actions.html.twig:28
 msgid "Mark all as read"
@@ -1481,10 +1539,6 @@ msgstr "Extensions"
 #: views/support/show.html.twig:11 views/support/show.html.twig:15
 msgid "Help & support"
 msgstr "Aide & support"
-
-#: views/layouts/_header-connected.html.twig:148
-msgid "Log out"
-msgstr "Se déconnecter"
 
 #: views/layouts/_header-disconnected.html.twig:26
 msgid "Language"

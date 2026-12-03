@@ -134,6 +134,93 @@ class Invitation
     }
 
     /**
+     * Return whether the invitation has been sent to the email of the given
+     * user.
+     */
+    public function isSentTo(User $user): bool
+    {
+        return $this->email === $user->email;
+    }
+
+    /**
+     * Give the user a read access to the resource, and remove the invitation.
+     *
+     * As the invitation proves that the user owns the email address, the
+     * email of the user is validated if it was not.
+     *
+     * @throws \LogicException
+     *     If the invitation has not been sent to the user.
+     */
+    public function accept(User $user): void
+    {
+        if (!$this->isSentTo($user)) {
+            throw new \LogicException("Invitation {$this->id} has not been sent to user {$user->id}.");
+        }
+
+        $resource = $this->resource();
+
+        if ($resource instanceof Collection) {
+            if (!$user->isOwningCollection($resource) && !$resource->sharedWith($user)) {
+                $resource->shareWith($user, 'read');
+            }
+        } else {
+            if (!$user->isOwningStream($resource) && !$resource->sharedWith($user)) {
+                $resource->shareWith($user);
+            }
+        }
+
+        if (!$user->isEmailValidated()) {
+            $user->validateEmail();
+            $user->save();
+        }
+
+        $this->remove();
+    }
+
+    /**
+     * Delete the invitation, along with its token.
+     */
+    public function remove(): bool
+    {
+        // Deleting the token delete the invitation in cascade.
+        return Token::delete($this->token);
+    }
+
+    /**
+     * Return the invitation matching the given token.
+     *
+     * @throws InvalidInvitationError
+     *     If the token is unknown, expired or invalidated.
+     */
+    public static function requireValidByToken(string $token): self
+    {
+        $sql = <<<SQL
+            SELECT i.*
+            FROM invitations i, tokens t
+
+            WHERE i.token = t.token
+            AND i.token = :token
+            AND t.expired_at > :now
+            AND t.invalidated_at IS NULL
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':token' => $token,
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
+        ]);
+
+        $result = $statement->fetch();
+
+        if (!is_array($result)) {
+            throw new InvalidInvitationError('The invitation is invalid.');
+        }
+
+        return self::fromDatabaseRow($result);
+    }
+
+    /**
      * Return the valid invitations of the given resource, sorted by email.
      *
      * @return self[]

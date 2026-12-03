@@ -5,7 +5,7 @@ namespace App\controllers\collections;
 use App\forms;
 use App\models;
 use tests\factories\CollectionFactory;
-use tests\factories\TokenFactory;
+use tests\factories\InvitationFactory;
 use tests\factories\UserFactory;
 
 class InvitationsTest extends \PHPUnit\Framework\TestCase
@@ -35,16 +35,16 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => ' Camille@Example.org ',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => ' Alix@Example.org ',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
-        $this->assertResponseContains($response, 'Invitation sent to camille@example.org.');
+        $this->assertResponseContains($response, 'Invitation sent to alix@example.org.');
         $invitation = models\Invitation::take();
         $this->assertNotNull($invitation);
-        $this->assertSame('camille@example.org', $invitation->email);
+        $this->assertSame('alix@example.org', $invitation->email);
         $this->assertSame($user->id, $invitation->user_id);
         $this->assertSame($collection->id, $invitation->collection_id);
         $this->assertNull($invitation->stream_id);
@@ -57,7 +57,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $email = \Minz\Tests\Mailer::take();
         $this->assertNotNull($email);
         $this->assertEmailSubject($email, "{$username} invites you on Flus");
-        $this->assertEmailContainsTo($email, 'camille@example.org');
+        $this->assertEmailContainsTo($email, 'alix@example.org');
         $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
         $this->assertEmailContainsBody($email, 'invites you to access a collection');
         $this->assertStringNotContainsString($collection_name, $email->Body);
@@ -73,7 +73,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
             'email' => $other_user->email,
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
@@ -92,8 +92,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $collection->shareWith($user, 'write');
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
@@ -108,11 +108,11 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $collection = CollectionFactory::create([
             'user_id' => $user->id,
         ]);
-        $this->createInvitation($user, $collection, 'camille@example.org', expired: true);
+        InvitationFactory::invite($user, 'alix@example.org', to: $collection, expired: true);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
@@ -134,8 +134,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         }
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 200);
@@ -150,8 +150,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
@@ -163,8 +163,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->login();
 
         $response = $this->appRun('POST', '/collections/not-an-id/invitations', [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 404);
@@ -181,8 +181,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 403);
@@ -199,8 +199,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $collection->shareWith($user, 'read');
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 403);
@@ -215,7 +215,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
+            'email' => 'alix@example.org',
             'csrf_token' => 'not the token',
         ]);
 
@@ -236,8 +236,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -255,7 +255,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
             'email' => 'not an email',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -273,7 +273,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
             'email' => $user->email,
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -288,11 +288,11 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $collection = CollectionFactory::create([
             'user_id' => $user->id,
         ]);
-        $this->createInvitation($user, $collection, 'camille@example.org');
+        InvitationFactory::invite($user, 'alix@example.org', to: $collection);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -312,7 +312,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
             'email' => $other_user->email,
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -332,7 +332,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
             'email' => $other_user->email,
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -353,8 +353,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         }
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
-            'email' => 'camille@example.org',
-            'csrf_token' => $this->csrfToken(forms\Invite::class),
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
         $this->assertResponseCode($response, 400);
@@ -364,28 +364,5 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         );
         $this->assertSame(0, models\Invitation::count());
         $this->assertEmailsCount(0);
-    }
-
-    private function createInvitation(
-        models\User $user,
-        models\Collection $collection,
-        string $email,
-        bool $expired = false,
-    ): models\Invitation {
-        $invitation = new models\Invitation($user, $collection);
-        $invitation->setEmail($email);
-
-        if ($expired) {
-            $token = TokenFactory::create([
-                'expired_at' => \Minz\Time::ago(1, 'day'),
-            ]);
-            $invitation->token = $token->token;
-        } else {
-            $invitation->initToken();
-        }
-
-        $invitation->save();
-
-        return $invitation;
     }
 }

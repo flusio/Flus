@@ -34,6 +34,8 @@ class Router
 
         // Invitations
         $router->addRoute('GET', '/invitations/:token', 'Invitations#show', 'invitation');
+        $router->addRoute('POST', '/invitations/:token/accept', 'Invitations#accept', 'accept invitation');
+        $router->addRoute('POST', '/invitations/:token/refuse', 'Invitations#refuse', 'refuse invitation');
 
         // Registration
         $router->addRoute('GET', '/registration', 'Registrations#new', 'registration');

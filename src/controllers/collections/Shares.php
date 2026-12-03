@@ -40,7 +40,7 @@ class Shares extends BaseController
             'form' => new forms\collections\ShareCollection(options: [
                 'collection' => $collection,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -81,7 +81,7 @@ class Shares extends BaseController
             return Response::badRequest('collections/shares/index.html.twig', [
                 'collection' => $collection,
                 'form' => $form,
-                'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -94,7 +94,7 @@ class Shares extends BaseController
             'form' => new forms\collections\ShareCollection(options: [
                 'collection' => $collection,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -144,7 +144,7 @@ class Shares extends BaseController
                 'form' => new forms\collections\ShareCollection(options: [
                     'collection' => $collection,
                 ]),
-                'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -158,7 +158,7 @@ class Shares extends BaseController
             'form' => new forms\collections\ShareCollection(options: [
                 'collection' => $collection,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -198,7 +198,7 @@ class Shares extends BaseController
                 'form' => new forms\collections\ShareCollection(options: [
                     'collection' => $collection,
                 ]),
-                'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -211,7 +211,7 @@ class Shares extends BaseController
             'form' => new forms\collections\ShareCollection(options: [
                 'collection' => $collection,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 

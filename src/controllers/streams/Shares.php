@@ -40,7 +40,7 @@ class Shares extends BaseController
             'form' => new forms\streams\ShareStream(options: [
                 'stream' => $stream,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 
@@ -80,7 +80,7 @@ class Shares extends BaseController
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
                 'form' => $form,
-                'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -93,7 +93,7 @@ class Shares extends BaseController
             'form' => new forms\streams\ShareStream(options: [
                 'stream' => $stream,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 
@@ -133,7 +133,7 @@ class Shares extends BaseController
                 'form' => new forms\streams\ShareStream(options: [
                     'stream' => $stream,
                 ]),
-                'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -146,7 +146,7 @@ class Shares extends BaseController
             'form' => new forms\streams\ShareStream(options: [
                 'stream' => $stream,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $stream)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 

@@ -45,7 +45,7 @@ class Invitations extends BaseController
         auth\Access::require($user, 'update', $collection);
 
         $invitation = new models\Invitation($user, $collection);
-        $form = new forms\Invite(model: $invitation);
+        $form = new forms\invitations\Invite(model: $invitation);
         $form->handleRequest($request);
 
         if (!$form->validate()) {
@@ -77,7 +77,7 @@ class Invitations extends BaseController
             'form' => new forms\collections\ShareCollection(options: [
                 'collection' => $collection,
             ]),
-            'invitation_form' => new forms\Invite(model: new models\Invitation($user, $collection)),
+            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             'invitation_success' => TwigExtension::translate('Invitation sent to %s.', [
                 $invitation->email,
             ]),
