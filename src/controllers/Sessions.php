@@ -20,6 +20,8 @@ class Sessions extends BaseController
     /**
      * Show the login form.
      *
+     * @request_param string email
+     *     The email to prefill the form with.
      * @request_param string redirect_to
      *
      * @response 302 :redirect_to
@@ -41,6 +43,7 @@ class Sessions extends BaseController
         }
 
         $form = new forms\Login([
+            'email' => $request->parameters->getString('email', ''),
             'redirect_to' => $redirect_to,
         ]);
 

@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-03 20:58+0100\n"
-"PO-Revision-Date: 2026-12-03 21:00+0100\n"
+"POT-Creation-Date: 2026-12-03 21:41+0100\n"
+"PO-Revision-Date: 2026-12-03 21:42+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -64,12 +64,12 @@ msgstr "Liens wallabag"
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
 
-#: controllers/Invitations.php:90
+#: controllers/Invitations.php:89
 #, php-format
 msgid "You now have access to “%s”."
 msgstr "Vous avez désormais accès à « %s »."
 
-#: controllers/Invitations.php:140
+#: controllers/Invitations.php:139
 msgid "The invitation has been refused."
 msgstr "L’invitation a été refusée."
 
@@ -157,7 +157,7 @@ msgstr "Nous ne trouvons pas de compte associé à cette adresse courriel."
 msgid "The password is incorrect."
 msgstr "Le mot de passe est incorrect."
 
-#: forms/Registration.php:50
+#: forms/Registration.php:51
 msgid "You must accept the terms of service."
 msgstr "Vous devez accepter les conditions générales d’utilisation."
 
@@ -1372,15 +1372,24 @@ msgstr "%s vous invite à accéder au fil « %s »."
 msgid "This invitation has been sent to %s."
 msgstr "Cette invitation a été envoyée à %s."
 
-#: views/invitations/show.html.twig:33
+#: views/invitations/show.html.twig:35
+msgid "Create an account"
+msgstr "Créer un compte"
+
+#: views/invitations/show.html.twig:40 views/sessions/new.html.twig:3
+#: views/sessions/new.html.twig:11 views/sessions/new.html.twig:16
+msgid "Log in"
+msgstr "Connexion"
+
+#: views/invitations/show.html.twig:47
 msgid "Refuse"
 msgstr "Refuser"
 
-#: views/invitations/show.html.twig:41
+#: views/invitations/show.html.twig:55
 msgid "Accept"
 msgstr "Accepter"
 
-#: views/invitations/show.html.twig:50
+#: views/invitations/show.html.twig:64
 #, php-format
 msgid ""
 "You are logged in with the address %s. You must log in with the address that "
@@ -1389,7 +1398,7 @@ msgstr ""
 "Vous êtes connecté·e avec l’adresse %s. Vous devez vous connecter avec "
 "l’adresse à laquelle l’invitation a été envoyée."
 
-#: views/invitations/show.html.twig:57
+#: views/invitations/show.html.twig:71
 #: views/layouts/_header-connected.html.twig:148
 msgid "Log out"
 msgstr "Se déconnecter"
@@ -3298,14 +3307,9 @@ msgstr ""
 msgid "Sign up"
 msgstr "S’inscrire"
 
-#: views/registrations/new.html.twig:194
+#: views/registrations/new.html.twig:196
 msgid "Already an account?"
 msgstr "Déjà un compte ?"
-
-#: views/sessions/new.html.twig:3 views/sessions/new.html.twig:11
-#: views/sessions/new.html.twig:16
-msgid "Log in"
-msgstr "Connexion"
 
 #: views/sessions/new.html.twig:55
 msgid "Password"

@@ -22,6 +22,9 @@ class Invitations extends BaseController
     /**
      * Show an invitation to accept or refuse.
      *
+     * If the user is not connected, the page invites them to log in or to
+     * create an account, to come back to the invitation then.
+     *
      * @request_param string token
      *
      * @response 200
@@ -29,15 +32,11 @@ class Invitations extends BaseController
      *
      * @throws models\InvalidInvitationError
      *     If the token is invalid.
-     * @throws auth\MissingCurrentUserError
-     *     If the user is not connected.
      */
     public function show(Request $request): Response
     {
         $token = $request->parameters->getString('token', '');
         $invitation = models\Invitation::requireValidByToken($token);
-
-        auth\CurrentUser::require();
 
         return Response::ok('invitations/show.html.twig', [
             'invitation' => $invitation,

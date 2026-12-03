@@ -85,8 +85,31 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseNotContains($response, "/invitations/{$invitation->token}/accept");
     }
 
-    public function testShowRedirectsToLoginIfNotConnected(): void
+    public function testShowProposesToLogInOrRegisterIfNotConnected(): void
     {
+        $inviter = UserFactory::create();
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'user_id' => $inviter->id,
+            'name' => $collection_name,
+        ]);
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('GET', "/invitations/{$invitation->token}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, $collection_name);
+        $redirect_to = urlencode("/invitations/{$invitation->token}");
+        $email = urlencode('alix@example.org');
+        $this->assertResponseContains($response, "/login?email={$email}&amp;redirect_to={$redirect_to}");
+        $this->assertResponseContains($response, "/registration?email={$email}&amp;redirect_to={$redirect_to}");
+        $this->assertResponseNotContains($response, "/invitations/{$invitation->token}/accept");
+    }
+
+    public function testShowDoesNotProposeToRegisterIfRegistrationsAreClosed(): void
+    {
+        \App\Configuration::$application['registrations_opened'] = false;
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
             'user_id' => $inviter->id,
@@ -95,8 +118,11 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $response = $this->appRun('GET', "/invitations/{$invitation->token}");
 
-        $redirect_to = urlencode("/invitations/{$invitation->token}");
-        $this->assertResponseCode($response, 302, "/login?redirect_to={$redirect_to}");
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, '/login?');
+        $this->assertResponseNotContains($response, '/registration?');
+
+        \App\Configuration::$application['registrations_opened'] = true;
     }
 
     public function testShowFailsIfTokenDoesNotExist(): void

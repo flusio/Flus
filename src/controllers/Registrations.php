@@ -22,6 +22,11 @@ class Registrations extends BaseController
     /**
      * Show the registration form.
      *
+     * @request_param string email
+     *     The email to prefill the form with.
+     * @request_param string redirect_to
+     *     The URL to redirect to once registered (onboarding by default).
+     *
      * @response 302 /
      *     If the user is connected.
      * @response 302 /login
@@ -29,7 +34,7 @@ class Registrations extends BaseController
      * @response 200
      *     On sucess.
      */
-    public function new(): Response
+    public function new(Request $request): Response
     {
         if (auth\CurrentUser::get()) {
             return Response::redirect('home');
@@ -39,7 +44,10 @@ class Registrations extends BaseController
             return Response::redirect('login');
         }
 
-        $form = new forms\Registration();
+        $form = new forms\Registration([
+            'email' => $request->parameters->getString('email', ''),
+            'redirect_to' => $request->parameters->getString('redirect_to', ''),
+        ]);
 
         $response = Response::ok('registrations/new.html.twig', [
             'form' => $form,
@@ -56,6 +64,7 @@ class Registrations extends BaseController
      * @request_param string password
      * @request_param bool accept_terms
      * @request_param string altcha
+     * @request_param string redirect_to
      * @request_param string csrf_token
      *
      * @response 302 /
@@ -64,8 +73,8 @@ class Registrations extends BaseController
      *     If the registrations are closed.
      * @response 400
      *     If at least one of the parameters is invalid.
-     * @response 302 /onboarding
-     *     On sucess.
+     * @response 302 :redirect_to
+     *     On success (/onboarding by default).
      */
     public function create(Request $request): Response
     {
@@ -107,7 +116,7 @@ class Registrations extends BaseController
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Users::class, 'sendAccountValidationEmail', $user->id);
 
-        $response = Response::redirect('onboarding');
+        $response = Response::found($form->redirect_to);
         auth\SessionCookie::set($response, $session);
         return $response;
     }

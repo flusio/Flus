@@ -26,7 +26,21 @@
             {{ t('This invitation has been sent to %s.', [invitation.email]) }}
         </p>
 
-        {% if can(app.user, 'accept', invitation) %}
+        {% if not app.user %}
+            {% set invitation_url = url('invitation', { token: invitation.token }) %}
+
+            <div class="stack stack--center stack--gap">
+                {% if app_configuration('registrations_opened') %}
+                    <a class="button button--big" href="{{ url('registration', { email: invitation.email, redirect_to: invitation_url }) }}">
+                        {{ t('Create an account') }}
+                    </a>
+                {% endif %}
+
+                <a class="button button--primary button--big" href="{{ url('login', { email: invitation.email, redirect_to: invitation_url }) }}">
+                    {{ t('Log in') }}
+                </a>
+            </div>
+        {% elseif can(app.user, 'accept', invitation) %}
             <div class="stack stack--gap stack--center">
                 <form method="post" action="{{ url('refuse invitation', { token: invitation.token }) }}">
                     <button type="submit" class="button--big">

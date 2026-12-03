@@ -87,6 +87,34 @@ class RegistrationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, '/onboarding');
     }
 
+    public function testCreateRedirectsToRedirectTo(): void
+    {
+        $response = $this->appRun('POST', '/registration', [
+            'csrf_token' => $this->csrfToken(forms\Registration::class),
+            'username' => $this->fake('name'),
+            'email' => $this->fake('email'),
+            'password' => $this->fake('password'),
+            'redirect_to' => '/about',
+        ]);
+
+        $this->assertSame(1, models\User::count());
+        $this->assertResponseCode($response, 302, '/about');
+    }
+
+    public function testCreateRedirectsToOnboardingIfRedirectToIsExternal(): void
+    {
+        $response = $this->appRun('POST', '/registration', [
+            'csrf_token' => $this->csrfToken(forms\Registration::class),
+            'username' => $this->fake('name'),
+            'email' => $this->fake('email'),
+            'password' => $this->fake('password'),
+            'redirect_to' => 'https://example.org',
+        ]);
+
+        $this->assertSame(1, models\User::count());
+        $this->assertResponseCode($response, 302, '/onboarding');
+    }
+
     public function testCreateCreatesARegistrationValidationToken(): void
     {
         $this->freeze();

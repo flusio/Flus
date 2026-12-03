@@ -186,6 +186,8 @@
                 {{ t('Sign up') }}
                 {{ icon('arrow-right') }}
             </button>
+
+            <input type="hidden" name="redirect_to" value="{{ form.redirect_to }}" />
         </form>
 
         {% if app_configuration('registrations_opened') %}

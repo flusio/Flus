@@ -17,6 +17,7 @@ class Registration extends BaseForm
 {
     use utils\Memoizer;
     use traits\Altcha;
+    use traits\Redirectable;
 
     #[Form\Field(bind: 'setUsername')]
     public string $username = '';
@@ -50,6 +51,11 @@ class Registration extends BaseForm
                 _('You must accept the terms of service.'),
             );
         }
+    }
+
+    public function defaultRedirectTo(): string
+    {
+        return \Minz\Url::for('onboarding');
     }
 
     public function mustCheckAltcha(): bool
