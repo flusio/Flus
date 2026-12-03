@@ -315,6 +315,33 @@ class Invitation
     }
 
     /**
+     * Delete the invitations sent by the given user to access the given
+     * resource, along with their tokens.
+     */
+    public static function deleteByUserAndResource(User $user, Collection|Stream $resource): bool
+    {
+        $resource_column = self::resourceColumn($resource);
+
+        // Deleting the tokens deletes the invitations in cascade.
+        $sql = <<<SQL
+            DELETE FROM tokens
+            WHERE token IN (
+                SELECT i.token
+                FROM invitations i
+                WHERE i.user_id = :user_id
+                AND i.{$resource_column} = :resource_id
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        return $statement->execute([
+            ':user_id' => $user->id,
+            ':resource_id' => $resource->id,
+        ]);
+    }
+
+    /**
      * Return the column of the invitations table referencing the given
      * resource.
      *

@@ -151,6 +151,12 @@ class Shares extends BaseController
         $collection_share = $form->model();
         $collection_share->save();
 
+        if ($collection_share->type === 'read') {
+            // The user can no longer manage the accesses, so their pending
+            // invitations must no longer give access to the collection.
+            $collection->deleteInvitationsOf($collection_share->user());
+        }
+
         models\link_lists\Preloader::for([$collection])->shares();
 
         return Response::ok('collections/shares/index.html.twig', [
@@ -203,6 +209,7 @@ class Shares extends BaseController
         }
 
         $collection->unshareWith($form->user());
+        $collection->deleteInvitationsOf($form->user());
 
         models\link_lists\Preloader::for([$collection])->shares();
 
@@ -254,6 +261,7 @@ class Shares extends BaseController
         }
 
         $collection->unshareWith($user);
+        $collection->deleteInvitationsOf($user);
 
         utils\Notification::success(TwigExtension::translate(
             'You left the collection “%s”.',

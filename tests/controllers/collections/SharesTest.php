@@ -6,6 +6,7 @@ use App\forms;
 use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
+use tests\factories\InvitationFactory;
 use tests\factories\UserFactory;
 
 class SharesTest extends \PHPUnit\Framework\TestCase
@@ -453,6 +454,28 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($collection->sharedWith($other_user, 'write'));
     }
 
+    public function testUpdateToReadAccessDeletesTheInvitationsOfTheUser(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $collection_share = $collection->shareWith($other_user, 'write');
+        $other_user_invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
+        $user_invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/shares/{$collection_share->id}", [
+            'type' => 'read',
+            'csrf_token' => $this->csrfToken(forms\collections\EditCollectionShare::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertFalse(models\Invitation::exists($other_user_invitation->id));
+        $this->assertFalse(models\Token::exists($other_user_invitation->token));
+        $this->assertTrue(models\Invitation::exists($user_invitation->id));
+    }
+
     public function testUpdateWorksIfCollectionIsSharedWithWriteAccess(): void
     {
         $user = $this->login();
@@ -649,6 +672,27 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($collection->sharedWith($other_user));
     }
 
+    public function testDeleteDeletesTheInvitationsOfTheUser(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $collection->shareWith($other_user, 'write');
+        $other_user_invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
+        $user_invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/unshare", [
+            'user_id' => $other_user->id,
+            'csrf_token' => $this->csrfToken(forms\collections\UnshareCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertFalse(models\Invitation::exists($other_user_invitation->id));
+        $this->assertTrue(models\Invitation::exists($user_invitation->id));
+    }
+
     public function testDeleteWorksIfCollectionIsSharedWithWriteAccess(): void
     {
         $user = $this->login();
@@ -810,6 +854,26 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($collection->sharedWith($user));
         $success = utils\Notification::popSuccess();
         $this->assertSame("You left the collection “{$name}”.", $success);
+    }
+
+    public function testLeaveDeletesTheInvitationsOfTheUser(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'write');
+        $user_invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+        $other_user_invitation = InvitationFactory::invite($other_user, 'charlie@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/leave", [
+            'csrf_token' => $this->csrfToken(forms\collections\LeaveCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 302);
+        $this->assertFalse(models\Invitation::exists($user_invitation->id));
+        $this->assertTrue(models\Invitation::exists($other_user_invitation->id));
     }
 
     public function testLeaveRedirectsToCollectionIfItIsPublic(): void

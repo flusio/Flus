@@ -268,4 +268,14 @@ trait Shareable
     {
         return $this->memoize('invitations', fn (): array => Invitation::listValidByResource($this));
     }
+
+    /**
+     * Delete the invitations to the collection sent by the given user.
+     */
+    public function deleteInvitationsOf(User $user): void
+    {
+        Invitation::deleteByUserAndResource($user, $this);
+
+        $this->unmemoize('invitations');
+    }
 }
