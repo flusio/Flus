@@ -4,6 +4,7 @@ namespace App\controllers\streams;
 
 use App\forms;
 use App\models;
+use App\utils;
 use tests\factories\InvitationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -175,5 +176,222 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'You must validate your account before inviting people.');
         $this->assertSame(0, models\Invitation::count());
         $this->assertEmailsCount(0);
+    }
+
+    public function testResendRenewsTokenAndSendsEmail(): void
+    {
+        $user = $this->login();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
+        $invitation = $invitation->reload();
+        $this->assertNotSame($previous_token, $invitation->token);
+        $this->assertFalse(models\Token::exists($previous_token));
+        $this->assertEmailsCount(1);
+    }
+
+    public function testResendFailsIfInvitationConcernsAnotherStream(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $other_stream = StreamFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendRedirectsToLoginIfNotConnected(): void
+    {
+        $user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfUserDoesNotOwnTheStream(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $stream->shareWith($user);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfUserIsNotValidated(): void
+    {
+        $user = $this->login([
+            'created_at' => \Minz\Time::now(),
+            'validated_at' => null,
+        ]);
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertSame('You must validate your account before inviting people.', $error);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfCsrfIsInvalid(): void
+    {
+        $user = $this->login();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => 'not the token',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertStringContainsString('A security verification failed', $error);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCancelDeletesInvitation(): void
+    {
+        $user = $this->login();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertFalse(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelFailsIfUserDoesNotOwnTheStream(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $stream->shareWith($user);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $stream);
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelRedirectsToLoginIfNotConnected(): void
+    {
+        $user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelFailsIfInvitationConcernsAnotherStream(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $other_stream = StreamFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_stream);
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelFailsIfCsrfIsInvalid(): void
+    {
+        $user = $this->login();
+        $stream = StreamFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
+
+        $response = $this->appRun('POST', "/streams/{$stream->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => 'not the token',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertStringContainsString('A security verification failed', $error);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
     }
 }

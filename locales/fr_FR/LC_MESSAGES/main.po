@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-03 21:41+0100\n"
-"PO-Revision-Date: 2026-12-03 21:42+0100\n"
+"POT-Creation-Date: 2026-12-03 22:14+0100\n"
+"PO-Revision-Date: 2026-12-03 22:15+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -95,11 +95,17 @@ msgstr "Le fil a été supprimé."
 msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
-#: controllers/collections/Invitations.php:81
-#: controllers/streams/Invitations.php:82
+#: controllers/collections/Invitations.php:82
+#: controllers/streams/Invitations.php:83
 #, php-format
 msgid "Invitation sent to %s."
 msgstr "Invitation envoyée à %s."
+
+#: controllers/collections/Invitations.php:152
+#: controllers/streams/Invitations.php:153
+#, php-format
+msgid "Invitation sent again to %s."
+msgstr "Invitation envoyée à nouveau à %s."
 
 #: controllers/collections/Shares.php:259
 #, php-format
@@ -232,27 +238,15 @@ msgstr "Aucun flux valide n’a été détecté à cette adresse."
 msgid "You already have an ongoing OPML importation."
 msgstr "Vous avez déjà une importation OPML en cours."
 
-#: forms/invitations/Invite.php:35
-msgid "You must validate your account before inviting people."
-msgstr "Vous devez valider votre compte avant d’inviter des personnes."
-
-#: forms/invitations/Invite.php:56
-#, php-format
-msgid ""
-"You have reached the limit of %d invitations per day. Try again tomorrow."
-msgstr ""
-"Vous avez atteint la limite de %d invitations par jour. Essayez à nouveau "
-"demain."
-
-#: forms/invitations/Invite.php:79
+#: forms/invitations/Invite.php:42
 msgid "You can’t invite yourself."
 msgstr "Vous ne pouvez pas vous inviter vous-même."
 
-#: forms/invitations/Invite.php:90
+#: forms/invitations/Invite.php:53
 msgid "An invitation is already pending for this address."
 msgstr "Une invitation est déjà en attente pour cette adresse."
 
-#: forms/invitations/Invite.php:101
+#: forms/invitations/Invite.php:64
 msgid "This person already has access."
 msgstr "Cette personne a déjà accès."
 
@@ -272,12 +266,12 @@ msgstr "L’URL est invalide."
 msgid "You already have configured a Mastodon account."
 msgstr "Vous avez déjà configuré un compte Mastodon."
 
-#: forms/security/AskResetPassword.php:22 models/Invitation.php:36
+#: forms/security/AskResetPassword.php:22 models/Invitation.php:37
 #: models/User.php:56
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
-#: forms/security/AskResetPassword.php:25 models/Invitation.php:39
+#: forms/security/AskResetPassword.php:25 models/Invitation.php:40
 #: models/User.php:59
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
@@ -328,6 +322,18 @@ msgstr "L’une des collections associées n’existe pas."
 #: forms/traits/DemoDisabler.php:22
 msgid "Sorry but you cannot do that in the demo 😉"
 msgstr "Désolé mais vous ne pouvez pas faire ça dans la démo 😉"
+
+#: forms/traits/InvitationSender.php:29
+msgid "You must validate your account before inviting people."
+msgstr "Vous devez valider votre compte avant d’inviter des personnes."
+
+#: forms/traits/InvitationSender.php:50
+#, php-format
+msgid ""
+"You have reached the limit of %d invitations per day. Try again tomorrow."
+msgstr ""
+"Vous avez atteint la limite de %d invitations par jour. Essayez à nouveau "
+"demain."
 
 #: forms/traits/Locale.php:19 models/users/HasPreferences.php:24
 msgid "The locale is required."
@@ -886,7 +892,8 @@ msgid "What do you want to name the collection?"
 msgstr "Comment voulez-vous nommer la collection ?"
 
 #: views/collections/_selector.html.twig:54
-#: views/notes/_note_field.html.twig:56 views/sources/_bulk_bar.html.twig:54
+#: views/invitations/_list.html.twig:60 views/notes/_note_field.html.twig:56
+#: views/sources/_bulk_bar.html.twig:54
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -1345,6 +1352,32 @@ msgstr "Invitations en attente"
 msgid "Expires on %s"
 msgstr "Expire le %s"
 
+#: views/invitations/_list.html.twig:40 views/journal/index.html.twig:53
+#: views/journal/index.html.twig:107 views/journal/index.html.twig:153
+#: views/links/_link.html.twig:215 views/links/_link.html.twig:221
+#: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
+#: views/links/show.html.twig:237 views/links/show.html.twig:241
+#: views/notes/_note_header.html.twig:41 views/notes/_note_header.html.twig:47
+#: views/profiles/layout.html.twig:88 views/sources/index.html.twig:48
+#: views/sources/show.html.twig:206 views/streams/_timeline.html.twig:38
+#: views/streams/_timeline.html.twig:93 views/streams/_timeline.html.twig:137
+#: views/streams/show.html.twig:160 views/streams/sources/index.html.twig:44
+msgid "Actions"
+msgstr "Actions"
+
+#: views/invitations/_list.html.twig:45
+msgid "Actions on the invitation."
+msgstr "Actions sur l’invitation."
+
+#: views/invitations/_list.html.twig:53
+msgid "Resend"
+msgstr "Renvoyer"
+
+#: views/invitations/_list.html.twig:63
+msgid "The link of the invitation email will no longer work. Are you sure?"
+msgstr ""
+"Le lien du courriel d’invitation ne fonctionnera plus. Êtes-vous sur·e ?"
+
 #: views/invitations/invalid.html.twig:3 views/invitations/invalid.html.twig:6
 msgid "Invalid invitation"
 msgstr "Échec d’invitation"
@@ -1434,19 +1467,6 @@ msgstr "aujourd’hui"
 #: views/journal/index.html.twig:39 views/streams/_timeline.html.twig:23
 msgid "yesterday"
 msgstr "hier"
-
-#: views/journal/index.html.twig:53 views/journal/index.html.twig:107
-#: views/journal/index.html.twig:153 views/links/_link.html.twig:215
-#: views/links/_link.html.twig:221 views/links/_link_row.html.twig:102
-#: views/links/_link_row.html.twig:108 views/links/show.html.twig:237
-#: views/links/show.html.twig:241 views/notes/_note_header.html.twig:41
-#: views/notes/_note_header.html.twig:47 views/profiles/layout.html.twig:88
-#: views/sources/index.html.twig:48 views/sources/show.html.twig:206
-#: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
-#: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:160
-#: views/streams/sources/index.html.twig:44
-msgid "Actions"
-msgstr "Actions"
 
 #: views/journal/index.html.twig:59 views/streams/_timeline.html.twig:44
 msgid "Actions on the day"

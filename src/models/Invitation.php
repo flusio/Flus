@@ -17,6 +17,7 @@ use Minz\Validable;
 class Invitation
 {
     use Database\Recordable;
+    use Database\Resource;
     use utils\Memoizer;
     use Validable;
 
@@ -115,6 +116,21 @@ class Invitation
 
         $this->token = $token->token;
         $this->memoizeValue('token', $token);
+    }
+
+    /**
+     * Replace the token of the invitation by a new one, valid for the full
+     * duration again, and save the invitation. The previous token is deleted
+     * so that it can no longer be used.
+     */
+    public function renewToken(): void
+    {
+        $previous_token = $this->token;
+
+        $this->initToken();
+        $this->save();
+
+        Token::delete($previous_token);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\controllers\collections;
 
 use App\forms;
 use App\models;
+use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\InvitationFactory;
 use tests\factories\UserFactory;
@@ -364,5 +365,241 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         );
         $this->assertSame(0, models\Invitation::count());
         $this->assertEmailsCount(0);
+    }
+
+    public function testResendRenewsTokenAndSendsEmail(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $collection->shareWith($other_user, 'write');
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Invitation sent again to alix@example.org.');
+        $invitation = $invitation->reload();
+        $this->assertNotSame($previous_token, $invitation->token);
+        $this->assertFalse(models\Token::exists($previous_token));
+        $this->assertSame($user->id, $invitation->user_id);
+        $this->assertSame(1, models\SentEmail::count());
+        $this->assertEmailsCount(1);
+        $email = \Minz\Tests\Mailer::take();
+        $this->assertNotNull($email);
+        $this->assertEmailContainsTo($email, 'alix@example.org');
+        $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
+    }
+
+    public function testResendRedirectsToLoginIfNotConnected(): void
+    {
+        $user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/login?redirect_to=%2F');
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfInvitationConcernsAnotherCollection(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $other_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfCollectionIsSharedWithReadAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'read');
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfTheLimitPerDayIsReached(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+        foreach (range(1, 20) as $index) {
+            $sent_email = new models\SentEmail($user, 'invitation');
+            $sent_email->save();
+        }
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertSame('You have reached the limit of 20 invitations per day. Try again tomorrow.', $error);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfUserIsNotValidated(): void
+    {
+        $user = $this->login([
+            'created_at' => \Minz\Time::now(),
+            'validated_at' => null,
+        ]);
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertSame('You must validate your account before inviting people.', $error);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testResendFailsIfCsrfIsInvalid(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+        $previous_token = $invitation->token;
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/resend", [
+            'csrf_token' => 'not the token',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertStringContainsString('A security verification failed', $error);
+        $invitation = $invitation->reload();
+        $this->assertSame($previous_token, $invitation->token);
+        $this->assertEmailsCount(0);
+    }
+
+    public function testCancelDeletesInvitation(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertFalse(models\Invitation::exists($invitation->id));
+        $this->assertFalse(models\Token::exists($invitation->token));
+    }
+
+    public function testCancelFailsIfInvitationConcernsAnotherCollection(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $other_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelFailsIfCollectionIsSharedWithReadAccess(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+        ]);
+        $collection->shareWith($user, 'read');
+        $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+    }
+
+    public function testCancelFailsIfCsrfIsInvalid(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations/{$invitation->id}/cancel", [
+            'csrf_token' => 'not the token',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $error = utils\Notification::popError();
+        $this->assertStringContainsString('A security verification failed', $error);
+        $this->assertTrue(models\Invitation::exists($invitation->id));
     }
 }

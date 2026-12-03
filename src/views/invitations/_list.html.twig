@@ -24,6 +24,46 @@
                             </time>
                         </p>
                     </div>
+
+                    {% if invitation.collection_id %}
+                        {% set resend_url = url('resend collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
+                        {% set cancel_url = url('cancel collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
+                    {% else %}
+                        {% set resend_url = url('resend stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
+                        {% set cancel_url = url('cancel stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
+                    {% endif %}
+
+                    {% embed 'components/popup.html.twig' with {
+                        opener_class: 'button button--ghost button--icon',
+                        position: 'right',
+                        drop_up: true,
+                        tooltip: t('Actions'),
+                    } %}
+                        {% block opener %}
+                            {{ icon('menu') }}
+
+                            <span class="sr-only">{{ t('Actions on the invitation.') }}</span>
+                        {% endblock %}
+
+                        {% block items %}
+                            {% import _self as item %}
+
+                            {{ item.action(
+                                url: resend_url,
+                                label: t('Resend'),
+                                icon: 'sync',
+                                csrf: 'invitations\\ResendInvitation',
+                            ) }}
+
+                            {{ item.action(
+                                url: cancel_url,
+                                label: t('Cancel'),
+                                icon: 'times',
+                                csrf: 'invitations\\CancelInvitation',
+                                confirm: t('The link of the invitation email will no longer work. Are you sure?'),
+                            ) }}
+                        {% endblock %}
+                    {% endembed %}
                 </li>
             {% endfor %}
         </ul>
