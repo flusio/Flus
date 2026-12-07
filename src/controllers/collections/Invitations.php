@@ -28,7 +28,8 @@ class Invitations extends BaseController
      *
      * @response 400
      *     If at least one of the parameters is invalid.
-     * @response 200
+     * @response 302 /collections/:id/shares
+     * @flash success
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -68,15 +69,11 @@ class Invitations extends BaseController
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Invitations::class, 'sendInvitationEmail', $invitation->id);
 
-        models\link_lists\Preloader::for([$collection])->shares();
+        utils\Notification::success(TwigExtension::translate('Invitation sent to %s.', [
+            $invitation->email,
+        ]));
 
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            'invitation_success' => TwigExtension::translate('Invitation sent to %s.', [
-                $invitation->email,
-            ]),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**
@@ -87,10 +84,11 @@ class Invitations extends BaseController
      * @request_param int invitation_id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid, if the user is not validated or if
-     *     they reached the limit of invitations per day.
-     * @response 200
+     * @response 302 /collections/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /collections/:id/shares
+     * @flash success
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -115,12 +113,7 @@ class Invitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error(implode(' ', $form->errors()));
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $invitation = $form->model();
@@ -132,15 +125,11 @@ class Invitations extends BaseController
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Invitations::class, 'sendInvitationEmail', $invitation->id);
 
-        models\link_lists\Preloader::for([$collection])->shares();
+        utils\Notification::success(TwigExtension::translate('Invitation sent again to %s.', [
+            $invitation->email,
+        ]));
 
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            'invitation_success' => TwigExtension::translate('Invitation sent again to %s.', [
-                $invitation->email,
-            ]),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**
@@ -150,9 +139,10 @@ class Invitations extends BaseController
      * @request_param int invitation_id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid.
-     * @response 200
+     * @response 302 /collections/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /collections/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -176,22 +166,12 @@ class Invitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $invitation->remove();
 
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**

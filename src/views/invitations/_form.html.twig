@@ -1,0 +1,58 @@
+{#
+ # The form to invite people by email to a resource.
+ #}
+{% types {
+    url: 'string',
+    form: '\\App\\forms\\invitations\\Invite',
+} %}
+
+{% if app.user.isEmailValidated() %}
+    <form method="post" action="{{ url }}" class="flow">
+        {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+        <div class="form-group">
+            <h3 class="text--normal">
+                <label for="invitation-email">{{ t('By email') }}</label>
+            </h3>
+
+            {% if form.isInvalid('email') %}
+                <p id="invitation-email-error" class="form-group__error">
+                    {{ t('Error:') }}
+                    {{ form.error('email') }}
+                </p>
+            {% endif %}
+
+            <div class="cols cols--always cols--gap-smaller">
+                <input
+                    id="invitation-email"
+                    name="email"
+                    type="email"
+                    required
+                    value="{{ form.email }}"
+                    placeholder="alix@example.org"
+                    aria-describedby="invitation-email-caption"
+                    {% if form.isInvalid('email') %}
+                        aria-errormessage="invitation-email-error"
+                        aria-invalid="true"
+                    {% endif %}
+                >
+
+                <button type="submit" class="button--primary button--big">
+                    {{ t('Invite') }}
+                </button>
+            </div>
+
+            <p id="invitation-email-caption" class="form-group__caption">
+                {{ t('The person will receive an email to accept the invitation.') }}
+            </p>
+        </div>
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
+    </form>
+{% else %}
+    <div class="flow">
+        <h3 class="text--normal">{{ t('By email') }}</h3>
+
+        {{ include('alerts/_info.html.twig', { message: t('You must validate your account before inviting people.') }) }}
+    </div>
+{% endif %}

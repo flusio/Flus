@@ -176,7 +176,7 @@ class Router
         $router->addRoute('POST', '/collections/:id/read', 'link_lists/Read#create', 'mark link list as read');
         $router->addRoute('POST', '/collections/:id/read/later', 'link_lists/Read#later', 'read link list later');
         $router->addRoute('POST', '/collections/:id/dismiss', 'link_lists/Read#dismiss', 'dismiss link list');
-        $router->addRoute('GET', '/collections/:id/share', 'collections/Shares#index', 'collection shares');
+        $router->addRoute('GET', '/collections/:id/shares', 'collections/Shares#index', 'collection shares');
         $router->addRoute(
             'POST',
             '/collections/:id/shares/:share_id',
@@ -357,7 +357,7 @@ class Router
             'streams/Sources#remove',
             'remove stream source',
         );
-        $router->addRoute('GET', '/streams/:id/share', 'streams/Shares#index', 'stream shares');
+        $router->addRoute('GET', '/streams/:id/shares', 'streams/Shares#index', 'stream shares');
         $router->addRoute('POST', '/streams/:id/unshare', 'streams/Shares#delete', 'unshare stream');
         $router->addRoute('POST', '/streams/:id/leave', 'streams/Shares#leave', 'leave stream');
         $router->addRoute('POST', '/streams/:id/invitations', 'streams/Invitations#create', 'invite to stream');

@@ -52,10 +52,6 @@
                 </a>
             </p>
         {% elseif can(app.user, 'join', resource) %}
-            <p>
-                {{ t('You will get read access.') }}
-            </p>
-
             <form class="flow" method="post" action="{{ url('join resource', { token: resource.open_invitation_token }) }}">
                 {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 

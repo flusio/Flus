@@ -24,9 +24,10 @@ class OpenInvitations extends BaseController
      * @request_param string id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid, or if the user is not validated.
-     * @response 200
+     * @response 302 /collections/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /collections/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -50,22 +51,12 @@ class OpenInvitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $collection->resetOpenInvitation();
 
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**
@@ -74,9 +65,10 @@ class OpenInvitations extends BaseController
      * @request_param string id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid.
-     * @response 200
+     * @response 302 /collections/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /collections/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -98,21 +90,11 @@ class OpenInvitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $collection->disableOpenInvitation();
 
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 }

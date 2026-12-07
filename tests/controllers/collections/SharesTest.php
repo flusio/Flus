@@ -28,7 +28,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'name' => $collection_name,
         ]);
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
@@ -48,7 +48,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         ]);
         $collection->shareWith($other_user, 'read');
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
         $this->assertResponseContains($response, $username);
     }
@@ -65,7 +65,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         ]);
         $collection->shareWith($user, 'write');
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
@@ -79,9 +79,10 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
-        $this->assertResponseCode($response, 302, "/login?redirect_to=%2Fcollections%2F{$collection->id}%2Fshare");
+        $redirect_to = urlencode("/collections/{$collection->id}/shares");
+        $this->assertResponseCode($response, 302, "/login?redirect_to={$redirect_to}");
     }
 
     public function testIndexFailsIfCollectionDoesNotExist(): void
@@ -91,7 +92,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->appRun('GET', '/collections/not-an-id/share');
+        $response = $this->appRun('GET', '/collections/not-an-id/shares');
 
         $this->assertResponseCode($response, 404);
     }
@@ -104,7 +105,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $other_user->id,
         ]);
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
         $this->assertResponseCode($response, 403);
     }
@@ -118,7 +119,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         ]);
         $collection->shareWith($user, 'read');
 
-        $response = $this->appRun('GET', "/collections/{$collection->id}/share");
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
 
         $this->assertResponseCode($response, 403);
     }
@@ -137,8 +138,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\EditCollectionShare::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertTrue($collection->sharedWith($other_user, 'write'));
     }
 
@@ -158,7 +158,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\EditCollectionShare::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertFalse(models\Invitation::exists($other_user_invitation->id));
         $this->assertFalse(models\Token::exists($other_user_invitation->token));
         $this->assertTrue(models\Invitation::exists($user_invitation->id));
@@ -180,7 +180,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\EditCollectionShare::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertTrue($collection->sharedWith($yet_another_user, 'read'));
         $this->assertFalse($collection->sharedWith($yet_another_user, 'write'));
     }
@@ -309,8 +309,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\EditCollectionShare::class),
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('The type is invalid.', $error);
         $this->assertTrue($collection->sharedWith($other_user, 'read'));
@@ -331,8 +330,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $this->assertFalse($collection->sharedWith($other_user, 'write'));
@@ -354,8 +352,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\UnshareCollection::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $collection = $collection->reload();
         $this->assertFalse($collection->sharedWith($other_user));
     }
@@ -376,7 +373,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\UnshareCollection::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertFalse(models\Invitation::exists($other_user_invitation->id));
         $this->assertTrue(models\Invitation::exists($user_invitation->id));
     }
@@ -398,7 +395,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\UnshareCollection::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertFalse($collection->sharedWith($yet_another_user));
     }
 
@@ -493,8 +490,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\UnshareCollection::class),
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('This user doesn’t exist.', $error);
         $this->assertTrue($collection->sharedWith($other_user));
@@ -514,8 +510,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $this->assertTrue($collection->sharedWith($other_user));

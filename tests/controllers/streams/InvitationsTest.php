@@ -34,9 +34,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
-        $this->assertResponseContains($response, 'Invitation sent to alix@example.org.');
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('Invitation sent to alix@example.org.', $success);
         $invitation = models\Invitation::take();
         $this->assertNotNull($invitation);
         $this->assertSame('alix@example.org', $invitation->email);
@@ -191,8 +191,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $invitation = $invitation->reload();
         $this->assertNotSame($previous_token, $invitation->token);
         $this->assertFalse(models\Token::exists($previous_token));
@@ -278,7 +277,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('You must validate your account before inviting people.', $error);
         $invitation = $invitation->reload();
@@ -299,7 +298,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $invitation = $invitation->reload();
@@ -319,7 +318,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $this->assertFalse(models\Invitation::exists($invitation->id));
     }
 
@@ -389,7 +388,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $this->assertTrue(models\Invitation::exists($invitation->id));

@@ -27,7 +27,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'name' => $stream_name,
         ]);
 
-        $response = $this->appRun('GET', "/streams/{$stream->id}/share");
+        $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
@@ -47,7 +47,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         ]);
         $stream->shareWith($other_user);
 
-        $response = $this->appRun('GET', "/streams/{$stream->id}/share");
+        $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
 
         $this->assertResponseContains($response, $username);
     }
@@ -59,9 +59,9 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->appRun('GET', "/streams/{$stream->id}/share");
+        $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
 
-        $redirect_to = urlencode("/streams/{$stream->id}/share");
+        $redirect_to = urlencode("/streams/{$stream->id}/shares");
         $this->assertResponseCode($response, 302, "/login?redirect_to={$redirect_to}");
     }
 
@@ -72,7 +72,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $user->id,
         ]);
 
-        $response = $this->appRun('GET', '/streams/not-an-id/share');
+        $response = $this->appRun('GET', '/streams/not-an-id/shares');
 
         $this->assertResponseCode($response, 404);
     }
@@ -85,7 +85,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $other_user->id,
         ]);
 
-        $response = $this->appRun('GET', "/streams/{$stream->id}/share");
+        $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
 
         $this->assertResponseCode($response, 403);
     }
@@ -99,7 +99,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         ]);
         $stream->shareWith($user);
 
-        $response = $this->appRun('GET', "/streams/{$stream->id}/share");
+        $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
 
         $this->assertResponseCode($response, 403);
     }
@@ -118,8 +118,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $other_user->id,
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $this->assertSame(0, models\StreamShare::count());
     }
 
@@ -192,8 +191,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => 'not an id',
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('This user doesn’t exist.', $error);
         $this->assertSame(1, models\StreamShare::count());
@@ -213,8 +211,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'user_id' => $other_user->id,
         ]);
 
-        $this->assertResponseCode($response, 400);
-        $this->assertResponseTemplateName($response, 'streams/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/streams/{$stream->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $this->assertSame(1, models\StreamShare::count());

@@ -28,7 +28,8 @@ class Invitations extends BaseController
      *
      * @response 400
      *     If at least one of the parameters is invalid.
-     * @response 200
+     * @response 302 /streams/:id/shares
+     * @flash success
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -69,15 +70,11 @@ class Invitations extends BaseController
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Invitations::class, 'sendInvitationEmail', $invitation->id);
 
-        models\streams\Preloader::for([$stream])->shares();
+        utils\Notification::success(TwigExtension::translate('Invitation sent to %s.', [
+            $invitation->email,
+        ]));
 
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            'invitation_success' => TwigExtension::translate('Invitation sent to %s.', [
-                $invitation->email,
-            ]),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 
     /**
@@ -88,10 +85,11 @@ class Invitations extends BaseController
      * @request_param int invitation_id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid, if the user is not validated or if
-     *     they reached the limit of invitations per day.
-     * @response 200
+     * @response 302 /streams/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /streams/:id/shares
+     * @flash success
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -116,12 +114,7 @@ class Invitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error(implode(' ', $form->errors()));
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            ]);
+            return Response::redirect('stream shares', ['id' => $stream->id]);
         }
 
         $invitation = $form->model();
@@ -133,15 +126,11 @@ class Invitations extends BaseController
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Invitations::class, 'sendInvitationEmail', $invitation->id);
 
-        models\streams\Preloader::for([$stream])->shares();
+        utils\Notification::success(TwigExtension::translate('Invitation sent again to %s.', [
+            $invitation->email,
+        ]));
 
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            'invitation_success' => TwigExtension::translate('Invitation sent again to %s.', [
-                $invitation->email,
-            ]),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 
     /**
@@ -151,9 +140,10 @@ class Invitations extends BaseController
      * @request_param int invitation_id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid.
-     * @response 200
+     * @response 302 /streams/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /streams/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -177,22 +167,12 @@ class Invitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            ]);
+            return Response::redirect('stream shares', ['id' => $stream->id]);
         }
 
         $invitation->remove();
 
-        models\streams\Preloader::for([$stream])->shares();
-
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 
     /**

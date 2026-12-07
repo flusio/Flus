@@ -16,3 +16,20 @@
 .avatar--max {
     width: 9rem;
 }
+
+.avatar-icon {
+    display: inline-flex;
+
+    width: 2.5rem;
+    margin-right: var(--space-smaller);
+
+    justify-content: center;
+}
+
+.avatar-icon--mini {
+    width: 1.3rem;
+}
+
+.avatar-icon .icon {
+    width: 100%;
+}

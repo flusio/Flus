@@ -9,36 +9,34 @@
 } %}
 
 {% if resource.hasOpenInvitation() %}
-    <div class="panel panel--rounded flow flow--small">
-        <h2 class="text--normal">
-            <label for="open-invitation">{{ t('Invitation link') }}</label>
-        </h2>
+    <div class="flow flow--small">
+        <h3 class="text--normal">
+            <label for="open-invitation">{{ t('By invitation link') }}</label>
+        </h3>
 
-        <div class="cols cols--always cols--center cols--gap-smaller">
-            <div class="col--extend cols cols--always cols--gap-smaller" data-controller="copy-to-clipboard">
-                <input
-                    id="open-invitation"
-                    class="col--extend"
-                    type="text"
-                    readonly
-                    value="{{ url_full('join', { token: resource.open_invitation_token }) }}"
-                    aria-describedby="open-invitation-caption"
-                    data-copy-to-clipboard-target="copyable"
-                >
+        <div class="cols cols--always cols--center cols--gap-smaller" data-controller="copy-to-clipboard">
+            <input
+                id="open-invitation"
+                class="col--extend"
+                type="text"
+                readonly
+                value="{{ url_full('join', { token: resource.open_invitation_token }) }}"
+                aria-describedby="open-invitation-caption"
+                data-copy-to-clipboard-target="copyable"
+            >
 
-                <button
-                    type="button"
-                    class="button--primary"
-                    data-action="copy-to-clipboard#copy"
-                    data-copy-to-clipboard-target="feedback"
-                >
-                    {{ icon('copy-to-clipboard') }}
-                    {{ t('Copy') }}
-                </button>
-            </div>
+            <button
+                type="button"
+                class="button--primary button--big"
+                data-action="copy-to-clipboard#copy"
+                data-copy-to-clipboard-target="feedback"
+            >
+                {{ icon('copy-to-clipboard') }}
+                {{ t('Copy') }}
+            </button>
 
             {% embed 'components/popup.html.twig' with {
-                opener_class: 'button button--ghost button--icon',
+                opener_class: 'button button--icon',
                 position: 'right',
                 drop_up: true,
                 tooltip: t('Actions'),
@@ -76,15 +74,15 @@
         </p>
     </div>
 {% elseif app.user.isEmailValidated() %}
-    <div class="panel panel--rounded flow">
-        <h2 class="text--normal text--center">{{ t('Invitation link') }}</h2>
+    <div class="flow">
+        <h3 class="text--normal text--bold">{{ t('By invitation link') }}</h3>
 
-        <p class="text--secondary text--small text--center">
+        <p>
             {{ warning }}
         </p>
 
-        <form class="text--center" method="post" action="{{ reset_url }}">
-            <button type="submit" class="button--primary">
+        <form method="post" action="{{ reset_url }}">
+            <button type="submit">
                 {{ icon('link') }}
                 {{ t('Enable the invitation link') }}
             </button>

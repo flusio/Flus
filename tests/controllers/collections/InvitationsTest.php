@@ -40,9 +40,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
-        $this->assertResponseContains($response, 'Invitation sent to alix@example.org.');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('Invitation sent to alix@example.org.', $success);
         $invitation = models\Invitation::take();
         $this->assertNotNull($invitation);
         $this->assertSame('alix@example.org', $invitation->email);
@@ -77,8 +77,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, "Invitation sent to {$other_user->email}.");
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
+        $success = utils\Notification::popSuccess();
+        $this->assertSame("Invitation sent to {$other_user->email}.", $success);
         $this->assertSame(1, models\Invitation::count());
         $this->assertEmailsCount(1);
     }
@@ -97,7 +98,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $invitation = models\Invitation::take();
         $this->assertNotNull($invitation);
         $this->assertSame($user->id, $invitation->user_id);
@@ -116,7 +117,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertSame(2, models\Invitation::count());
         $this->assertEmailsCount(1);
     }
@@ -139,7 +140,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertSame(1, models\Invitation::count());
     }
 
@@ -382,8 +383,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Invitation sent again to alix@example.org.');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('Invitation sent again to alix@example.org.', $success);
         $invitation = $invitation->reload();
         $this->assertNotSame($previous_token, $invitation->token);
         $this->assertFalse(models\Token::exists($previous_token));
@@ -476,7 +478,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('You have reached the limit of 20 invitations per day. Try again tomorrow.', $error);
         $invitation = $invitation->reload();
@@ -500,7 +502,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertSame('You must validate your account before inviting people.', $error);
         $invitation = $invitation->reload();
@@ -521,7 +523,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $invitation = $invitation->reload();
@@ -541,8 +543,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
         ]);
 
-        $this->assertResponseCode($response, 200);
-        $this->assertResponseTemplateName($response, 'collections/shares/index.html.twig');
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $this->assertFalse(models\Invitation::exists($invitation->id));
         $this->assertFalse(models\Token::exists($invitation->token));
     }
@@ -597,7 +598,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => 'not the token',
         ]);
 
-        $this->assertResponseCode($response, 400);
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/shares");
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
         $this->assertTrue(models\Invitation::exists($invitation->id));

@@ -24,9 +24,10 @@ class OpenInvitations extends BaseController
      * @request_param string id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid, or if the user is not validated.
-     * @response 200
+     * @response 302 /streams/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /streams/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -50,22 +51,12 @@ class OpenInvitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            ]);
+            return Response::redirect('stream shares', ['id' => $stream->id]);
         }
 
         $stream->resetOpenInvitation();
 
-        models\streams\Preloader::for([$stream])->shares();
-
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 
     /**
@@ -74,9 +65,10 @@ class OpenInvitations extends BaseController
      * @request_param string id
      * @request_param string csrf_token
      *
-     * @response 400
-     *     If the CSRF token is invalid.
-     * @response 200
+     * @response 302 /streams/:id/shares
+     * @flash error
+     *     If at least one of the parameters is invalid.
+     * @response 302 /streams/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -98,21 +90,11 @@ class OpenInvitations extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-            ]);
+            return Response::redirect('stream shares', ['id' => $stream->id]);
         }
 
         $stream->disableOpenInvitation();
 
-        models\streams\Preloader::for([$stream])->shares();
-
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 }
