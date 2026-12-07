@@ -3,6 +3,8 @@
 namespace App\models\link_lists;
 
 use App\models\CollectionShare;
+use App\models\Invitation;
+use App\models\invitations\Preloader as InvitationsPreloader;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Sorter;
@@ -105,7 +107,7 @@ trait Shareable
      *
      * @param ShareType $access_type
      */
-    public function shareWith(User $user, string $access_type): CollectionShare
+    public function shareWith(User $user, string $access_type = 'read'): CollectionShare
     {
         $collection_share = new CollectionShare($user, $this, $access_type);
         $collection_share->save();
@@ -141,6 +143,15 @@ trait Shareable
             $this->unsortedShares(),
             fn (CollectionShare $collection_share): bool => $collection_share->user_id === $user->id,
         );
+    }
+
+    /**
+     * Return whether the given user is a member of the collection, i.e. its
+     * owner or a user with whom it is shared.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $user->isOwningCollection($this) || $this->sharedWith($user);
     }
 
     /**
@@ -256,5 +267,31 @@ trait Shareable
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Return the valid invitations to the collection, sorted by email.
+     *
+     * @return Invitation[]
+     */
+    public function invitations(): array
+    {
+        return $this->memoize('invitations', function (): array {
+            $invitations = Invitation::listValidByResource($this);
+
+            InvitationsPreloader::for($invitations)->tokens();
+
+            return $invitations;
+        });
+    }
+
+    /**
+     * Delete the invitations to the collection sent by the given user.
+     */
+    public function deleteInvitationsOf(User $user): void
+    {
+        Invitation::deleteByUserAndResource($user, $this);
+
+        $this->unmemoize('invitations');
     }
 }

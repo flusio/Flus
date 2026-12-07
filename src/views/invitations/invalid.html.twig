@@ -1,0 +1,24 @@
+{% extends 'layouts/error.html.twig' %}
+
+{% block title %}{{ t('Invalid invitation') }}{% endblock %}
+
+{% block body %}
+    <h1>{{ t('Invalid invitation') }}</h1>
+
+    <p>
+        {{ t('This invitation is no longer valid.') }}
+    </p>
+
+    <a class="button button--primary button--big button--animated" href="{{ url('home') }}">
+        {{ icon('arrow-left') }}
+        {{ t('Back to the home page') }}
+    </a>
+{% endblock %}
+
+{% block illustration %}
+    <img
+        alt=""
+        src="{{ url_static('static/illustrations/taken.svg') }}"
+        height="250"
+    >
+{% endblock %}

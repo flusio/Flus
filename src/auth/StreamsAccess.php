@@ -20,11 +20,7 @@ class StreamsAccess
             return false;
         }
 
-        if ($user->isOwningStream($stream)) {
-            return true;
-        }
-
-        return $stream->sharedWith($user);
+        return $stream->hasMember($user);
     }
 
     public static function canCreateViews(?models\User $user, models\Stream $stream): bool
@@ -33,11 +29,7 @@ class StreamsAccess
             return false;
         }
 
-        if ($user->isOwningStream($stream)) {
-            return true;
-        }
-
-        return $stream->sharedWith($user);
+        return $stream->hasMember($user);
     }
 
     public static function canUpdate(?models\User $user, models\Stream $stream): bool
@@ -57,5 +49,14 @@ class StreamsAccess
         }
 
         return $stream->sharedWith($user);
+    }
+
+    public static function canJoin(?models\User $user, models\Stream $stream): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return !$stream->hasMember($user);
     }
 }

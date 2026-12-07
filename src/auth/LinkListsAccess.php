@@ -25,7 +25,7 @@ class LinkListsAccess
         }
 
         if ($link_list instanceof models\Collection) {
-            return $user->isOwningCollection($link_list) || $link_list->sharedWith($user);
+            return $link_list->hasMember($user);
         }
 
         return false;
@@ -75,7 +75,7 @@ class LinkListsAccess
         }
 
         if ($link_list instanceof models\Collection) {
-            return $user->isOwningCollection($link_list) || $link_list->sharedWith($user);
+            return $link_list->hasMember($user);
         }
 
         return false;
@@ -136,5 +136,14 @@ class LinkListsAccess
         }
 
         return $link_list->sharedWith($user);
+    }
+
+    public static function canJoin(?models\User $user, models\LinkList $link_list): bool
+    {
+        if (!$user || !($link_list instanceof models\Collection)) {
+            return false;
+        }
+
+        return !$link_list->hasMember($user);
     }
 }

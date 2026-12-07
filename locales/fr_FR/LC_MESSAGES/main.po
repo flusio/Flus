@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-11-27 17:11+0100\n"
-"PO-Revision-Date: 2026-11-27 17:12+0100\n"
+"POT-Creation-Date: 2026-12-07 16:56+0100\n"
+"PO-Revision-Date: 2026-12-07 16:56+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -64,6 +64,15 @@ msgstr "Liens wallabag"
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
 
+#: controllers/Invitations.php:120 controllers/OpenInvitations.php:89
+#, php-format
+msgid "You now have access to “%s”."
+msgstr "Vous avez désormais accès à « %s »."
+
+#: controllers/Invitations.php:171
+msgid "The invitation has been refused."
+msgstr "L’invitation a été refusée."
+
 #: controllers/Links.php:369
 #, php-format
 msgid "The link “%s” has been deleted."
@@ -86,7 +95,19 @@ msgstr "Le fil a été supprimé."
 msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
-#: controllers/collections/Shares.php:252
+#: controllers/collections/Invitations.php:72
+#: controllers/streams/Invitations.php:73
+#, php-format
+msgid "Invitation sent to %s."
+msgstr "Invitation envoyée à %s."
+
+#: controllers/collections/Invitations.php:128
+#: controllers/streams/Invitations.php:129
+#, php-format
+msgid "Invitation sent again to %s."
+msgstr "Invitation envoyée à nouveau à %s."
+
+#: controllers/collections/Shares.php:179
 #, php-format
 msgid "You left the collection “%s”."
 msgstr "Vous avez quitté la collection « %s »."
@@ -111,7 +132,7 @@ msgstr ""
 msgid "This file cannot be uploaded."
 msgstr "Ce fichier ne peut pas être téléversé."
 
-#: controllers/streams/Shares.php:189
+#: controllers/streams/Shares.php:123
 #, php-format
 msgid "You left the stream “%s”."
 msgstr "Vous avez quitté le fil « %s »."
@@ -142,7 +163,7 @@ msgstr "Nous ne trouvons pas de compte associé à cette adresse courriel."
 msgid "The password is incorrect."
 msgstr "Le mot de passe est incorrect."
 
-#: forms/Registration.php:50
+#: forms/Registration.php:51
 msgid "You must accept the terms of service."
 msgstr "Vous devez accepter les conditions générales d’utilisation."
 
@@ -191,24 +212,6 @@ msgstr "L’une des thématiques associées n’existe pas."
 msgid "The file is required."
 msgstr "Le fichier est obligatoire."
 
-#: forms/collections/ShareCollection.php:24 models/CollectionShare.php:40
-msgid "The type is required."
-msgstr "Le type est obligatoire."
-
-#: forms/collections/ShareCollection.php:28 models/CollectionShare.php:44
-msgid "The type is invalid."
-msgstr "Le type est invalide."
-
-#: forms/collections/ShareCollection.php:58
-msgid "You can’t share access with the owner of the collection."
-msgstr ""
-"Vous ne pouvez pas partager l’accès avec le ou la propriétaire de la "
-"collection."
-
-#: forms/collections/ShareCollection.php:63
-msgid "The collection is already shared with this user."
-msgstr "Cette collection est déjà partagée avec cet‧te utilisateur‧ice."
-
 #: forms/feeds/NewFeed.php:68
 msgid "There is no valid feeds at this address."
 msgstr "Aucun flux valide n’a été détecté à cette adresse."
@@ -216,6 +219,27 @@ msgstr "Aucun flux valide n’a été détecté à cette adresse."
 #: forms/importations/OpmlImportation.php:91
 msgid "You already have an ongoing OPML importation."
 msgstr "Vous avez déjà une importation OPML en cours."
+
+#: forms/invitations/Invite.php:42
+msgid "You can’t invite yourself."
+msgstr "Vous ne pouvez pas vous inviter vous-même."
+
+#: forms/invitations/Invite.php:53
+msgid "An invitation is already pending for this address."
+msgstr "Une invitation est déjà en attente pour cette adresse."
+
+#: forms/invitations/Invite.php:64
+msgid "This person already has access."
+msgstr "Cette personne a déjà accès."
+
+#: forms/invitations/JoinWithOpenInvitation.php:28
+msgid "You must validate your account before joining."
+msgstr "Vous devez valider votre compte avant de rejoindre ce partage."
+
+#: forms/invitations/ResetOpenInvitation.php:28
+#: forms/traits/InvitationSender.php:29
+msgid "You must validate your account before inviting people."
+msgstr "Vous devez valider votre compte avant d’inviter des personnes."
 
 #: forms/links/RepairLink.php:68
 msgid "You already have a link with this URL."
@@ -233,11 +257,13 @@ msgstr "L’URL est invalide."
 msgid "You already have configured a Mastodon account."
 msgstr "Vous avez déjà configuré un compte Mastodon."
 
-#: forms/security/AskResetPassword.php:22 models/User.php:56
+#: forms/security/AskResetPassword.php:22 models/Invitation.php:37
+#: models/User.php:57
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
-#: forms/security/AskResetPassword.php:25 models/User.php:59
+#: forms/security/AskResetPassword.php:25 models/Invitation.php:40
+#: models/User.php:60
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
 
@@ -257,14 +283,6 @@ msgstr "Le filtre est obligatoire."
 #: forms/sources/UpdateSelectedTimeFilter.php:22 models/Follow.php:45
 msgid "The filter is invalid."
 msgstr "Le filtre est invalide."
-
-#: forms/streams/ShareStream.php:31
-msgid "You can’t share access with the owner of the stream."
-msgstr "Vous ne pouvez pas partager l’accès avec le ou la propriétaire du fil."
-
-#: forms/streams/ShareStream.php:36
-msgid "The stream is already shared with this user."
-msgstr "Ce fil est déjà partagé avec cet‧te utilisateur‧ice."
 
 #: forms/traits/Altcha.php:46
 msgid "The captcha has not been completed, please check “I’m not a robot”."
@@ -288,6 +306,14 @@ msgstr "L’une des collections associées n’existe pas."
 msgid "Sorry but you cannot do that in the demo 😉"
 msgstr "Désolé mais vous ne pouvez pas faire ça dans la démo 😉"
 
+#: forms/traits/InvitationSender.php:50
+#, php-format
+msgid ""
+"You have reached the limit of %d invitations per day. Try again tomorrow."
+msgstr ""
+"Vous avez atteint la limite de %d invitations par jour. Essayez à nouveau "
+"demain."
+
 #: forms/traits/Locale.php:19 models/users/HasPreferences.php:24
 msgid "The locale is required."
 msgstr "La langue est obligatoire."
@@ -296,7 +322,7 @@ msgstr "La langue est obligatoire."
 msgid "The locale is invalid."
 msgstr "La langue est invalide."
 
-#: forms/traits/ShareRecipient.php:52 forms/traits/UnshareRecipient.php:32
+#: forms/traits/UnshareRecipient.php:32
 msgid "This user doesn’t exist."
 msgstr "Cet‧te utilisateur‧ice n’existe pas."
 
@@ -344,6 +370,11 @@ msgstr "Clair"
 msgid "Dark"
 msgstr "Sombre"
 
+#: mailers/Invitations.php:50
+#, php-format
+msgid "%s invites you on %s"
+msgstr "%s vous invite sur %s"
+
 #: mailers/Support.php:31
 #, php-format
 msgid "[%s] Contact: %s"
@@ -369,12 +400,20 @@ msgstr "[%s] Réinitialisation de votre mot de passe"
 msgid "[%s] Your account will be deleted soon due to inactivity"
 msgstr "[%s] Votre compte sera bientôt supprimé pour cause d’inactivité"
 
+#: models/CollectionShare.php:40
+msgid "The type is required."
+msgstr "Le type est obligatoire."
+
+#: models/CollectionShare.php:44
+msgid "The type is invalid."
+msgstr "Le type est invalide."
+
 #: models/Follow.php:52 models/Group.php:34 models/LinkList.php:47
-#: models/Stream.php:43 models/View.php:68
+#: models/Stream.php:44 models/View.php:68
 msgid "The name must be less than {max} characters."
 msgstr "Le nom ne doit pas faire plus de {max} caractères."
 
-#: models/Group.php:30 models/LinkList.php:43 models/Stream.php:39
+#: models/Group.php:30 models/LinkList.php:43 models/Stream.php:40
 #: models/View.php:65
 msgid "The name is required."
 msgstr "Le nom est obligatoire."
@@ -428,19 +467,19 @@ msgstr "Le nom est obligatoire."
 msgid "The label must be less than {max} characters."
 msgstr "Le nom doit faire moins de {max} caractères."
 
-#: models/User.php:62
+#: models/User.php:63
 msgid "An account already exists with this email address."
 msgstr "Un compte existe déjà avec cette adresse courriel."
 
-#: models/User.php:68
+#: models/User.php:69
 msgid "The username is required."
 msgstr "Le nom d’utilisateur·ice est obligatoire."
 
-#: models/User.php:72
+#: models/User.php:73
 msgid "The username must be less than {max} characters."
 msgstr "Le nom d’utilisateur·ice ne doit pas faire plus de {max} caractères."
 
-#: models/User.php:76
+#: models/User.php:77
 msgid "The username cannot contain the character ‘@’."
 msgstr "Le nom d’utilisateur·ice ne doit pas contenir le caractère ‘@’."
 
@@ -770,14 +809,13 @@ msgstr "(max. %d caractères)"
 #: views/collections/_selector.html.twig:27
 #: views/collections/groups/edit.html.twig:29
 #: views/collections/groups/edit.html.twig:65
-#: views/collections/shares/index.html.twig:25
-#: views/collections/shares/index.html.twig:58
 #: views/components/image_upload.html.twig:15
 #: views/feeds/_new_form.html.twig:13 views/groups/edit.html.twig:20
-#: views/links/_form_simple.html.twig:15 views/links/_search_error.html.twig:31
-#: views/links/edit.html.twig:26 views/links/edit.html.twig:71
-#: views/links/edit.html.twig:91 views/links/mastodon_threads/new.html.twig:17
-#: views/links/new.html.twig:27 views/links/repairing/new.html.twig:30
+#: views/invitations/_form.html.twig:20 views/links/_form_simple.html.twig:15
+#: views/links/_search_error.html.twig:31 views/links/edit.html.twig:26
+#: views/links/edit.html.twig:71 views/links/edit.html.twig:91
+#: views/links/mastodon_threads/new.html.twig:17 views/links/new.html.twig:27
+#: views/links/repairing/new.html.twig:30
 #: views/links/searches/show.html.twig:39 views/mastodon/show.html.twig:62
 #: views/mastodon/show.html.twig:131 views/my/account/deletion.html.twig:38
 #: views/my/preferences/edit.html.twig:35
@@ -795,9 +833,8 @@ msgstr "(max. %d caractères)"
 #: views/sources/follows/edit.html.twig:75
 #: views/sources/follows/edit.html.twig:166
 #: views/sources/follows/edit.html.twig:210 views/streams/_form.html.twig:20
-#: views/streams/_form.html.twig:52 views/streams/shares/index.html.twig:25
-#: views/streams/views/_form.html.twig:16 views/support/show.html.twig:41
-#: views/support/show.html.twig:67
+#: views/streams/_form.html.twig:52 views/streams/views/_form.html.twig:16
+#: views/support/show.html.twig:41 views/support/show.html.twig:67
 msgid "Error:"
 msgstr "Erreur :"
 
@@ -839,7 +876,8 @@ msgid "What do you want to name the collection?"
 msgstr "Comment voulez-vous nommer la collection ?"
 
 #: views/collections/_selector.html.twig:54
-#: views/notes/_note_field.html.twig:56 views/sources/_bulk_bar.html.twig:54
+#: views/invitations/_items.html.twig:61 views/notes/_note_field.html.twig:56
+#: views/sources/_bulk_bar.html.twig:54
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -921,72 +959,43 @@ msgstr "Créer la collection"
 msgid "Sharing access to “%s”"
 msgstr "Partager l’accès de « %s »"
 
-#: views/collections/shares/index.html.twig:9
-msgid "This collection is public, anyone can access it."
-msgstr "Cette collection est publique, n’importe qui peut y accéder."
+#: views/collections/shares/index.html.twig:28
+#: views/open_invitations/show.html.twig:72
+msgid "Continue to the collection"
+msgstr "Continuer vers la collection"
 
-#: views/collections/shares/index.html.twig:11
-msgid "This collection is private, you can share access to other users."
-msgstr ""
-"Cette collection est privée, vous pouvez en partager l’accès à d’autres "
-"utilisateur‧ices."
+#: views/collections/shares/index.html.twig:38
+#: views/streams/shares/index.html.twig:38
+msgid "People with access"
+msgstr "Personnes ayant accès"
 
-#: views/collections/shares/index.html.twig:20
-#: views/streams/shares/index.html.twig:20
-msgid "Share access with"
-msgstr "Partagez l’accès avec"
-
-#: views/collections/shares/index.html.twig:46 views/links/show.html.twig:231
-#: views/streams/shares/index.html.twig:46
-msgid "Share"
-msgstr "Partager"
-
-#: views/collections/shares/index.html.twig:51
-#: views/streams/shares/index.html.twig:51
-msgid "Copy and paste the <abbr>URL</abbr> of a user’s profile."
-msgstr "Copiez et collez l’<abbr>URL</abbr> du profil d’un‧e utilisateur‧ice."
-
+#: views/collections/shares/index.html.twig:55
 #: views/collections/shares/index.html.twig:80
-#: views/collections/shares/index.html.twig:140
-#: views/collections/shares/index.html.twig:156
-msgid "Read access"
-msgstr "Accès en lecture"
-
-#: views/collections/shares/index.html.twig:99
-#: views/collections/shares/index.html.twig:138
-#: views/collections/shares/index.html.twig:163
 msgid "Read and write access"
 msgstr "Accès en lecture et écriture"
 
-#: views/collections/shares/index.html.twig:105
-msgid ""
-"Sharing read access with other users gives them access to the whole "
-"collection, <strong>including their hidden links,</strong> but they can’t "
-"modify it."
-msgstr ""
-"Partager l’accès en lecture permet à d’autres utilisateur‧ices d’accéder à "
-"l’ensemble de la collection, <strong>liens masqués inclus,</strong> mais ils "
-"et elles ne pourront pas la modifier."
+#: views/collections/shares/index.html.twig:57
+#: views/collections/shares/index.html.twig:73
+msgid "Read access"
+msgstr "Accès en lecture"
 
-#: views/collections/shares/index.html.twig:109
-msgid ""
-"Sharing read and write access with other users gives them access to the "
-"whole collection, <strong>including their hidden links,</strong> and they "
-"can modify information or add links."
-msgstr ""
-"Partager l’accès en lecture et écriture donne accès à l’ensemble de la "
-"collection, <strong>liens masqués inclus,</strong> et ils et elles peuvent "
-"en modifier les informations ou ajouter des liens."
-
-#: views/collections/shares/index.html.twig:120
-#: views/streams/shares/index.html.twig:62
-msgid "Shared with:"
-msgstr "Partagée avec :"
-
-#: views/collections/shares/index.html.twig:177
-#: views/streams/shares/index.html.twig:80
+#: views/collections/shares/index.html.twig:94
+#: views/streams/shares/index.html.twig:56
 msgid "Revoke"
 msgstr "Révoquer"
+
+#: views/collections/shares/index.html.twig:111
+#: views/streams/shares/index.html.twig:72
+msgid "Invite people"
+msgstr "Inviter des personnes"
+
+#: views/collections/shares/index.html.twig:122
+msgid ""
+"Anyone with the link can get read access to the collection, including its "
+"hidden links."
+msgstr ""
+"Toute personne disposant du lien peut obtenir un accès en lecture à la "
+"collection, y compris ses liens cachés."
 
 #: views/components/image_upload.html.twig:1
 msgid "Upload an image"
@@ -1056,7 +1065,7 @@ msgstr "Vous n’avez pas les permissions nécessaires pour accéder à cette pa
 
 #: views/errors/forbidden.html.twig:18
 #: views/errors/internal_server_error.html.twig:18
-#: views/errors/not_found.html.twig:18
+#: views/errors/not_found.html.twig:18 views/invitations/invalid.html.twig:14
 msgid "Back to the home page"
 msgstr "Retour à la page d’accueil"
 
@@ -1277,7 +1286,139 @@ msgstr "Votre fichier OPML ne peut pas être importé."
 msgid "Close"
 msgstr "Fermer"
 
-#: views/journal/_popup_actions.html.twig:21 views/sources/show.html.twig:238
+#: views/invitations/_form.html.twig:15 views/invitations/_form.html.twig:54
+msgid "By email"
+msgstr "Par courriel"
+
+#: views/invitations/_form.html.twig:41
+msgid "Invite"
+msgstr "Inviter"
+
+#: views/invitations/_form.html.twig:46
+msgid "The person will receive an email to accept the invitation."
+msgstr "La personne recevra un courriel pour accepter l’invitation."
+
+#: views/invitations/_items.html.twig:21
+msgid "Pending invitation"
+msgstr "Invitation en attente"
+
+#: views/invitations/_items.html.twig:24 views/invitations/index.html.twig:42
+#, php-format
+msgid "Expires on %s"
+msgstr "Expire le %s"
+
+#: views/invitations/_items.html.twig:41 views/journal/index.html.twig:53
+#: views/journal/index.html.twig:107 views/journal/index.html.twig:153
+#: views/links/_link.html.twig:215 views/links/_link.html.twig:221
+#: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
+#: views/links/show.html.twig:237 views/links/show.html.twig:241
+#: views/notes/_note_header.html.twig:41 views/notes/_note_header.html.twig:47
+#: views/open_invitations/_section.html.twig:42
+#: views/profiles/layout.html.twig:88 views/sources/index.html.twig:48
+#: views/sources/show.html.twig:200 views/streams/_timeline.html.twig:38
+#: views/streams/_timeline.html.twig:93 views/streams/_timeline.html.twig:137
+#: views/streams/show.html.twig:154 views/streams/sources/index.html.twig:44
+msgid "Actions"
+msgstr "Actions"
+
+#: views/invitations/_items.html.twig:46
+msgid "Actions on the invitation."
+msgstr "Actions sur l’invitation."
+
+#: views/invitations/_items.html.twig:54
+msgid "Resend"
+msgstr "Renvoyer"
+
+#: views/invitations/_items.html.twig:64
+msgid "The link of the invitation email will no longer work. Are you sure?"
+msgstr ""
+"Le lien du courriel d’invitation ne fonctionnera plus. Êtes-vous sur·e ?"
+
+#: views/invitations/index.html.twig:3 views/invitations/index.html.twig:12
+msgid "Invitations"
+msgstr "Invitations"
+
+#: views/invitations/index.html.twig:17
+msgid ""
+"You must validate your account to see the invitations sent to your email "
+"address."
+msgstr ""
+"Vous devez valider votre compte pour voir les invitations envoyées à votre "
+"adresse courriel."
+
+#: views/invitations/index.html.twig:23 views/my/account/show.html.twig:25
+#: views/open_invitations/show.html.twig:51
+msgid "Validate your account"
+msgstr "Valider votre compte"
+
+#: views/invitations/index.html.twig:34 views/invitations/show.html.twig:19
+#: views/open_invitations/show.html.twig:22
+#, php-format
+msgid "%s invites you to access the collection “%s”."
+msgstr "%s vous invite à accéder à la collection « %s »."
+
+#: views/invitations/index.html.twig:36 views/invitations/show.html.twig:21
+#: views/open_invitations/show.html.twig:24
+#, php-format
+msgid "%s invites you to access the stream “%s”."
+msgstr "%s vous invite à accéder au fil « %s »."
+
+#: views/invitations/index.html.twig:49 views/invitations/show.html.twig:47
+msgid "Refuse"
+msgstr "Refuser"
+
+#: views/invitations/index.html.twig:58 views/invitations/show.html.twig:55
+msgid "Accept"
+msgstr "Accepter"
+
+#: views/invitations/index.html.twig:69
+msgid "No pending invitations."
+msgstr "Aucune invitation en attente."
+
+#: views/invitations/invalid.html.twig:3 views/invitations/invalid.html.twig:6
+msgid "Invalid invitation"
+msgstr "Échec d’invitation"
+
+#: views/invitations/invalid.html.twig:9
+msgid "This invitation is no longer valid."
+msgstr "Cette invitation n’est plus valable."
+
+#: views/invitations/show.html.twig:3 views/invitations/show.html.twig:15
+#: views/open_invitations/show.html.twig:3
+#: views/open_invitations/show.html.twig:18
+msgid "Invitation"
+msgstr "Invitation"
+
+#: views/invitations/show.html.twig:26
+#, php-format
+msgid "This invitation has been sent to %s."
+msgstr "Cette invitation a été envoyée à %s."
+
+#: views/invitations/show.html.twig:35 views/open_invitations/show.html.twig:34
+msgid "Create an account"
+msgstr "Créer un compte"
+
+#: views/invitations/show.html.twig:40 views/open_invitations/show.html.twig:39
+#: views/sessions/new.html.twig:3 views/sessions/new.html.twig:11
+#: views/sessions/new.html.twig:16
+msgid "Log in"
+msgstr "Connexion"
+
+#: views/invitations/show.html.twig:64
+#, php-format
+msgid ""
+"You are logged in with the address %s. You must log in with the address that "
+"the invitation was sent to."
+msgstr ""
+"Vous êtes connecté·e avec l’adresse %s. Vous devez vous connecter avec "
+"l’adresse à laquelle l’invitation a été envoyée."
+
+#: views/invitations/show.html.twig:71
+#: views/layouts/_header-connected.html.twig:159
+msgid "Log out"
+msgstr "Se déconnecter"
+
+#: views/journal/_popup_actions.html.twig:21 views/sources/show.html.twig:232
 #: views/streams/_popup_actions.html.twig:28
 msgid "Mark all as read"
 msgstr "Tout marquer comme lu"
@@ -1287,7 +1428,7 @@ msgstr "Tout marquer comme lu"
 msgid "Read the links later"
 msgstr "Lire les liens plus tard"
 
-#: views/journal/_popup_actions.html.twig:41 views/sources/show.html.twig:245
+#: views/journal/_popup_actions.html.twig:41 views/sources/show.html.twig:239
 #: views/streams/_popup_actions.html.twig:48
 msgid "Ignore the links"
 msgstr "Ignorer les liens"
@@ -1308,19 +1449,6 @@ msgstr "aujourd’hui"
 #: views/journal/index.html.twig:39 views/streams/_timeline.html.twig:23
 msgid "yesterday"
 msgstr "hier"
-
-#: views/journal/index.html.twig:53 views/journal/index.html.twig:107
-#: views/journal/index.html.twig:153 views/links/_link.html.twig:215
-#: views/links/_link.html.twig:221 views/links/_link_row.html.twig:102
-#: views/links/_link_row.html.twig:108 views/links/show.html.twig:237
-#: views/links/show.html.twig:241 views/notes/_note_header.html.twig:41
-#: views/notes/_note_header.html.twig:47 views/profiles/layout.html.twig:88
-#: views/sources/index.html.twig:48 views/sources/show.html.twig:206
-#: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
-#: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:160
-#: views/streams/sources/index.html.twig:44
-msgid "Actions"
-msgstr "Actions"
 
 #: views/journal/index.html.twig:59 views/streams/_timeline.html.twig:44
 msgid "Actions on the day"
@@ -1399,33 +1527,34 @@ msgid "Menu of %s"
 msgstr "Menu de %s"
 
 #: views/layouts/_header-connected.html.twig:108
+#, php-format
+msgid "Invitations (%d)"
+msgstr "Invitations (%d)"
+
+#: views/layouts/_header-connected.html.twig:119
 #: views/my/profile/edit.html.twig:3
 msgid "Profile"
 msgstr "Profil"
 
-#: views/layouts/_header-connected.html.twig:116
+#: views/layouts/_header-connected.html.twig:127
 #: views/my/preferences/edit.html.twig:3 views/my/preferences/edit.html.twig:11
 #: views/my/preferences/edit.html.twig:15
 msgid "Preferences"
 msgstr "Préférences"
 
-#: views/layouts/_header-connected.html.twig:123
+#: views/layouts/_header-connected.html.twig:134
 msgid "Account & data"
 msgstr "Compte & données"
 
-#: views/layouts/_header-connected.html.twig:132 views/pages/addons.html.twig:3
+#: views/layouts/_header-connected.html.twig:143 views/pages/addons.html.twig:3
 #: views/pages/addons.html.twig:11 views/pages/addons.html.twig:15
 msgid "Add-ons"
 msgstr "Extensions"
 
-#: views/layouts/_header-connected.html.twig:139 views/support/show.html.twig:3
+#: views/layouts/_header-connected.html.twig:150 views/support/show.html.twig:3
 #: views/support/show.html.twig:11 views/support/show.html.twig:15
 msgid "Help & support"
 msgstr "Aide & support"
-
-#: views/layouts/_header-connected.html.twig:148
-msgid "Log out"
-msgstr "Se déconnecter"
 
 #: views/layouts/_header-disconnected.html.twig:26
 msgid "Language"
@@ -1620,8 +1749,8 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:284 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:70 views/sources/show.html.twig:268
-#: views/streams/show.html.twig:194
+#: views/notes/_note_header.html.twig:70 views/sources/show.html.twig:262
+#: views/streams/show.html.twig:188
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2067,6 +2196,10 @@ msgid_plural "%d collections"
 msgstr[0] "%d collection"
 msgstr[1] "%d collections"
 
+#: views/links/show.html.twig:231
+msgid "Share"
+msgstr "Partager"
+
 #: views/links/show.html.twig:249
 msgid "Copy link"
 msgstr "Copier le lien"
@@ -2076,8 +2209,8 @@ msgid "Copy external link"
 msgstr "Copier le lien externe"
 
 #: views/links/show.html.twig:260 views/profiles/layout.html.twig:101
-#: views/sources/_source.html.twig:163 views/sources/show.html.twig:229
-#: views/streams/show.html.twig:173
+#: views/sources/_source.html.twig:163 views/sources/show.html.twig:223
+#: views/streams/show.html.twig:167
 msgid "Copy link to Web feed"
 msgstr "Copier le lien du flux Web"
 
@@ -2105,6 +2238,34 @@ msgstr ""
 #, php-format
 msgid "This email has been sent by %s (%s)"
 msgstr "Ce courriel a été envoyé par %s (%s)"
+
+#: views/mailers/invitations/invitation_email.html.twig:9
+#: views/mailers/invitations/invitation_email.txt.twig:4
+msgid "Hello,"
+msgstr "Bonjour,"
+
+#: views/mailers/invitations/invitation_email.html.twig:14
+#: views/mailers/invitations/invitation_email.txt.twig:7
+#, php-format
+msgid "%s invites you to access a collection on %s."
+msgstr "%s vous invite à accéder à une collection sur %s."
+
+#: views/mailers/invitations/invitation_email.html.twig:16
+#: views/mailers/invitations/invitation_email.txt.twig:9
+#, php-format
+msgid "%s invites you to access a stream on %s."
+msgstr "%s vous invite à accéder à un fil sur %s."
+
+#: views/mailers/invitations/invitation_email.html.twig:18
+#: views/mailers/invitations/invitation_email.txt.twig:11
+msgid "To accept or refuse the invitation, click on the following link:"
+msgstr "Pour accepter ou refuser l’invitation, cliquez sur le lien suivant :"
+
+#: views/mailers/invitations/invitation_email.html.twig:26
+#: views/mailers/invitations/invitation_email.txt.twig:15
+#, php-format
+msgid "This invitation expires on %s."
+msgstr "Cette invitation expire le %s."
 
 #: views/mailers/support/message.html.twig:2
 #: views/mailers/support/message.txt.twig:1
@@ -2320,10 +2481,6 @@ msgstr "Aperçu du compte"
 #, php-format
 msgid "You are registered since %s."
 msgstr "Vous êtes inscrit‧e depuis le %s."
-
-#: views/my/account/show.html.twig:25
-msgid "Validate your account"
-msgstr "Valider votre compte"
 
 #: views/my/account/show.html.twig:31
 msgid "You have a <strong>free subscription</strong>! 😊"
@@ -2789,6 +2946,62 @@ msgstr "Déjà un agrégateur <abbr>RSS</abbr> ?"
 msgid "Import your feeds (<abbr>OPML</abbr>)"
 msgstr "Importer vos flux (<abbr>OPML</abbr>)"
 
+#: views/open_invitations/_section.html.twig:14
+#: views/open_invitations/_section.html.twig:78
+msgid "By invitation link"
+msgstr "Par lien d’invitation"
+
+#: views/open_invitations/_section.html.twig:35
+msgid "Copy"
+msgstr "Copier"
+
+#: views/open_invitations/_section.html.twig:47
+msgid "Actions on the invitation link"
+msgstr "Actions sur le lien d’invitation"
+
+#: views/open_invitations/_section.html.twig:55
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: views/open_invitations/_section.html.twig:58
+msgid ""
+"The current link will no longer work, but the people who already joined will "
+"keep their access. Are you sure?"
+msgstr ""
+"Le lien actuel ne fonctionnera plus, mais les personnes qui ont déjà rejoint "
+"garderont leur accès. Êtes-vous sur·e ?"
+
+#: views/open_invitations/_section.html.twig:63
+msgid "Disable"
+msgstr "Désactiver"
+
+#: views/open_invitations/_section.html.twig:66
+msgid ""
+"Nobody will be able to join with the link anymore, but the people who "
+"already joined will keep their access. Are you sure?"
+msgstr ""
+"Plus personne ne pourra rejoindre le partage avec ce lien, mais les "
+"personnes l’ayant déjà fait garderont leur accès. Êtes-vous sur·e ?"
+
+#: views/open_invitations/_section.html.twig:87
+msgid "Enable the invitation link"
+msgstr "Activer le lien d’invitation"
+
+#: views/open_invitations/show.html.twig:59
+msgid "Join"
+msgstr "Rejoindre"
+
+#: views/open_invitations/show.html.twig:66
+msgid "You already have access."
+msgstr "Vous avez déjà accès."
+
+#: views/open_invitations/show.html.twig:74
+#: views/streams/shares/index.html.twig:28
+#: views/streams/sources/edit.html.twig:30
+#: views/streams/sources/index.html.twig:26
+msgid "Continue to the stream"
+msgstr "Continuer vers le fil"
+
 #: views/pages/about.html.twig:19
 #, php-format
 msgid "The logo of %s"
@@ -3109,7 +3322,7 @@ msgstr "Vous n’avez encore partagé aucun fil public."
 msgid "This user didn’t share any public streams yet."
 msgstr "Cet·te utilisateur·ice n’a pas encore partagé de fil public."
 
-#: views/read_later/index.html.twig:45 views/sources/show.html.twig:292
+#: views/read_later/index.html.twig:45 views/sources/show.html.twig:286
 msgid "Add a link"
 msgstr "Ajouter un lien"
 
@@ -3157,14 +3370,9 @@ msgstr ""
 msgid "Sign up"
 msgstr "S’inscrire"
 
-#: views/registrations/new.html.twig:194
+#: views/registrations/new.html.twig:196
 msgid "Already an account?"
 msgstr "Déjà un compte ?"
-
-#: views/sessions/new.html.twig:3 views/sessions/new.html.twig:11
-#: views/sessions/new.html.twig:16
-msgid "Log in"
-msgstr "Connexion"
 
 #: views/sessions/new.html.twig:55
 msgid "Password"
@@ -3387,7 +3595,7 @@ msgstr "Gérer l’abonnement"
 msgid "Actions on %s"
 msgstr "Actions sur %s"
 
-#: views/sources/_source.html.twig:158 views/sources/show.html.twig:224
+#: views/sources/_source.html.twig:158 views/sources/show.html.twig:218
 msgid "Copy link to collection"
 msgstr "Copier le lien de la collection"
 
@@ -3554,19 +3762,19 @@ msgid_plural "Topics:"
 msgstr[0] "Thématique :"
 msgstr[1] "Thématiques :"
 
-#: views/sources/show.html.twig:198 views/streams/show.html.twig:153
+#: views/sources/show.html.twig:192 views/streams/show.html.twig:147
 msgid "Access"
 msgstr "Accès"
 
-#: views/sources/show.html.twig:215
+#: views/sources/show.html.twig:209
 msgid "Put in a group"
 msgstr "Placer dans un groupe"
 
-#: views/sources/show.html.twig:256
+#: views/sources/show.html.twig:250
 msgid "Leave collection"
 msgstr "Quitter la collection"
 
-#: views/sources/show.html.twig:259
+#: views/sources/show.html.twig:253
 msgid ""
 "You will no longer have access to this collection. To get it back, you will "
 "have to be invited again."
@@ -3574,7 +3782,7 @@ msgstr ""
 "Vous n’aurez plus accès à cette collection. Pour le récupérer, il faudra que "
 "vous soyez invité·e à nouveau."
 
-#: views/sources/show.html.twig:271
+#: views/sources/show.html.twig:265
 msgid ""
 "Are you sure that you want to delete this collection? You may lose the links "
 "that are attached only to this collection."
@@ -3582,7 +3790,7 @@ msgstr ""
 "Êtes-vous sur·e de vouloir supprimer cette collection ? Vous pourriez perdre "
 "les liens qui lui sont attachés."
 
-#: views/sources/show.html.twig:316
+#: views/sources/show.html.twig:310
 msgid "This collection is empty."
 msgstr "Cette collection est vide."
 
@@ -3752,23 +3960,10 @@ msgstr "Les illustrations aident à distinguer votre fil parmi les autres."
 msgid "Create the stream"
 msgstr "Créer le fil"
 
-#: views/streams/shares/index.html.twig:9
-msgid "This stream is public, anyone can access it."
-msgstr "Ce fil est public, n’importe qui peut y accéder."
-
-#: views/streams/shares/index.html.twig:11
-msgid "This stream is private, you can share access to other users."
+#: views/streams/shares/index.html.twig:83
+msgid "Anyone with the link can get read access to the stream."
 msgstr ""
-"Ce fil est privé, vous pouvez en partager l’accès à d’autres utilisateur‧"
-"ices."
-
-#: views/streams/shares/index.html.twig:52
-msgid ""
-"They will see the sources and links they already have access to, and will be "
-"able to create their own views."
-msgstr ""
-"Il ou elle verra les sources et les liens auxquels il ou elle a déjà accès, "
-"et sera capable de créer ses propres vues."
+"Toute personne disposant du lien peut obtenir un accès en lecture au fil."
 
 #: views/streams/show.html.twig:15
 #, php-format
@@ -3789,15 +3984,15 @@ msgstr "Un fil créé par %s sur %s."
 msgid "Manage sources"
 msgstr "Gérer les sources"
 
-#: views/streams/show.html.twig:168
+#: views/streams/show.html.twig:162
 msgid "Copy link to stream"
 msgstr "Copier le lien du fil"
 
-#: views/streams/show.html.twig:182
+#: views/streams/show.html.twig:176
 msgid "Leave stream"
 msgstr "Quitter le fil"
 
-#: views/streams/show.html.twig:185
+#: views/streams/show.html.twig:179
 msgid ""
 "You will no longer have access to this stream. To get it back, you will have "
 "to be invited again."
@@ -3805,7 +4000,7 @@ msgstr ""
 "Vous n’aurez plus accès à ce fil. Pour le récupérer, il faudra que vous "
 "soyez invité·e à nouveau."
 
-#: views/streams/show.html.twig:197
+#: views/streams/show.html.twig:191
 msgid "Are you sure that you want to delete this stream?"
 msgstr "Êtes-vous sur·e de vouloir supprimer ce fil ?"
 
@@ -3842,11 +4037,6 @@ msgstr "Sources de %s"
 #: views/streams/sources/edit.html.twig:25
 msgid "Add or remove sources to customise your stream."
 msgstr "Ajoutez ou retirez des sources pour personnaliser votre fil."
-
-#: views/streams/sources/edit.html.twig:30
-#: views/streams/sources/index.html.twig:26
-msgid "Continue to the stream"
-msgstr "Continuer vers le fil"
 
 #: views/streams/sources/edit.html.twig:40
 msgid "Suggested sources"

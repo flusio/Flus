@@ -32,6 +32,16 @@ class Router
 
         $router->addRoute('GET', '/altcha', 'Altcha#show', 'altcha');
 
+        // Invitations
+        $router->addRoute('GET', '/invitations', 'Invitations#index', 'invitations');
+        $router->addRoute('GET', '/invitations/:token', 'Invitations#show', 'invitation');
+        $router->addRoute('POST', '/invitations/:token/accept', 'Invitations#accept', 'accept invitation');
+        $router->addRoute('POST', '/invitations/:token/refuse', 'Invitations#refuse', 'refuse invitation');
+
+        // Open invitations
+        $router->addRoute('GET', '/join/:token', 'OpenInvitations#show', 'join');
+        $router->addRoute('POST', '/join/:token', 'OpenInvitations#join', 'join resource');
+
         // Registration
         $router->addRoute('GET', '/registration', 'Registrations#new', 'registration');
         $router->addRoute('POST', '/registration', 'Registrations#create', 'create user');
@@ -166,8 +176,7 @@ class Router
         $router->addRoute('POST', '/collections/:id/read', 'link_lists/Read#create', 'mark link list as read');
         $router->addRoute('POST', '/collections/:id/read/later', 'link_lists/Read#later', 'read link list later');
         $router->addRoute('POST', '/collections/:id/dismiss', 'link_lists/Read#dismiss', 'dismiss link list');
-        $router->addRoute('GET', '/collections/:id/share', 'collections/Shares#index', 'collection shares');
-        $router->addRoute('POST', '/collections/:id/share', 'collections/Shares#create', 'share collection');
+        $router->addRoute('GET', '/collections/:id/shares', 'collections/Shares#index', 'collection shares');
         $router->addRoute(
             'POST',
             '/collections/:id/shares/:share_id',
@@ -176,6 +185,36 @@ class Router
         );
         $router->addRoute('POST', '/collections/:id/unshare', 'collections/Shares#delete', 'unshare collection');
         $router->addRoute('POST', '/collections/:id/leave', 'collections/Shares#leave', 'leave collection');
+        $router->addRoute(
+            'POST',
+            '/collections/:id/invitations',
+            'collections/Invitations#create',
+            'invite to collection',
+        );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/invitations/:invitation_id/resend',
+            'collections/Invitations#resend',
+            'resend collection invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/invitations/:invitation_id/cancel',
+            'collections/Invitations#cancel',
+            'cancel collection invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/open-invitation',
+            'collections/OpenInvitations#update',
+            'reset collection open invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/open-invitation/delete',
+            'collections/OpenInvitations#delete',
+            'disable collection open invitation',
+        );
 
         $router->addRoute('GET', '/read', 'Read#index', 'read list');
         $router->addRoute('GET', '/read/later', 'ReadLater#index', 'read later');
@@ -318,10 +357,34 @@ class Router
             'streams/Sources#remove',
             'remove stream source',
         );
-        $router->addRoute('GET', '/streams/:id/share', 'streams/Shares#index', 'stream shares');
-        $router->addRoute('POST', '/streams/:id/share', 'streams/Shares#create', 'share stream');
+        $router->addRoute('GET', '/streams/:id/shares', 'streams/Shares#index', 'stream shares');
         $router->addRoute('POST', '/streams/:id/unshare', 'streams/Shares#delete', 'unshare stream');
         $router->addRoute('POST', '/streams/:id/leave', 'streams/Shares#leave', 'leave stream');
+        $router->addRoute('POST', '/streams/:id/invitations', 'streams/Invitations#create', 'invite to stream');
+        $router->addRoute(
+            'POST',
+            '/streams/:id/invitations/:invitation_id/resend',
+            'streams/Invitations#resend',
+            'resend stream invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/streams/:id/invitations/:invitation_id/cancel',
+            'streams/Invitations#cancel',
+            'cancel stream invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/streams/:id/open-invitation',
+            'streams/OpenInvitations#update',
+            'reset stream open invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/streams/:id/open-invitation/delete',
+            'streams/OpenInvitations#delete',
+            'disable stream open invitation',
+        );
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');

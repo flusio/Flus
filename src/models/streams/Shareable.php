@@ -2,6 +2,8 @@
 
 namespace App\models\streams;
 
+use App\models\Invitation;
+use App\models\invitations\Preloader as InvitationsPreloader;
 use App\models\StreamShare;
 use App\models\User;
 use App\utils;
@@ -72,6 +74,15 @@ trait Shareable
     }
 
     /**
+     * Return whether the given user is a member of the stream, i.e. its owner
+     * or a user with whom it is shared.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $user->isOwningStream($this) || $this->sharedWith($user);
+    }
+
+    /**
      * Return whether the stream is shared with the given user.
      */
     public function sharedWith(User $user): bool
@@ -104,5 +115,21 @@ trait Shareable
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Return the valid invitations to the stream, sorted by email.
+     *
+     * @return Invitation[]
+     */
+    public function invitations(): array
+    {
+        return $this->memoize('invitations', function (): array {
+            $invitations = Invitation::listValidByResource($this);
+
+            InvitationsPreloader::for($invitations)->tokens();
+
+            return $invitations;
+        });
     }
 }

@@ -1,0 +1,7 @@
+input[readonly],
+textarea[readonly] {
+    --input-background-color: var(--color-grey-base);
+    --input-border-color: var(--color-grey-border);
+
+    border-style: dashed;
+}

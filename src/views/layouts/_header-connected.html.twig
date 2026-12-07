@@ -102,6 +102,17 @@
 
             {{ item.heading(app.user.username) }}
 
+            {% if app.user.isEmailValidated() and app.user.countReceivedInvitations() > 0 %}
+                {{ item.link(
+                    url: url('invitations'),
+                    label: t('Invitations (%d)', [app.user.countReceivedInvitations()]),
+                    icon: 'users',
+                    current: page === 'invitations',
+                ) }}
+
+                {{ item.separator() }}
+            {% endif %}
+
             {% if not app.user.isBlocked %}
                 {{ item.link(
                     url: url('profile', { id: app.user.id }),

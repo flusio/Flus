@@ -37,61 +37,7 @@ class Shares extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-        ]);
-    }
-
-    /**
-     * @request_param string id
-     * @request_param string user_id
-     * @request_param string type
-     * @request_param string csrf_token
-     *
-     * @response 400
-     *     If at least one of the parameters is invalid.
-     * @response 200
-     *     On success.
-     *
-     * @throws auth\MissingCurrentUserError
-     *     If the user is not connected.
-     * @throws \Minz\Errors\MissingRecordError
-     *     If the collection doesn't exist.
-     * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
-     */
-    public function create(Request $request): Response
-    {
-        $user = auth\CurrentUser::require();
-        $collection = models\Collection::requireFromRequest($request);
-
-        auth\Access::require($user, 'update', $collection);
-
-        $form = new forms\collections\ShareCollection(options: [
-            'collection' => $collection,
-        ]);
-
-        $form->handleRequest($request);
-
-        if (!$form->validate()) {
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => $form,
-            ]);
-        }
-
-        $collection->shareWith($form->user(), $form->type());
-
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -103,9 +49,10 @@ class Shares extends BaseController
      * @request_param string type
      * @request_param string csrf_token
      *
-     * @response 400
+     * @response 302 /collections/:id/shares
+     * @flash error
      *     If at least one of the parameters is invalid.
-     * @response 200
+     * @response 302 /collections/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -134,37 +81,29 @@ class Shares extends BaseController
         if (!$form->validate()) {
             utils\Notification::error(implode(' ', $form->errors()));
 
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $collection_share = $form->model();
         $collection_share->save();
 
-        models\link_lists\Preloader::for([$collection])->shares();
+        if ($collection_share->type === 'read') {
+            // The user can no longer manage the accesses, so their pending
+            // invitations must no longer give access to the collection.
+            $collection->deleteInvitationsOf($collection_share->user());
+        }
 
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**
      * @request_param string id
      * @request_param string csrf_token
      *
-     * @response 302 :from
+     * @response 302 /collections/:id/shares
      * @flash error
      *     If the CSRF token is invalid.
-     * @response 200
+     * @response 302 /collections/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -186,26 +125,13 @@ class Shares extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-            ]);
+            return Response::redirect('collection shares', ['id' => $collection->id]);
         }
 
         $collection->unshareWith($form->user());
+        $collection->deleteInvitationsOf($form->user());
 
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-        ]);
+        return Response::redirect('collection shares', ['id' => $collection->id]);
     }
 
     /**
@@ -247,6 +173,7 @@ class Shares extends BaseController
         }
 
         $collection->unshareWith($user);
+        $collection->deleteInvitationsOf($user);
 
         utils\Notification::success(TwigExtension::translate(
             'You left the collection “%s”.',

@@ -142,16 +142,10 @@
                 {{ t('Edit') }}
             </button>
 
-            <button
-                data-controller="modal-opener"
-                data-action="modal-opener#fetch"
-                data-modal-opener-selector-value="{{ url('stream shares', { id: stream.id }) }}"
-                aria-haspopup="dialog"
-                aria-controls="modal"
-            >
+            <a class="button" href="{{ url('stream shares', { id: stream.id }) }}">
                 {{ icon('users') }}
                 {{ t('Access') }}
-            </button>
+            </a>
         {% endif %}
 
         {% embed 'components/popup.html.twig' %}

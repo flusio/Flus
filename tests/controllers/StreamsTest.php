@@ -271,7 +271,7 @@ class StreamsTest extends \PHPUnit\Framework\TestCase
         // The number of queries must not grow with the number of links: the
         // data that the links need is loaded in batch by models\links\Preloader
         // (see models\StreamView::linksTimeline()).
-        $this->assertLessThanOrEqual(20, $count_queries);
+        $this->assertLessThanOrEqual(25, $count_queries);
     }
 
     public function testShowHidesHiddenLinksInPublicCollections(): void

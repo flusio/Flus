@@ -13,6 +13,7 @@ use Minz\Database;
  */
 class Collection extends Source
 {
+    use invitations\HasOpenInvitation;
     use link_lists\CreatedByUser;
     use link_lists\Discoverable;
     use link_lists\Shareable;

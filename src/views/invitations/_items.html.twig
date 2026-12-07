@@ -1,0 +1,69 @@
+{#
+ # The pending invitations, as items of the list of people with access.
+ #}
+{% types {
+    invitations: 'array',
+} %}
+
+{% for invitation in invitations %}
+    <li class="cols cols--always cols--center cols--gap-small">
+        <div class="col--extend cols cols--always cols--center cols--gap-smaller">
+            <span class="avatar-icon avatar-icon--mini text--secondary">
+                {{ icon('avatar') }}
+            </span>
+
+            <div class="col--extend">
+                <p class="text--bold text--break">
+                    {{ invitation.email }}
+                </p>
+
+                <p class="text--secondary text--small">
+                    {{ t('Pending invitation') }}
+                    ·
+                    <time datetime="{{ invitation.expiredAt | date_iso }}">
+                        {{ t('Expires on %s', [d(invitation.expiredAt, 'd MMM y')]) }}
+                    </time>
+                </p>
+            </div>
+        </div>
+
+        {% if invitation.isResourceType('collection') %}
+            {% set resend_url = url('resend collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
+            {% set cancel_url = url('cancel collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
+        {% else %}
+            {% set resend_url = url('resend stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
+            {% set cancel_url = url('cancel stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
+        {% endif %}
+
+        {% embed 'components/popup.html.twig' with {
+            opener_class: 'button button--icon',
+            position: 'right',
+            tooltip: t('Actions'),
+        } %}
+            {% block opener %}
+                {{ icon('menu') }}
+
+                <span class="sr-only">{{ t('Actions on the invitation.') }}</span>
+            {% endblock %}
+
+            {% block items %}
+                {% import _self as item %}
+
+                {{ item.action(
+                    url: resend_url,
+                    label: t('Resend'),
+                    icon: 'sync',
+                    csrf: 'invitations\\ResendInvitation',
+                ) }}
+
+                {{ item.action(
+                    url: cancel_url,
+                    label: t('Cancel'),
+                    icon: 'times',
+                    csrf: 'invitations\\CancelInvitation',
+                    confirm: t('The link of the invitation email will no longer work. Are you sure?'),
+                ) }}
+            {% endblock %}
+        {% endembed %}
+    </li>
+{% endfor %}

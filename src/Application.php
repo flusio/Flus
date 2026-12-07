@@ -156,6 +156,7 @@ class Application
         $path = $request->path();
         $path_is_authorized = (
             str_starts_with($path, '/my/') ||
+            str_starts_with($path, '/invitations/') ||
             str_starts_with($path, '/exportation') ||
             str_starts_with($path, '/logout') ||
             str_starts_with($path, '/terms') ||

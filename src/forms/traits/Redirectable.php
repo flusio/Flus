@@ -12,16 +12,26 @@ use Minz\Request;
  */
 trait Redirectable
 {
-    #[Form\Field]
+    #[Form\Field(bind: false)]
     public string $redirect_to = '';
 
     #[Form\OnHandleRequest]
     public function forceRedirectableRedirectTo(Request $request): void
     {
         $router = \Minz\Engine::router();
-        if (!$router->isRedirectable($this->redirect_to)) {
-            $this->redirect_to = \Minz\Url::for('home');
+        if (!$this->redirect_to || !$router->isRedirectable($this->redirect_to)) {
+            $this->redirect_to = $this->defaultRedirectTo();
         }
+    }
+
+    /**
+     * Return the URL to redirect to if redirect_to is empty or invalid.
+     *
+     * The forms can redefine this method to change the default URL.
+     */
+    public function defaultRedirectTo(): string
+    {
+        return \Minz\Url::for('home');
     }
 
     public function isRedirectingTo(string $route_name): bool

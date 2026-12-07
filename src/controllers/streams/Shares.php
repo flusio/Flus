@@ -37,9 +37,7 @@ class Shares extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 
@@ -48,60 +46,10 @@ class Shares extends BaseController
      * @request_param string user_id
      * @request_param string csrf_token
      *
-     * @response 400
+     * @response 302 /streams/:id/shares
+     * @flash error
      *     If at least one of the parameters is invalid.
-     * @response 200
-     *     On success.
-     *
-     * @throws auth\MissingCurrentUserError
-     *     If the user is not connected.
-     * @throws \Minz\Errors\MissingRecordError
-     *     If the stream doesn't exist.
-     * @throws auth\AccessDeniedError
-     *     If the user cannot update the stream.
-     */
-    public function create(Request $request): Response
-    {
-        $user = auth\CurrentUser::require();
-        $stream = models\Stream::requireFromRequest($request);
-
-        auth\Access::require($user, 'update', $stream);
-
-        $form = new forms\streams\ShareStream(options: [
-            'stream' => $stream,
-        ]);
-
-        $form->handleRequest($request);
-
-        if (!$form->validate()) {
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => $form,
-            ]);
-        }
-
-        $stream->shareWith($form->user());
-
-        models\streams\Preloader::for([$stream])->shares();
-
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-        ]);
-    }
-
-    /**
-     * @request_param string id
-     * @request_param string user_id
-     * @request_param string csrf_token
-     *
-     * @response 400
-     *     If at least one of the parameters is invalid.
-     * @response 200
+     * @response 302 /streams/:id/shares
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
@@ -123,26 +71,12 @@ class Shares extends BaseController
 
         if (!$form->validate()) {
             utils\Notification::error($form->error('@base'));
-            models\streams\Preloader::for([$stream])->shares();
-
-            return Response::badRequest('streams/shares/index.html.twig', [
-                'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-            ]);
+            return Response::redirect('stream shares', ['id' => $stream->id]);
         }
 
         $stream->unshareWith($form->user());
 
-        models\streams\Preloader::for([$stream])->shares();
-
-        return Response::ok('streams/shares/index.html.twig', [
-            'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-        ]);
+        return Response::redirect('stream shares', ['id' => $stream->id]);
     }
 
     /**
