@@ -83,11 +83,7 @@ class OpenInvitations extends BaseController
             ]);
         }
 
-        if ($resource instanceof models\Collection) {
-            $resource->shareWith($user, 'read');
-        } else {
-            $resource->shareWith($user);
-        }
+        $resource->shareWith($user);
 
         utils\Notification::success(TwigExtension::translate(
             'You now have access to “%s”.',

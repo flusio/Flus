@@ -112,7 +112,7 @@ class Invitations extends BaseController
             return Response::redirect('invitation', ['token' => $invitation->token]);
         }
 
-        $invitation->accept($user);
+        $user->acceptInvitation($invitation);
 
         $resource = $invitation->resource();
 
@@ -166,7 +166,7 @@ class Invitations extends BaseController
             return Response::redirect('invitation', ['token' => $invitation->token]);
         }
 
-        $invitation->remove();
+        $user->refuseInvitation($invitation);
 
         utils\Notification::success(_('The invitation has been refused.'));
 

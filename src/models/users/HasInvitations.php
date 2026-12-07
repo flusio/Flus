@@ -20,7 +20,7 @@ trait HasInvitations
     public function receivedInvitations(): array
     {
         return $this->memoize(
-            'received_invitations',
+            'invitations_received',
             fn (): array => Invitation::listValidByEmail($this->email),
         );
     }
@@ -31,8 +31,56 @@ trait HasInvitations
     public function countReceivedInvitations(): int
     {
         return $this->memoize(
-            'count_received_invitations',
+            'invitations_received_count',
             fn (): int => Invitation::countValidByEmail($this->email),
         );
+    }
+
+    /**
+     * Give a read access to the invitation resource and delete the invitation.
+     *
+     * As the invitation proves that the user owns the email address, the
+     * email of the user is validated if it was not.
+     *
+     * @throws \LogicException
+     *     If the invitation has not been sent to the email of the user.
+     */
+    public function acceptInvitation(Invitation $invitation): void
+    {
+        if (!$invitation->isSentTo($this)) {
+            throw new \LogicException("Invitation {$invitation->id} has not been sent to user {$this->id}.");
+        }
+
+        $resource = $invitation->resource();
+
+        if (!$resource->hasMember($this)) {
+            $resource->shareWith($this);
+        }
+
+        if (!$this->isEmailValidated()) {
+            $this->validateEmail();
+            $this->save();
+        }
+
+        $invitation->remove();
+
+        $this->unmemoizePrefixed('invitations_received');
+    }
+
+    /**
+     * Refuse the given invitation, i.e. delete it.
+     *
+     * @throws \LogicException
+     *     If the invitation has not been sent to the email of the user.
+     */
+    public function refuseInvitation(Invitation $invitation): void
+    {
+        if (!$invitation->isSentTo($this)) {
+            throw new \LogicException("Invitation {$invitation->id} has not been sent to user {$this->id}.");
+        }
+
+        $invitation->remove();
+
+        $this->unmemoizePrefixed('invitations_received');
     }
 }

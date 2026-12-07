@@ -107,7 +107,7 @@ trait Shareable
      *
      * @param ShareType $access_type
      */
-    public function shareWith(User $user, string $access_type): CollectionShare
+    public function shareWith(User $user, string $access_type = 'read'): CollectionShare
     {
         $collection_share = new CollectionShare($user, $this, $access_type);
         $collection_share->save();

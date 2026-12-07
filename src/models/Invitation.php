@@ -204,39 +204,6 @@ class Invitation
     }
 
     /**
-     * Give the user a read access to the resource, and remove the invitation.
-     *
-     * As the invitation proves that the user owns the email address, the
-     * email of the user is validated if it was not.
-     *
-     * @throws \LogicException
-     *     If the invitation has not been sent to the user.
-     */
-    public function accept(User $user): void
-    {
-        if (!$this->isSentTo($user)) {
-            throw new \LogicException("Invitation {$this->id} has not been sent to user {$user->id}.");
-        }
-
-        $resource = $this->resource();
-
-        if (!$resource->hasMember($user)) {
-            if ($resource instanceof Collection) {
-                $resource->shareWith($user, 'read');
-            } else {
-                $resource->shareWith($user);
-            }
-        }
-
-        if (!$user->isEmailValidated()) {
-            $user->validateEmail();
-            $user->save();
-        }
-
-        $this->remove();
-    }
-
-    /**
      * Delete the invitation, along with its token.
      */
     public function remove(): bool
