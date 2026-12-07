@@ -58,4 +58,13 @@ class StreamsAccess
 
         return $stream->sharedWith($user);
     }
+
+    public static function canJoin(?models\User $user, models\Stream $stream): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        return !$user->isOwningStream($stream) && !$stream->sharedWith($user);
+    }
 }

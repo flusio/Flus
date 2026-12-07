@@ -97,5 +97,12 @@
         {% endif %}
 
         {{ include('invitations/_list.html.twig', { invitations: stream.invitations }) }}
+
+        {{ include('open_invitations/_section.html.twig', {
+            resource: stream,
+            reset_url: url('reset stream open invitation', { id: stream.id }),
+            disable_url: url('disable stream open invitation', { id: stream.id }),
+            warning: t('Anyone with the link can get read access to the stream.'),
+        }) }}
     </div>
 {% endblock %}

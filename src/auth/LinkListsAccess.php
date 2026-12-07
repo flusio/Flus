@@ -137,4 +137,13 @@ class LinkListsAccess
 
         return $link_list->sharedWith($user);
     }
+
+    public static function canJoin(?models\User $user, models\LinkList $link_list): bool
+    {
+        if (!$user || !($link_list instanceof models\Collection)) {
+            return false;
+        }
+
+        return !$user->isOwningCollection($link_list) && !$link_list->sharedWith($user);
+    }
 }

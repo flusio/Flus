@@ -38,6 +38,10 @@ class Router
         $router->addRoute('POST', '/invitations/:token/accept', 'Invitations#accept', 'accept invitation');
         $router->addRoute('POST', '/invitations/:token/refuse', 'Invitations#refuse', 'refuse invitation');
 
+        // Open invitations
+        $router->addRoute('GET', '/join/:token', 'OpenInvitations#show', 'join');
+        $router->addRoute('POST', '/join/:token', 'OpenInvitations#join', 'join resource');
+
         // Registration
         $router->addRoute('GET', '/registration', 'Registrations#new', 'registration');
         $router->addRoute('POST', '/registration', 'Registrations#create', 'create user');
@@ -200,6 +204,18 @@ class Router
             'collections/Invitations#cancel',
             'cancel collection invitation',
         );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/open-invitation',
+            'collections/OpenInvitations#update',
+            'reset collection open invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/collections/:id/open-invitation/delete',
+            'collections/OpenInvitations#delete',
+            'disable collection open invitation',
+        );
 
         $router->addRoute('GET', '/read', 'Read#index', 'read list');
         $router->addRoute('GET', '/read/later', 'ReadLater#index', 'read later');
@@ -358,6 +374,18 @@ class Router
             '/streams/:id/invitations/:invitation_id/cancel',
             'streams/Invitations#cancel',
             'cancel stream invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/streams/:id/open-invitation',
+            'streams/OpenInvitations#update',
+            'reset stream open invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/streams/:id/open-invitation/delete',
+            'streams/OpenInvitations#delete',
+            'disable stream open invitation',
         );
 
         // Explore

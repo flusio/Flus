@@ -194,5 +194,12 @@
         {% endif %}
 
         {{ include('invitations/_list.html.twig', { invitations: collection.invitations }) }}
+
+        {{ include('open_invitations/_section.html.twig', {
+            resource: collection,
+            reset_url: url('reset collection open invitation', { id: collection.id }),
+            disable_url: url('disable collection open invitation', { id: collection.id }),
+            warning: t('Anyone with the link can get read access to the collection, including its hidden links.'),
+        }) }}
     </div>
 {% endblock %}

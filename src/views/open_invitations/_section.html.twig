@@ -1,0 +1,95 @@
+{#
+ # The section to manage the open invitation of a resource.
+ #}
+{% types {
+    resource: 'object',
+    reset_url: 'string',
+    disable_url: 'string',
+    warning: 'string',
+} %}
+
+{% if resource.hasOpenInvitation() %}
+    <div class="panel panel--rounded flow flow--small">
+        <h2 class="text--normal">
+            <label for="open-invitation">{{ t('Invitation link') }}</label>
+        </h2>
+
+        <div class="cols cols--always cols--center cols--gap-smaller">
+            <div class="col--extend cols cols--always cols--gap-smaller" data-controller="copy-to-clipboard">
+                <input
+                    id="open-invitation"
+                    class="col--extend"
+                    type="text"
+                    readonly
+                    value="{{ url_full('join', { token: resource.open_invitation_token }) }}"
+                    aria-describedby="open-invitation-caption"
+                    data-copy-to-clipboard-target="copyable"
+                >
+
+                <button
+                    type="button"
+                    class="button--primary"
+                    data-action="copy-to-clipboard#copy"
+                    data-copy-to-clipboard-target="feedback"
+                >
+                    {{ icon('copy-to-clipboard') }}
+                    {{ t('Copy') }}
+                </button>
+            </div>
+
+            {% embed 'components/popup.html.twig' with {
+                opener_class: 'button button--ghost button--icon',
+                position: 'right',
+                drop_up: true,
+                tooltip: t('Actions'),
+            } %}
+                {% block opener %}
+                    {{ icon('menu') }}
+
+                    <span class="sr-only">{{ t('Actions on the invitation link') }}</span>
+                {% endblock %}
+
+                {% block items %}
+                    {% import _self as item %}
+
+                    {{ item.action(
+                        url: reset_url,
+                        label: t('Reset'),
+                        icon: 'sync',
+                        csrf: 'invitations\\ResetOpenInvitation',
+                        confirm: t('The current link will no longer work, but the people who already joined will keep their access. Are you sure?'),
+                    ) }}
+
+                    {{ item.action(
+                        url: disable_url,
+                        label: t('Disable'),
+                        icon: 'times',
+                        csrf: 'invitations\\DisableOpenInvitation',
+                        confirm: t('Nobody will be able to join with the link anymore, but the people who already joined will keep their access. Are you sure?'),
+                    ) }}
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <p id="open-invitation-caption" class="text--secondary text--small">
+            {{ warning }}
+        </p>
+    </div>
+{% elseif app.user.isEmailValidated() %}
+    <div class="panel panel--rounded flow">
+        <h2 class="text--normal text--center">{{ t('Invitation link') }}</h2>
+
+        <p class="text--secondary text--small text--center">
+            {{ warning }}
+        </p>
+
+        <form class="text--center" method="post" action="{{ reset_url }}">
+            <button type="submit" class="button--primary">
+                {{ icon('link') }}
+                {{ t('Enable the invitation link') }}
+            </button>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token('invitations\\ResetOpenInvitation') }}">
+        </form>
+    </div>
+{% endif %}

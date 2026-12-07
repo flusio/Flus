@@ -171,13 +171,16 @@ CREATE TABLE collections (
     feed_fetched_code INTEGER NOT NULL DEFAULT 0,
     feed_fetched_at TIMESTAMPTZ,
     feed_fetched_next_at TIMESTAMPTZ,
-    feed_fetched_error TEXT
+    feed_fetched_error TEXT,
+
+    open_invitation_token TEXT
 );
 
 CREATE INDEX idx_collections_user_id ON collections(user_id);
 CREATE INDEX idx_collections_feed_fetched_next_at ON collections(feed_fetched_next_at);
 CREATE INDEX idx_collections_feed_url ON collections USING hash (feed_url);
 CREATE INDEX idx_collections_image_filename_pattern ON collections(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
+CREATE UNIQUE INDEX idx_collections_open_invitation_token ON collections(open_invitation_token) WHERE open_invitation_token IS NOT NULL;
 
 CREATE TABLE links (
     id TEXT PRIMARY KEY,
@@ -281,11 +284,14 @@ CREATE TABLE streams (
     image_filename TEXT,
 
     user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
-    owner_id TEXT
+    owner_id TEXT,
+
+    open_invitation_token TEXT
 );
 
 CREATE INDEX idx_streams_user_id ON streams(user_id);
 CREATE INDEX idx_streams_image_filename_pattern ON streams(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
+CREATE UNIQUE INDEX idx_streams_open_invitation_token ON streams(open_invitation_token) WHERE open_invitation_token IS NOT NULL;
 
 CREATE TABLE streams_to_follows (
     id BIGSERIAL PRIMARY KEY,

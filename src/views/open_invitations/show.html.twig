@@ -1,0 +1,84 @@
+{% extends 'layouts/simple.html.twig' %}
+
+{% block title %}{{ t('Invitation') }}{% endblock %}
+{% block canonical %}{{ url_full('join', { token: resource.open_invitation_token }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'join' }) }}
+{% endblock %}
+
+{% block body %}
+    {% if resource_type == 'collection' %}
+        {% set resource_url = url('source', { id: resource.id }) %}
+    {% else %}
+        {% set resource_url = url('stream', { id: resource.id }) %}
+    {% endif %}
+
+    <div class="flow flow--large text--center">
+        <h1>{{ t('Invitation') }}</h1>
+
+        <p class="text--big">
+            {% if resource_type == 'collection' %}
+                {{ t('%s invites you to access the collection “%s”.', [resource.user.username, resource.name]) }}
+            {% else %}
+                {{ t('%s invites you to access the stream “%s”.', [resource.user.username, resource.name]) }}
+            {% endif %}
+        </p>
+
+        {% if not app.user %}
+            {% set join_url = url('join', { token: resource.open_invitation_token }) %}
+
+            <div class="stack stack--center stack--gap">
+                {% if app_configuration('registrations_opened') %}
+                    <a class="button button--big" href="{{ url('registration', { redirect_to: join_url }) }}">
+                        {{ t('Create an account') }}
+                    </a>
+                {% endif %}
+
+                <a class="button button--primary button--big" href="{{ url('login', { redirect_to: join_url }) }}">
+                    {{ t('Log in') }}
+                </a>
+            </div>
+        {% elseif not app.user.isEmailValidated() %}
+            <div>
+                {{ include('alerts/_info.html.twig', {
+                    message: t('You must validate your account before joining.'),
+                }) }}
+            </div>
+
+            <p>
+                <a class="button button--primary button--big" href="{{ url('account validation') }}">
+                    {{ t('Validate your account') }}
+                </a>
+            </p>
+        {% elseif can(app.user, 'join', resource) %}
+            <p>
+                {{ t('You will get read access.') }}
+            </p>
+
+            <form class="flow" method="post" action="{{ url('join resource', { token: resource.open_invitation_token }) }}">
+                {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+                <button type="submit" class="button--primary button--big">
+                    {{ t('Join') }}
+                </button>
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
+            </form>
+        {% else %}
+            <p class="text--bold">
+                {{ t('You already have access.') }}
+            </p>
+
+            <p>
+                <a class="button button--primary button--big" href="{{ resource_url }}">
+                    {% if resource_type == 'collection' %}
+                        {{ t('Continue to the collection') }}
+                    {% else %}
+                        {{ t('Continue to the stream') }}
+                    {% endif %}
+                </a>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}
