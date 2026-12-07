@@ -57,7 +57,7 @@ class Invitations extends Mailer
             [
                 'logo_cid' => $this->logo_cid,
                 'inviter_username' => $inviter->username,
-                'is_collection' => $invitation->resource() instanceof models\Collection,
+                'is_collection' => $invitation->isResourceType('collection'),
                 'token' => $invitation->token,
                 'expired_at' => $invitation->expiredAt(),
             ]

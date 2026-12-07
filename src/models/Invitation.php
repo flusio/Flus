@@ -98,6 +98,21 @@ class Invitation
         $this->memoizeValue('resource', $resource);
     }
 
+    /**
+     * Return whether the invitation gives access to a resource of the given
+     * type.
+     *
+     * @param 'collection'|'stream' $type
+     */
+    public function isResourceType(string $type): bool
+    {
+        if ($type === 'collection') {
+            return $this->collection_id !== null;
+        } else {
+            return $this->stream_id !== null;
+        }
+    }
+
     public function setEmail(string $email): void
     {
         $this->email = \Minz\Email::sanitize($email);

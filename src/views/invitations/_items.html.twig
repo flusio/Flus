@@ -27,7 +27,7 @@
             </div>
         </div>
 
-        {% if invitation.collection_id %}
+        {% if invitation.isResourceType('collection') %}
             {% set resend_url = url('resend collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
             {% set cancel_url = url('cancel collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
         {% else %}

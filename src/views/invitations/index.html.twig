@@ -30,7 +30,7 @@
 
                     <li class="panel panel--rounded flow">
                         <p>
-                            {% if invitation.collection_id %}
+                            {% if invitation.isResourceType('collection') %}
                                 {{ t('%s invites you to access the collection “%s”.', [invitation.user.username, resource.name]) }}
                             {% else %}
                                 {{ t('%s invites you to access the stream “%s”.', [invitation.user.username, resource.name]) }}
