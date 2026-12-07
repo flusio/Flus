@@ -55,10 +55,7 @@ class Invitations extends BaseController
 
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-                'invitation_form' => $form,
+                'form' => $form,
             ]);
         }
 
@@ -76,10 +73,7 @@ class Invitations extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             'invitation_success' => TwigExtension::translate('Invitation sent to %s.', [
                 $invitation->email,
             ]),
@@ -126,10 +120,7 @@ class Invitations extends BaseController
 
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -146,10 +137,7 @@ class Invitations extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             'invitation_success' => TwigExtension::translate('Invitation sent again to %s.', [
                 $invitation->email,
             ]),
@@ -193,10 +181,7 @@ class Invitations extends BaseController
 
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -206,10 +191,7 @@ class Invitations extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 

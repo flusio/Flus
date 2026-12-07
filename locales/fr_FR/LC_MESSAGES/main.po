@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-07 11:16+0100\n"
-"PO-Revision-Date: 2026-12-07 11:17+0100\n"
+"POT-Creation-Date: 2026-12-07 11:17+0100\n"
+"PO-Revision-Date: 2026-12-07 11:18+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -95,19 +95,19 @@ msgstr "Le fil a été supprimé."
 msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
-#: controllers/collections/Invitations.php:82
-#: controllers/streams/Invitations.php:83
+#: controllers/collections/Invitations.php:76
+#: controllers/streams/Invitations.php:77
 #, php-format
 msgid "Invitation sent to %s."
 msgstr "Invitation envoyée à %s."
 
-#: controllers/collections/Invitations.php:152
-#: controllers/streams/Invitations.php:153
+#: controllers/collections/Invitations.php:140
+#: controllers/streams/Invitations.php:141
 #, php-format
 msgid "Invitation sent again to %s."
 msgstr "Invitation envoyée à nouveau à %s."
 
-#: controllers/collections/Shares.php:267
+#: controllers/collections/Shares.php:198
 #, php-format
 msgid "You left the collection “%s”."
 msgstr "Vous avez quitté la collection « %s »."
@@ -132,7 +132,7 @@ msgstr ""
 msgid "This file cannot be uploaded."
 msgstr "Ce fichier ne peut pas être téléversé."
 
-#: controllers/streams/Shares.php:194
+#: controllers/streams/Shares.php:132
 #, php-format
 msgid "You left the stream “%s”."
 msgstr "Vous avez quitté le fil « %s »."
@@ -212,24 +212,6 @@ msgstr "L’une des thématiques associées n’existe pas."
 msgid "The file is required."
 msgstr "Le fichier est obligatoire."
 
-#: forms/collections/ShareCollection.php:24 models/CollectionShare.php:40
-msgid "The type is required."
-msgstr "Le type est obligatoire."
-
-#: forms/collections/ShareCollection.php:28 models/CollectionShare.php:44
-msgid "The type is invalid."
-msgstr "Le type est invalide."
-
-#: forms/collections/ShareCollection.php:58
-msgid "You can’t share access with the owner of the collection."
-msgstr ""
-"Vous ne pouvez pas partager l’accès avec le ou la propriétaire de la "
-"collection."
-
-#: forms/collections/ShareCollection.php:63
-msgid "The collection is already shared with this user."
-msgstr "Cette collection est déjà partagée avec cet‧te utilisateur‧ice."
-
 #: forms/feeds/NewFeed.php:68
 msgid "There is no valid feeds at this address."
 msgstr "Aucun flux valide n’a été détecté à cette adresse."
@@ -302,14 +284,6 @@ msgstr "Le filtre est obligatoire."
 msgid "The filter is invalid."
 msgstr "Le filtre est invalide."
 
-#: forms/streams/ShareStream.php:31
-msgid "You can’t share access with the owner of the stream."
-msgstr "Vous ne pouvez pas partager l’accès avec le ou la propriétaire du fil."
-
-#: forms/streams/ShareStream.php:36
-msgid "The stream is already shared with this user."
-msgstr "Ce fil est déjà partagé avec cet‧te utilisateur‧ice."
-
 #: forms/traits/Altcha.php:46
 msgid "The captcha has not been completed, please check “I’m not a robot”."
 msgstr ""
@@ -348,7 +322,7 @@ msgstr "La langue est obligatoire."
 msgid "The locale is invalid."
 msgstr "La langue est invalide."
 
-#: forms/traits/ShareRecipient.php:52 forms/traits/UnshareRecipient.php:32
+#: forms/traits/UnshareRecipient.php:32
 msgid "This user doesn’t exist."
 msgstr "Cet‧te utilisateur‧ice n’existe pas."
 
@@ -425,6 +399,14 @@ msgstr "[%s] Réinitialisation de votre mot de passe"
 #, php-format
 msgid "[%s] Your account will be deleted soon due to inactivity"
 msgstr "[%s] Votre compte sera bientôt supprimé pour cause d’inactivité"
+
+#: models/CollectionShare.php:40
+msgid "The type is required."
+msgstr "Le type est obligatoire."
+
+#: models/CollectionShare.php:44
+msgid "The type is invalid."
+msgstr "Le type est invalide."
 
 #: models/Follow.php:52 models/Group.php:34 models/LinkList.php:47
 #: models/Stream.php:44 models/View.php:68
@@ -827,15 +809,13 @@ msgstr "(max. %d caractères)"
 #: views/collections/_selector.html.twig:27
 #: views/collections/groups/edit.html.twig:29
 #: views/collections/groups/edit.html.twig:65
-#: views/collections/shares/index.html.twig:31
-#: views/collections/shares/index.html.twig:64
 #: views/components/image_upload.html.twig:15
 #: views/feeds/_new_form.html.twig:13 views/groups/edit.html.twig:20
-#: views/invitations/_form.html.twig:22 views/links/_form_simple.html.twig:15
-#: views/links/_search_error.html.twig:31 views/links/edit.html.twig:26
-#: views/links/edit.html.twig:71 views/links/edit.html.twig:91
-#: views/links/mastodon_threads/new.html.twig:17 views/links/new.html.twig:27
-#: views/links/repairing/new.html.twig:30
+#: views/invitations/_section.html.twig:28
+#: views/links/_form_simple.html.twig:15 views/links/_search_error.html.twig:31
+#: views/links/edit.html.twig:26 views/links/edit.html.twig:71
+#: views/links/edit.html.twig:91 views/links/mastodon_threads/new.html.twig:17
+#: views/links/new.html.twig:27 views/links/repairing/new.html.twig:30
 #: views/links/searches/show.html.twig:39 views/mastodon/show.html.twig:62
 #: views/mastodon/show.html.twig:131 views/my/account/deletion.html.twig:38
 #: views/my/preferences/edit.html.twig:35
@@ -853,9 +833,8 @@ msgstr "(max. %d caractères)"
 #: views/sources/follows/edit.html.twig:75
 #: views/sources/follows/edit.html.twig:166
 #: views/sources/follows/edit.html.twig:210 views/streams/_form.html.twig:20
-#: views/streams/_form.html.twig:52 views/streams/shares/index.html.twig:31
-#: views/streams/views/_form.html.twig:16 views/support/show.html.twig:41
-#: views/support/show.html.twig:67
+#: views/streams/_form.html.twig:52 views/streams/views/_form.html.twig:16
+#: views/support/show.html.twig:41 views/support/show.html.twig:67
 msgid "Error:"
 msgstr "Erreur :"
 
@@ -990,64 +969,27 @@ msgstr ""
 "Cette collection est privée, vous pouvez en partager l’accès à d’autres "
 "utilisateur‧ices."
 
-#: views/collections/shares/index.html.twig:26
-#: views/streams/shares/index.html.twig:26
-msgid "Share access with"
-msgstr "Partagez l’accès avec"
+#: views/collections/shares/index.html.twig:18
+#: views/streams/shares/index.html.twig:18
+msgid "People with access"
+msgstr "Personnes ayant accès"
 
-#: views/collections/shares/index.html.twig:52 views/links/show.html.twig:231
-#: views/streams/shares/index.html.twig:52
-msgid "Share"
-msgstr "Partager"
-
-#: views/collections/shares/index.html.twig:57
-#: views/streams/shares/index.html.twig:57
-msgid "Copy and paste the <abbr>URL</abbr> of a user’s profile."
-msgstr "Copiez et collez l’<abbr>URL</abbr> du profil d’un‧e utilisateur‧ice."
-
-#: views/collections/shares/index.html.twig:86
-#: views/collections/shares/index.html.twig:146
-#: views/collections/shares/index.html.twig:162
-msgid "Read access"
-msgstr "Accès en lecture"
-
-#: views/collections/shares/index.html.twig:105
-#: views/collections/shares/index.html.twig:144
-#: views/collections/shares/index.html.twig:169
+#: views/collections/shares/index.html.twig:36
+#: views/collections/shares/index.html.twig:61
 msgid "Read and write access"
 msgstr "Accès en lecture et écriture"
 
-#: views/collections/shares/index.html.twig:111
-msgid ""
-"Sharing read access with other users gives them access to the whole "
-"collection, <strong>including their hidden links,</strong> but they can’t "
-"modify it."
-msgstr ""
-"Partager l’accès en lecture permet à d’autres utilisateur‧ices d’accéder à "
-"l’ensemble de la collection, <strong>liens masqués inclus,</strong> mais ils "
-"et elles ne pourront pas la modifier."
+#: views/collections/shares/index.html.twig:38
+#: views/collections/shares/index.html.twig:54
+msgid "Read access"
+msgstr "Accès en lecture"
 
-#: views/collections/shares/index.html.twig:115
-msgid ""
-"Sharing read and write access with other users gives them access to the "
-"whole collection, <strong>including their hidden links,</strong> and they "
-"can modify information or add links."
-msgstr ""
-"Partager l’accès en lecture et écriture donne accès à l’ensemble de la "
-"collection, <strong>liens masqués inclus,</strong> et ils et elles peuvent "
-"en modifier les informations ou ajouter des liens."
-
-#: views/collections/shares/index.html.twig:126
-#: views/streams/shares/index.html.twig:68
-msgid "Shared with:"
-msgstr "Partagée avec :"
-
-#: views/collections/shares/index.html.twig:183
-#: views/streams/shares/index.html.twig:86
+#: views/collections/shares/index.html.twig:75
+#: views/streams/shares/index.html.twig:36
 msgid "Revoke"
 msgstr "Révoquer"
 
-#: views/collections/shares/index.html.twig:202
+#: views/collections/shares/index.html.twig:99
 msgid ""
 "Anyone with the link can get read access to the collection, including its "
 "hidden links."
@@ -1344,18 +1286,6 @@ msgstr "Votre fichier OPML ne peut pas être importé."
 msgid "Close"
 msgstr "Fermer"
 
-#: views/invitations/_form.html.twig:17
-msgid "Invite by email"
-msgstr "Invitation par courriel"
-
-#: views/invitations/_form.html.twig:43
-msgid "Invite"
-msgstr "Inviter"
-
-#: views/invitations/_form.html.twig:48
-msgid "The person will receive an email to accept the invitation."
-msgstr "La personne recevra un courriel pour accepter l’invitation."
-
 #: views/invitations/_list.html.twig:7
 msgid "Pending invitations"
 msgstr "Invitations en attente"
@@ -1391,6 +1321,18 @@ msgstr "Renvoyer"
 msgid "The link of the invitation email will no longer work. Are you sure?"
 msgstr ""
 "Le lien du courriel d’invitation ne fonctionnera plus. Êtes-vous sur·e ?"
+
+#: views/invitations/_section.html.twig:23
+msgid "Invite by email"
+msgstr "Invitation par courriel"
+
+#: views/invitations/_section.html.twig:49
+msgid "Invite"
+msgstr "Inviter"
+
+#: views/invitations/_section.html.twig:54
+msgid "The person will receive an email to accept the invitation."
+msgstr "La personne recevra un courriel pour accepter l’invitation."
 
 #: views/invitations/index.html.twig:3 views/invitations/index.html.twig:12
 msgid "Invitations"
@@ -2253,6 +2195,10 @@ msgid "%d collection"
 msgid_plural "%d collections"
 msgstr[0] "%d collection"
 msgstr[1] "%d collections"
+
+#: views/links/show.html.twig:231
+msgid "Share"
+msgstr "Partager"
 
 #: views/links/show.html.twig:249
 msgid "Copy link"
@@ -4031,15 +3977,7 @@ msgstr ""
 "Ce fil est privé, vous pouvez en partager l’accès à d’autres utilisateur‧"
 "ices."
 
-#: views/streams/shares/index.html.twig:58
-msgid ""
-"They will see the sources and links they already have access to, and will be "
-"able to create their own views."
-msgstr ""
-"Il ou elle verra les sources et les liens auxquels il ou elle a déjà accès, "
-"et sera capable de créer ses propres vues."
-
-#: views/streams/shares/index.html.twig:105
+#: views/streams/shares/index.html.twig:60
 msgid "Anyone with the link can get read access to the stream."
 msgstr ""
 "Toute personne disposant du lien peut obtenir un accès en lecture au fil."
@@ -4177,6 +4115,56 @@ msgstr "Recommencer l’introduction"
 #: views/support/show.html.twig:117
 msgid "What’s new?"
 msgstr "Quoi de neuf ?"
+
+#~ msgid "You can’t share access with the owner of the collection."
+#~ msgstr ""
+#~ "Vous ne pouvez pas partager l’accès avec le ou la propriétaire de la "
+#~ "collection."
+
+#~ msgid "The collection is already shared with this user."
+#~ msgstr "Cette collection est déjà partagée avec cet‧te utilisateur‧ice."
+
+#~ msgid "You can’t share access with the owner of the stream."
+#~ msgstr ""
+#~ "Vous ne pouvez pas partager l’accès avec le ou la propriétaire du fil."
+
+#~ msgid "The stream is already shared with this user."
+#~ msgstr "Ce fil est déjà partagé avec cet‧te utilisateur‧ice."
+
+#~ msgid "Share access with"
+#~ msgstr "Partagez l’accès avec"
+
+#~ msgid "Copy and paste the <abbr>URL</abbr> of a user’s profile."
+#~ msgstr ""
+#~ "Copiez et collez l’<abbr>URL</abbr> du profil d’un‧e utilisateur‧ice."
+
+#~ msgid ""
+#~ "Sharing read access with other users gives them access to the whole "
+#~ "collection, <strong>including their hidden links,</strong> but they can’t "
+#~ "modify it."
+#~ msgstr ""
+#~ "Partager l’accès en lecture permet à d’autres utilisateur‧ices d’accéder "
+#~ "à l’ensemble de la collection, <strong>liens masqués inclus,</strong> "
+#~ "mais ils et elles ne pourront pas la modifier."
+
+#~ msgid ""
+#~ "Sharing read and write access with other users gives them access to the "
+#~ "whole collection, <strong>including their hidden links,</strong> and they "
+#~ "can modify information or add links."
+#~ msgstr ""
+#~ "Partager l’accès en lecture et écriture donne accès à l’ensemble de la "
+#~ "collection, <strong>liens masqués inclus,</strong> et ils et elles "
+#~ "peuvent en modifier les informations ou ajouter des liens."
+
+#~ msgid "Shared with:"
+#~ msgstr "Partagée avec :"
+
+#~ msgid ""
+#~ "They will see the sources and links they already have access to, and will "
+#~ "be able to create their own views."
+#~ msgstr ""
+#~ "Il ou elle verra les sources et les liens auxquels il ou elle a déjà "
+#~ "accès, et sera capable de créer ses propres vues."
 
 #, fuzzy
 #~| msgid "Invalid invitation"

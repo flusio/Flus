@@ -54,10 +54,7 @@ class OpenInvitations extends BaseController
 
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -67,10 +64,7 @@ class OpenInvitations extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 
@@ -108,10 +102,7 @@ class OpenInvitations extends BaseController
 
             return Response::badRequest('streams/shares/index.html.twig', [
                 'stream' => $stream,
-                'form' => new forms\streams\ShareStream(options: [
-                    'stream' => $stream,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
             ]);
         }
 
@@ -121,10 +112,7 @@ class OpenInvitations extends BaseController
 
         return Response::ok('streams/shares/index.html.twig', [
             'stream' => $stream,
-            'form' => new forms\streams\ShareStream(options: [
-                'stream' => $stream,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $stream)),
         ]);
     }
 }

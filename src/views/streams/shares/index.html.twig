@@ -12,60 +12,10 @@
             {% endif %}
         </p>
 
-        {{ include('invitations/_form.html.twig', {
-            url: url('invite to stream', { id: stream.id }),
-            form: invitation_form,
-            success: invitation_success ?? '',
-        }) }}
-
-        <form method="post" action="{{ url('share stream', { id: stream.id }) }}" class="flow">
-            {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
-
-            <div class="form-group">
-                <label for="user-id">
-                    {{ t('Share access with') }}
-                </label>
-
-                {% if form.isInvalid('user_id') %}
-                    <p id="user-id-error" class="form-group__error">
-                        {{ t('Error:') }}
-                        {{ form.error('user_id') }}
-                    </p>
-                {% endif %}
-
-                <div class="cols cols--always cols--gap-smaller">
-                    <input
-                        id="user-id"
-                        name="user_id"
-                        type="text"
-                        required
-                        value="{{ form.user_id }}"
-                        aria-describedby="user-id-caption"
-                        placeholder="{{ url_full('profile', { id: app.user.id }) }}"
-                        {% if form.isInvalid('user_id') %}
-                            aria-errormessage="user-id-error"
-                            aria-invalid="true"
-                        {% endif %}
-                    >
-
-                    <button type="submit" class="button--primary">
-                        {{ t('Share') }}
-                    </button>
-                </div>
-
-                <p id="user-id-caption" class="form-group__caption">
-                    {{ t('Copy and paste the <abbr>URL</abbr> of a user’s profile.') | raw }}
-                    {{ t('They will see the sources and links they already have access to, and will be able to create their own views.') }}
-                </p>
-            </div>
-
-            <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
-        </form>
-
         {% set stream_shares = stream.shares %}
         {% if stream_shares %}
             <div class="flow">
-                <h2>{{ t('Shared with:') }}</h2>
+                <h2 class="text--normal">{{ t('People with access') }}</h2>
 
                 <ul class="list list--nostyle">
                     {% for stream_share in stream_shares %}
@@ -96,7 +46,12 @@
             </div>
         {% endif %}
 
-        {{ include('invitations/_list.html.twig', { invitations: stream.invitations }) }}
+        {{ include('invitations/_section.html.twig', {
+            url: url('invite to stream', { id: stream.id }),
+            form: form,
+            success: invitation_success ?? '',
+            invitations: stream.invitations,
+        }) }}
 
         {{ include('open_invitations/_section.html.twig', {
             resource: stream,

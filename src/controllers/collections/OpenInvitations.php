@@ -54,10 +54,7 @@ class OpenInvitations extends BaseController
 
             return Response::badRequest('collections/shares/index.html.twig', [
                 'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -67,10 +64,7 @@ class OpenInvitations extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -108,10 +102,7 @@ class OpenInvitations extends BaseController
 
             return Response::badRequest('collections/shares/index.html.twig', [
                 'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -121,10 +112,7 @@ class OpenInvitations extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 }

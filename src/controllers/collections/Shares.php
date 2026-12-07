@@ -37,64 +37,7 @@ class Shares extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-        ]);
-    }
-
-    /**
-     * @request_param string id
-     * @request_param string user_id
-     * @request_param string type
-     * @request_param string csrf_token
-     *
-     * @response 400
-     *     If at least one of the parameters is invalid.
-     * @response 200
-     *     On success.
-     *
-     * @throws auth\MissingCurrentUserError
-     *     If the user is not connected.
-     * @throws \Minz\Errors\MissingRecordError
-     *     If the collection doesn't exist.
-     * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
-     */
-    public function create(Request $request): Response
-    {
-        $user = auth\CurrentUser::require();
-        $collection = models\Collection::requireFromRequest($request);
-
-        auth\Access::require($user, 'update', $collection);
-
-        $form = new forms\collections\ShareCollection(options: [
-            'collection' => $collection,
-        ]);
-
-        $form->handleRequest($request);
-
-        if (!$form->validate()) {
-            models\link_lists\Preloader::for([$collection])->shares();
-
-            return Response::badRequest('collections/shares/index.html.twig', [
-                'collection' => $collection,
-                'form' => $form,
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
-            ]);
-        }
-
-        $collection->shareWith($form->user(), $form->type());
-
-        models\link_lists\Preloader::for([$collection])->shares();
-
-        return Response::ok('collections/shares/index.html.twig', [
-            'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -141,10 +84,7 @@ class Shares extends BaseController
 
             return Response::badRequest('collections/shares/index.html.twig', [
                 'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -161,10 +101,7 @@ class Shares extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
@@ -201,10 +138,7 @@ class Shares extends BaseController
 
             return Response::badRequest('collections/shares/index.html.twig', [
                 'collection' => $collection,
-                'form' => new forms\collections\ShareCollection(options: [
-                    'collection' => $collection,
-                ]),
-                'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+                'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
             ]);
         }
 
@@ -215,10 +149,7 @@ class Shares extends BaseController
 
         return Response::ok('collections/shares/index.html.twig', [
             'collection' => $collection,
-            'form' => new forms\collections\ShareCollection(options: [
-                'collection' => $collection,
-            ]),
-            'invitation_form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
+            'form' => new forms\invitations\Invite(model: new models\Invitation($user, $collection)),
         ]);
     }
 
