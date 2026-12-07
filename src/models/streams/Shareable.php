@@ -74,6 +74,15 @@ trait Shareable
     }
 
     /**
+     * Return whether the given user is a member of the stream, i.e. its owner
+     * or a user with whom it is shared.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $user->isOwningStream($this) || $this->sharedWith($user);
+    }
+
+    /**
      * Return whether the stream is shared with the given user.
      */
     public function sharedWith(User $user): bool

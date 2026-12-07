@@ -146,6 +146,15 @@ trait Shareable
     }
 
     /**
+     * Return whether the given user is a member of the collection, i.e. its
+     * owner or a user with whom it is shared.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $user->isOwningCollection($this) || $this->sharedWith($user);
+    }
+
+    /**
      * Return whether the collections is shared with the given user.
      *
      * If $access_type is 'any' or 'read', the method returns true just if a

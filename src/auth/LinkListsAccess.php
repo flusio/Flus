@@ -25,7 +25,7 @@ class LinkListsAccess
         }
 
         if ($link_list instanceof models\Collection) {
-            return $user->isOwningCollection($link_list) || $link_list->sharedWith($user);
+            return $link_list->hasMember($user);
         }
 
         return false;
@@ -75,7 +75,7 @@ class LinkListsAccess
         }
 
         if ($link_list instanceof models\Collection) {
-            return $user->isOwningCollection($link_list) || $link_list->sharedWith($user);
+            return $link_list->hasMember($user);
         }
 
         return false;
@@ -144,6 +144,6 @@ class LinkListsAccess
             return false;
         }
 
-        return !$user->isOwningCollection($link_list) && !$link_list->sharedWith($user);
+        return !$link_list->hasMember($user);
     }
 }

@@ -57,25 +57,13 @@ class Invite extends BaseForm
 
         $recipient = models\User::findBy(['email' => $invitation->email]);
 
-        if ($recipient && $this->hasAccess($recipient, $resource)) {
+        if ($recipient && $resource->hasMember($recipient)) {
             $this->addError(
                 'email',
                 'email.already_access',
                 _('This person already has access.'),
             );
             return;
-        }
-    }
-
-    /**
-     * Return whether the given user already has access to the resource.
-     */
-    private function hasAccess(models\User $user, models\Collection|models\Stream $resource): bool
-    {
-        if ($resource instanceof models\Collection) {
-            return $user->isOwningCollection($resource) || $resource->sharedWith($user);
-        } else {
-            return $user->isOwningStream($resource) || $resource->sharedWith($user);
         }
     }
 }

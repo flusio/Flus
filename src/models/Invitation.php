@@ -205,12 +205,10 @@ class Invitation
 
         $resource = $this->resource();
 
-        if ($resource instanceof Collection) {
-            if (!$user->isOwningCollection($resource) && !$resource->sharedWith($user)) {
+        if (!$resource->hasMember($user)) {
+            if ($resource instanceof Collection) {
                 $resource->shareWith($user, 'read');
-            }
-        } else {
-            if (!$user->isOwningStream($resource) && !$resource->sharedWith($user)) {
+            } else {
                 $resource->shareWith($user);
             }
         }
