@@ -145,6 +145,32 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         ]);
     }
 
+    public function testIndexDoesNotReturnTheCollectionsThatTheUserCannotView(): void
+    {
+        $this->login();
+        $other_user = UserFactory::create();
+        $public_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => true,
+        ]);
+        $private_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'user_id' => $other_user->id,
+            'is_hidden' => false,
+        ]);
+        $link->addCollections([$public_collection, $private_collection], by: $other_user);
+
+        $response = $this->apiRun('GET', "/api/v1/links?collection={$public_collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $json = $this->responseToJson($response);
+        $this->assertIsArray($json[0]);
+        $this->assertSame([$public_collection->id], $json[0]['collections']);
+    }
+
     public function testIndexFailsIfTheCollectionDoesNotExist(): void
     {
         $user = $this->login();
@@ -259,6 +285,62 @@ class LinksTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertApiResponse($response, $link->toJson($user));
+    }
+
+    public function testShowReturnsThePrivateCollectionsThatTheUserCanView(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $owned_collection = CollectionFactory::create([
+            'user_id' => $user->id,
+            'is_public' => false,
+        ]);
+        $shared_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => false,
+        ]);
+        $shared_collection->shareWith($user, 'write');
+        $link = LinkFactory::create([
+            'user_id' => $user->id,
+            'is_hidden' => false,
+        ]);
+        $link->addCollections([$owned_collection, $shared_collection], by: $user);
+
+        $response = $this->apiRun('GET', "/api/v1/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $json = $this->responseToJson($response);
+        $this->assertIsArray($json['collections']);
+        $collection_ids = $json['collections'];
+        sort($collection_ids);
+        $expected_ids = [$owned_collection->id, $shared_collection->id];
+        sort($expected_ids);
+        $this->assertSame($expected_ids, $collection_ids);
+    }
+
+    public function testShowDoesNotReturnTheCollectionsThatTheUserCannotView(): void
+    {
+        $this->login();
+        $other_user = UserFactory::create();
+        $public_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => true,
+        ]);
+        $private_collection = CollectionFactory::create([
+            'user_id' => $other_user->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'user_id' => $other_user->id,
+            'is_hidden' => false,
+        ]);
+        $link->addCollections([$public_collection, $private_collection], by: $other_user);
+
+        $response = $this->apiRun('GET', "/api/v1/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $json = $this->responseToJson($response);
+        $this->assertSame([$public_collection->id], $json['collections']);
     }
 
     public function testShowFailsIfTheLinkDoesNotExist(): void

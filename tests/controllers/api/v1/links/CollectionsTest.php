@@ -24,9 +24,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 200);
-        $link_collections = $link->collections();
-        $this->assertSame(1, count($link_collections));
-        $this->assertSame($collection->id, $link_collections[0]->id);
+        $this->assertTrue($collection->hasLink($link));
         $this->assertSame($user->id, $collection->linkAddedBy($link)?->id);
     }
 
@@ -43,8 +41,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 403);
-        $link_collections = $link->collections();
-        $this->assertSame(0, count($link_collections));
+        $this->assertFalse($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'You cannot update the link.',
         ]);
@@ -78,8 +75,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 403);
-        $link_collections = $link->collections();
-        $this->assertSame(0, count($link_collections));
+        $this->assertFalse($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'You cannot update the link.',
         ]);
@@ -113,8 +109,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 401);
-        $link_collections = $link->collections();
-        $this->assertSame(0, count($link_collections));
+        $this->assertFalse($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'The request is not authenticated.',
         ]);
@@ -134,8 +129,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 200);
-        $link_collections = $link->collections();
-        $this->assertSame(0, count($link_collections));
+        $this->assertFalse($collection->hasLink($link));
     }
 
     public function testDeleteFailsIfTheLinkIsNotOwned(): void
@@ -153,9 +147,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 403);
-        $link_collections = $link->collections();
-        $this->assertSame(1, count($link_collections));
-        $this->assertSame($collection->id, $link_collections[0]->id);
+        $this->assertTrue($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'You cannot update the link.',
         ]);
@@ -190,9 +182,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 403);
-        $link_collections = $link->collections();
-        $this->assertSame(1, count($link_collections));
-        $this->assertSame($collection->id, $link_collections[0]->id);
+        $this->assertTrue($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'You cannot update the link.',
         ]);
@@ -227,9 +217,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/collections/{$collection->id}");
 
         $this->assertResponseCode($response, 401);
-        $link_collections = $link->collections();
-        $this->assertSame(1, count($link_collections));
-        $this->assertSame($collection->id, $link_collections[0]->id);
+        $this->assertTrue($collection->hasLink($link));
         $this->assertApiResponse($response, [
             'error' => 'The request is not authenticated.',
         ]);

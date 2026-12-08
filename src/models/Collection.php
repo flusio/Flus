@@ -2,6 +2,7 @@
 
 namespace App\models;
 
+use App\auth;
 use App\utils;
 use Minz\Database;
 
@@ -111,11 +112,17 @@ class Collection extends Source
     /**
      * Return the list of collections attached to the given link.
      *
+     * @see self::listByLinks
+     *
+     * @param array{
+     *     context_user?: ?User,
+     * } $options
+     *
      * @return self[]
      */
-    public static function listByLink(Link $link): array
+    public static function listByLink(Link $link, array $options = []): array
     {
-        return self::listByLinks([$link])[$link->id] ?? [];
+        return self::listByLinks([$link], $options)[$link->id] ?? [];
     }
 
     /**
@@ -126,23 +133,48 @@ class Collection extends Source
      * collection attached to several links is represented by a single object,
      * shared by these links.
      *
+     * If the context_user option is given, only the collections that the
+     * context user can view are returned, or only the public ones if the
+     * context user is null. Otherwise, all the collections are returned.
+     *
      * @param Link[] $links
+     * @param array{
+     *     context_user?: ?User,
+     * } $options
      * @param positive-int $chunk_size
      *
      * @return array<string, self[]>
      */
-    public static function listByLinks(array $links, int $chunk_size = 1000): array
+    public static function listByLinks(array $links, array $options = [], int $chunk_size = 1000): array
     {
         $link_ids = array_column($links, 'id');
         $link_ids = array_unique($link_ids);
         $link_ids = array_values($link_ids);
 
+        $visibility_clause = '';
+        $visibility_parameters = [];
+        if (array_key_exists('context_user', $options)) {
+            [$visibility_clause, $visibility_parameters] = auth\LinkListsAccess::viewQuery(
+                $options['context_user'],
+                alias: 'c',
+            );
+            $visibility_clause = "AND {$visibility_clause}";
+        }
+
         $collections_by_ids = [];
         $collections_by_link_ids = [];
 
         foreach (array_chunk($link_ids, $chunk_size) as $chunk_link_ids) {
-            $ids_as_question_marks = array_fill(0, count($chunk_link_ids), '?');
-            $ids_where_statement = implode(', ', $ids_as_question_marks);
+            $parameters = $visibility_parameters;
+            $ids_placeholders = [];
+
+            foreach ($chunk_link_ids as $index => $link_id) {
+                $placeholder = ":link_id_{$index}";
+                $ids_placeholders[] = $placeholder;
+                $parameters[$placeholder] = $link_id;
+            }
+
+            $ids_where_statement = implode(', ', $ids_placeholders);
 
             $sql = <<<SQL
                 SELECT lc.link_id, c.*
@@ -151,11 +183,12 @@ class Collection extends Source
                 WHERE lc.collection_id = c.id
                 AND lc.link_id IN ({$ids_where_statement})
                 AND c.type = 'collection'
+                {$visibility_clause}
             SQL;
 
             $database = Database::get();
             $statement = $database->prepare($sql);
-            $statement->execute($chunk_link_ids);
+            $statement->execute($parameters);
 
             foreach ($statement->fetchAll() as $row) {
                 // link_id is not a column of Collection: it must be removed

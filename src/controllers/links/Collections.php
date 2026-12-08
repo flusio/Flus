@@ -52,7 +52,7 @@ class Collections extends BaseController
         }
 
         if (auth\LinksAccess::canUpdate($user, $link)) {
-            $collection_ids = array_column($link->collections(), 'id');
+            $collection_ids = array_column($link->collectionsFor($user), 'id');
         } else {
             $collection_ids = [];
         }

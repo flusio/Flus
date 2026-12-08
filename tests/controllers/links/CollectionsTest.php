@@ -576,7 +576,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         ]);
         $this->assertResponseCode($response, 302, "/links/{$link->id}/collections");
         $this->assertNotNull($collection);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testUpdateRedirectsIfNotConnected(): void
