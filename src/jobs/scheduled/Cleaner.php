@@ -42,6 +42,7 @@ class Cleaner extends \Minz\Job
         http\FetchError::deleteOlderThan(\Minz\Time::ago(7, 'days'));
         models\Token::deleteExpired();
         models\Session::deleteExpired();
+        models\AltchaUsedChallenge::deleteExpired();
 
         models\User::deleteNotValidatedOlderThan(\Minz\Time::ago(1, 'month'));
         models\User::deleteInactiveAndNotified(

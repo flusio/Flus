@@ -29,6 +29,14 @@ CREATE TABLE tokens (
     invalidated_at TIMESTAMPTZ
 );
 
+CREATE TABLE altcha_used_challenges (
+    signature TEXT PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL,
+    expired_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_altcha_used_challenges_expired_at ON altcha_used_challenges(expired_at);
+
 CREATE TABLE users (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL,
