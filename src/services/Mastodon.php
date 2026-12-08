@@ -120,8 +120,12 @@ class Mastodon
 
     /**
      * Return the URL to redirect the user so it can authorize Flus.
+     *
+     * The state is returned by the Mastodon host when redirecting the user to
+     * Flus. It must be checked to make sure that the authorization has been
+     * requested by the same user.
      */
-    public function authorizationUrl(): string
+    public function authorizationUrl(string $state): string
     {
         $redirect_uri = \Minz\Url::absoluteFor('mastodon auth');
 
@@ -131,6 +135,7 @@ class Mastodon
             'scope' => self::SCOPES,
             'redirect_uri' => $redirect_uri,
             'response_type' => 'code',
+            'state' => $state,
         ]);
 
         return $url . '?' . $query;

@@ -88,14 +88,21 @@ class Mastodon extends BaseController
             return Response::redirect('mastodon');
         }
 
-        return Response::found($mastodon_service->authorizationUrl());
+        $state = \Minz\Random::hex(32);
+        $_SESSION['mastodon_oauth_state'] = $state;
+
+        return Response::found($mastodon_service->authorizationUrl($state));
     }
 
     /**
      * Handle the authorization redirection from a Mastodon host.
      *
      * @request_param string code
+     * @request_param string state
      *
+     * @response 302 /mastodon
+     * @flash error
+     *     If the state doesn't match the one of the authorization request.
      * @response 302 /mastodon
      *     If the user has no associated MastodonAccount, or if the existing
      *     MastodonAccount is already authorized.
@@ -111,6 +118,17 @@ class Mastodon extends BaseController
         $mastodon_account = models\MastodonAccount::findByUser($user);
 
         if (!$mastodon_account || $mastodon_account->isSetup()) {
+            return Response::redirect('mastodon');
+        }
+
+        // Make sure that the authorization has been requested by the current
+        // user, so nobody can associate their own Mastodon account to another
+        // user.
+        $expected_state = $_SESSION['mastodon_oauth_state'] ?? '';
+        $state = $request->parameters->getString('state', '');
+
+        if (!is_string($expected_state) || !$expected_state || !hash_equals($expected_state, $state)) {
+            utils\Notification::error(_('The authorization request is invalid, please try again.'));
             return Response::redirect('mastodon');
         }
 
@@ -163,6 +181,8 @@ class Mastodon extends BaseController
             $mastodon_account->access_token_invalidated_at = null;
 
             $mastodon_account->save();
+
+            unset($_SESSION['mastodon_oauth_state']);
         } catch (services\MastodonError $error) {
             \Minz\Log::error($error->getMessage());
 
@@ -264,7 +284,10 @@ class Mastodon extends BaseController
 
         $mastodon_service = new services\Mastodon($mastodon_account->server());
 
-        return Response::found($mastodon_service->authorizationUrl());
+        $state = \Minz\Random::hex(32);
+        $_SESSION['mastodon_oauth_state'] = $state;
+
+        return Response::found($mastodon_service->authorizationUrl($state));
     }
 
     /**

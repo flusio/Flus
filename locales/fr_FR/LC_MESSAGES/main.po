@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-11-12 18:54+0100\n"
-"PO-Revision-Date: 2026-11-12 18:54+0100\n"
+"POT-Creation-Date: 2026-12-08 22:47+0100\n"
+"PO-Revision-Date: 2026-12-08 22:48+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -69,11 +69,15 @@ msgstr "Tous vos liens importés depuis wallabag."
 msgid "The link “%s” has been deleted."
 msgstr "Le lien « %s » a été supprimé."
 
-#: controllers/Mastodon.php:87 controllers/Mastodon.php:172
+#: controllers/Mastodon.php:87 controllers/Mastodon.php:192
 msgid "The Mastodon host returned an error, please try later."
 msgstr "Le serveur Mastodon a renvoyé une erreur, veuillez essayer plus tard."
 
-#: controllers/Mastodon.php:223 controllers/my/Preferences.php:80
+#: controllers/Mastodon.php:131
+msgid "The authorization request is invalid, please try again."
+msgstr "La demande d’autorisation est invalide, veuillez réessayer."
+
+#: controllers/Mastodon.php:243 controllers/my/Preferences.php:80
 #: controllers/my/Security.php:89
 msgid "Your changes have been successfully saved."
 msgstr "Vos changements ont été sauvegardés avec succès."
@@ -137,12 +141,12 @@ msgid "You must accept the terms of service."
 msgstr "Vous devez accepter les conditions générales d’utilisation."
 
 #: forms/Search.php:22 forms/feeds/NewFeed.php:21 forms/links/RepairLink.php:22
-#: models/Link.php:55
+#: models/Link.php:56
 msgid "The link is required."
 msgstr "Le lien est obligatoire."
 
 #: forms/Search.php:25 forms/feeds/NewFeed.php:24 forms/links/RepairLink.php:25
-#: models/Link.php:58
+#: models/Link.php:59
 msgid "The link is invalid."
 msgstr "Le lien est invalide."
 
@@ -223,11 +227,11 @@ msgstr "L’URL est invalide."
 msgid "You already have configured a Mastodon account."
 msgstr "Vous avez déjà configuré un compte Mastodon."
 
-#: forms/security/AskResetPassword.php:22 models/User.php:55
+#: forms/security/AskResetPassword.php:22 models/User.php:56
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
-#: forms/security/AskResetPassword.php:25 models/User.php:58
+#: forms/security/AskResetPassword.php:25 models/User.php:59
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
 
@@ -240,11 +244,11 @@ msgstr ""
 msgid "One of the selected streams doesn’t exist."
 msgstr "L’un des fils sélectionnés n’existe pas."
 
-#: forms/sources/UpdateSelectedTimeFilter.php:18 models/Follow.php:40
+#: forms/sources/UpdateSelectedTimeFilter.php:18 models/Follow.php:41
 msgid "The filter is required."
 msgstr "Le filtre est obligatoire."
 
-#: forms/sources/UpdateSelectedTimeFilter.php:22 models/Follow.php:44
+#: forms/sources/UpdateSelectedTimeFilter.php:22 models/Follow.php:45
 msgid "The filter is invalid."
 msgstr "Le filtre est invalide."
 
@@ -359,12 +363,12 @@ msgstr "[%s] Réinitialisation de votre mot de passe"
 msgid "[%s] Your account will be deleted soon due to inactivity"
 msgstr "[%s] Votre compte sera bientôt supprimé pour cause d’inactivité"
 
-#: models/Follow.php:51 models/Group.php:34 models/LinkList.php:46
-#: models/Stream.php:42 models/View.php:68
+#: models/Follow.php:52 models/Group.php:34 models/LinkList.php:47
+#: models/Stream.php:43 models/View.php:68
 msgid "The name must be less than {max} characters."
 msgstr "Le nom ne doit pas faire plus de {max} caractères."
 
-#: models/Group.php:30 models/LinkList.php:42 models/Stream.php:38
+#: models/Group.php:30 models/LinkList.php:43 models/Stream.php:39
 #: models/View.php:65
 msgid "The name is required."
 msgstr "Le nom est obligatoire."
@@ -373,20 +377,20 @@ msgstr "Le nom est obligatoire."
 msgid "You already have a group with this name."
 msgstr "Vous avez déjà un groupe portant le même nom."
 
-#: models/Journal.php:22 models/Journal.php:32
+#: models/Journal.php:22 models/Journal.php:33
 #: navigations/ReadingNavigation.php:27
 msgid "Journal"
 msgstr "Journal"
 
-#: models/Link.php:49
+#: models/Link.php:50
 msgid "The title is required."
 msgstr "Le titre est obligatoire."
 
-#: models/Link.php:75
+#: models/Link.php:76
 msgid "The reading time must be greater or equal to 0."
 msgstr "Le temps de lecture doit être supérieur ou égal à 0."
 
-#: models/Link.php:82
+#: models/Link.php:83
 msgid "The origin must be less than {max} characters."
 msgstr "L’origine ne doit pas faire plus de {max} caractères."
 
@@ -418,19 +422,19 @@ msgstr "Le nom est obligatoire."
 msgid "The label must be less than {max} characters."
 msgstr "Le nom doit faire moins de {max} caractères."
 
-#: models/User.php:61
+#: models/User.php:62
 msgid "An account already exists with this email address."
 msgstr "Un compte existe déjà avec cette adresse courriel."
 
-#: models/User.php:67
+#: models/User.php:68
 msgid "The username is required."
 msgstr "Le nom d’utilisateur·ice est obligatoire."
 
-#: models/User.php:71
+#: models/User.php:72
 msgid "The username must be less than {max} characters."
 msgstr "Le nom d’utilisateur·ice ne doit pas faire plus de {max} caractères."
 
-#: models/User.php:75
+#: models/User.php:76
 msgid "The username cannot contain the character ‘@’."
 msgstr "Le nom d’utilisateur·ice ne doit pas contenir le caractère ‘@’."
 
