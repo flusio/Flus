@@ -46,7 +46,7 @@ Please be as detailed as possible in your report:
 - If you don’t know how to reproduce it, what were you doing when it happened?
 - What’s your environment? (operating system, browser, versions, etc.)
 
-If the bug has a security impact, please don’t open a public issue: report it through [the contact page](https://flus.fr/contact) instead.
+If the bug has a security impact, please follow the instructions from [the security document](/SECURITY.md) instead.
 
 ## Fix a bug
 
