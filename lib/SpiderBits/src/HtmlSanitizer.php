@@ -233,13 +233,17 @@ class HtmlSanitizer
             return '';
         }
 
-        $parsed_url = parse_url($cleaned_url);
+        // Detect the scheme as specified by WHATWG: a letter, followed by
+        // letters, digits, "+", "-" or ".", up to the first ":".
+        // parse_url() can't be used as it fails on some URLs.
+        // @see https://url.spec.whatwg.org/#scheme-start-state
+        $has_scheme = preg_match('/^(?P<scheme>[a-z][a-z0-9+.-]*):/i', $cleaned_url, $matches) === 1;
 
-        if ($parsed_url === false || !isset($parsed_url['scheme'])) {
+        if (!$has_scheme) {
             return $url;
         }
 
-        $scheme = mb_strtolower($parsed_url['scheme']);
+        $scheme = strtolower($matches['scheme']);
 
         if (!in_array($scheme, $allowed_schemes)) {
             return '';

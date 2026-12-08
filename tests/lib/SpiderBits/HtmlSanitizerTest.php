@@ -168,6 +168,9 @@ class HtmlSanitizerTest extends \PHPUnit\Framework\TestCase
             ['data:text/html,<script>alert(1)</script>', ''],
             ["java\tscript:alert(document.cookie)", ''],
             ["\x01javascript:alert(document.cookie)", ''],
+            ['javascript:1/alert(document.cookie)', ''],
+            ['javascript:///%0Aalert(document.cookie)', ''],
+            ['relative/path:with-colon', 'relative/path:with-colon'],
         ];
     }
 }
