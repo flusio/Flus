@@ -2,7 +2,7 @@
 
 namespace App\migrations;
 
-class Migration202612030001AddOpenInvitationTokenToCollectionsAndStreams
+class Migration202612090003AddOpenInvitationTokenToCollectionsAndStreams
 {
     public function migrate(): bool
     {

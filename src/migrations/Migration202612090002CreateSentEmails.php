@@ -2,7 +2,7 @@
 
 namespace App\migrations;
 
-class Migration202611280002CreateSentEmails
+class Migration202612090002CreateSentEmails
 {
     public function migrate(): bool
     {

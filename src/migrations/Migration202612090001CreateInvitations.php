@@ -2,7 +2,7 @@
 
 namespace App\migrations;
 
-class Migration202611280001CreateInvitations
+class Migration202612090001CreateInvitations
 {
     public function migrate(): bool
     {
