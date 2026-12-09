@@ -19,6 +19,7 @@ class Router
         $router->addRoute('GET', '/terms', 'Pages#terms', 'terms');
         $router->addRoute('GET', '/about', 'Pages#about', 'about');
         $router->addRoute('GET', '/about/new', 'Feeds#whatIsNew', 'what is new');
+        $router->addRoute('GET', '/about/fetcher', 'Pages#fetcher', 'fetcher');
         $router->addRoute('GET', '/addons', 'Pages#addons', 'addons');
         $router->addRoute('GET', '/robots.txt', 'Pages#robots', 'robots.txt');
         $router->addRoute('GET', '/app.webmanifest', 'Pages#webmanifest', 'webmanifest');

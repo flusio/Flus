@@ -87,7 +87,7 @@ class Links extends BaseController
         ]);
 
         models\links\Preloader::for($links)
-            ->collections()
+            ->collectionsFor($user)
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberNotes();
@@ -114,7 +114,7 @@ class Links extends BaseController
         $links = $reading_status_list->links($pagination);
 
         models\links\Preloader::for($links)
-            ->collections()
+            ->collectionsFor($user)
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberNotes();

@@ -216,7 +216,7 @@ class Link
             'origin' => $origin,
             'is_read' => $context_user->hasRead($this),
             'is_read_later' => $context_user->hasReadLater($this),
-            'collections' => array_column($this->collections(), 'id'),
+            'collections' => array_column($this->collectionsFor($context_user), 'id'),
             'published_at' => $this->published_at?->format(\DateTime::ATOM),
             'number_notes' => $this->numberNotes(),
         ];

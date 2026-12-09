@@ -98,10 +98,13 @@ class FeedFetcher
             $feed->description = $description;
         }
 
+        $feed_site_url = '';
         if ($parsed_feed->link) {
             $feed_site_url = \SpiderBits\Url::absolutize($parsed_feed->link, $feed_url);
             $feed_site_url = \SpiderBits\Url::sanitize($feed_site_url);
-        } else {
+        }
+
+        if (!$feed_site_url || !\SpiderBits\Url::isValid($feed_site_url)) {
             $feed_site_url = $feed_url;
         }
 

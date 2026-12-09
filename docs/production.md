@@ -35,6 +35,24 @@ Install the Composer dependencies with:
 flus$ composer install --no-dev --optimize-autoloader
 ```
 
+## Generate the locales
+
+Flus relies on gettext to translate the interface, and gettext requires the locales to be generated on the system.
+Check the locales that are available on your server:
+
+```console
+$ locale -a
+```
+
+If `en_GB.utf8` or `fr_FR.utf8` is missing from the list, generate it.
+On Debian, uncomment the corresponding lines in the `/etc/locale.gen` file, then run:
+
+```console
+# locale-gen
+```
+
+Restart PHP-FPM so it takes the new locales into account.
+
 ## Configure the environment
 
 You must now configure the environment by creating the `.env` file:

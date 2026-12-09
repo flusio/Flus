@@ -83,19 +83,23 @@ class MastodonTest extends \PHPUnit\Framework\TestCase
             }
             TEXT
         );
-        $authorization_params = http_build_query([
-            'client_id' => $client_id,
-            'scope' => services\Mastodon::SCOPES,
-            'redirect_uri' => \Minz\Url::absoluteFor('mastodon auth'),
-            'response_type' => 'code',
-        ]);
-        $authorization_url = $authorization_endpoint . '?' . $authorization_params;
 
         $response = $this->appRun('POST', '/mastodon/request', [
             'csrf_token' => $this->csrfToken(forms\mastodon\RequestMastodonAccount::class),
             'host' => $mastodon_host,
         ]);
 
+        $state = $_SESSION['mastodon_oauth_state'] ?? '';
+        $this->assertIsString($state);
+        $this->assertNotEmpty($state);
+        $authorization_params = http_build_query([
+            'client_id' => $client_id,
+            'scope' => services\Mastodon::SCOPES,
+            'redirect_uri' => \Minz\Url::absoluteFor('mastodon auth'),
+            'response_type' => 'code',
+            'state' => $state,
+        ]);
+        $authorization_url = $authorization_endpoint . '?' . $authorization_params;
         $this->assertResponseCode($response, 302, $authorization_url);
         $mastodon_server = models\MastodonServer::take();
         $this->assertNotNull($mastodon_server);
@@ -270,12 +274,16 @@ class MastodonTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         /** @var string */
         $code = $this->fake('sha256');
+        /** @var string */
+        $state = $this->fake('sha256');
         MastodonAccountFactory::create([
             'user_id' => $user->id,
         ]);
+        $_SESSION['mastodon_oauth_state'] = $state;
 
         $response = $this->appRun('GET', '/mastodon/auth', [
             'code' => $code,
+            'state' => $state,
         ]);
 
         $this->assertResponseCode($response, 200);
@@ -326,6 +334,31 @@ class MastodonTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, '/login?redirect_to=%2Fmastodon%2Fauth');
+    }
+
+    public function testAuthorizationFailsIfStateIsInvalid(): void
+    {
+        $user = $this->login();
+        /** @var string */
+        $code = $this->fake('sha256');
+        /** @var string */
+        $state = $this->fake('sha256');
+        /** @var string */
+        $other_state = $this->fake('sha256');
+        MastodonAccountFactory::create([
+            'user_id' => $user->id,
+            'access_token' => '',
+        ]);
+        $_SESSION['mastodon_oauth_state'] = $state;
+
+        $response = $this->appRun('GET', '/mastodon/auth', [
+            'code' => $code,
+            'state' => $other_state,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/mastodon');
+        $error = utils\Notification::popError();
+        $this->assertSame('The authorization request is invalid, please try again.', $error);
     }
 
     public function testAuthorizeRedirectsCorrectly(): void
@@ -795,18 +828,22 @@ class MastodonTest extends \PHPUnit\Framework\TestCase
             'access_token' => '',
             'access_token_invalidated_at' => \Minz\Time::now(),
         ]);
-        $authorization_params = http_build_query([
-            'client_id' => $mastodon_server->client_id,
-            'scope' => services\Mastodon::SCOPES,
-            'redirect_uri' => \Minz\Url::absoluteFor('mastodon auth'),
-            'response_type' => 'code',
-        ]);
-        $authorization_url = $authorization_endpoint . '?' . $authorization_params;
 
         $response = $this->appRun('POST', '/mastodon/reconnect', [
             'csrf_token' => $this->csrfToken(forms\mastodon\ReconnectMastodonAccount::class),
         ]);
 
+        $state = $_SESSION['mastodon_oauth_state'] ?? '';
+        $this->assertIsString($state);
+        $this->assertNotEmpty($state);
+        $authorization_params = http_build_query([
+            'client_id' => $mastodon_server->client_id,
+            'scope' => services\Mastodon::SCOPES,
+            'redirect_uri' => \Minz\Url::absoluteFor('mastodon auth'),
+            'response_type' => 'code',
+            'state' => $state,
+        ]);
+        $authorization_url = $authorization_endpoint . '?' . $authorization_params;
         $this->assertResponseCode($response, 302, $authorization_url);
     }
 

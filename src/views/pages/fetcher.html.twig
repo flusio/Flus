@@ -1,0 +1,78 @@
+{% extends 'layouts/simple.html.twig' %}
+
+{% block title %}{{ t('The %s fetcher', [app.brand]) }}{% endblock %}
+{% block canonical %}{{ url_full('fetcher') }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'fetcher' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: t('The %s fetcher', [app.brand]) }) }}
+{% endblock %}
+
+{% block body %}
+    <h1 class="text--center">{{ t('The %s fetcher', [app.brand]) }}</h1>
+
+    <div class="text-container">
+        <p>
+            {{ t('%s is a web application to follow feeds and to collect links from around the Web. If you see it in your server logs, it’s because some of its users follow one of your feeds, have saved one of your pages, or follow a feed linking to your pages.', [app.brand]) }}
+        </p>
+
+        {% if app.brand != 'Flus' %}
+            <p>
+                {{ t('%s is an instance of Flus.', [app.brand]) }}
+            </p>
+        {% endif %}
+
+        <h2>{{ t('How to recognize %s', [app.brand]) }}</h2>
+
+        <p>
+            {{ t('The fetcher identifies itself with the following user agent:') }}
+        </p>
+
+        <pre><code>{{ app.user_agent }}</code></pre>
+
+        <h2>{{ t('What %s fetches', [app.brand]) }}</h2>
+
+        <ul class="flow flow--smaller">
+            <li>
+                {{ t('<strong>The feeds followed by its users.</strong> This way, they are informed of your new publications and can read them on your website. Each feed is fetched once for all the people following it. It is checked every 1 to 24 hours, depending on how often it publishes new content.') | raw }}
+            </li>
+
+            <li>
+                {{ t('<strong>The pages linked from these feeds, and the pages saved by its users.</strong> %s gets their title, illustration and reading time, so its users can decide what to read. It fetches a page when it discovers it.', [app.brand]) | raw }}
+            </li>
+
+            <li>
+                {{ t('<strong>The images illustrating these feeds and pages.</strong> %s downloads them to display them to its users.', [app.brand]) | raw }}
+            </li>
+        </ul>
+
+        <h2>{{ t('How %s limits its requests', [app.brand]) }}</h2>
+
+        <ul class="flow flow--smaller">
+            <li>{{ t('It makes at most 25 requests per minute to the same host.') }}</li>
+            <li>{{ t('It caches the responses according to the <code>Cache-Control</code> and <code>Expires</code> headers.') | raw }}</li>
+            <li>{{ t('It takes the <code>Retry-After</code> header into account when your server responds with a 429 status code.') | raw }}</li>
+        </ul>
+
+        <h2>{{ t('Why %s ignores robots.txt', [app.brand]) }}</h2>
+
+        <p>
+            {{ t('%s is not a crawler: it only fetches the feeds and pages added by its users, the pages linked from these feeds, and their images. It never explores a website. The robots.txt file is intended for crawlers, so it doesn’t read it.', [app.brand]) }}
+        </p>
+
+        <h2>{{ t('How to block %s', [app.brand]) }}</h2>
+
+        <p>
+            {{ t('You can block the requests whose user agent starts with <code>flus/</code>. %s will keep sending requests to your server, but the people following your feeds will no longer receive your new content.', [app.brand]) | raw }}
+        </p>
+    </div>
+
+    <p>
+        <a class="button button--big button--block" href="{{ url('about') }}">
+            {{ t('About %s', [app.brand]) }}
+        </a>
+    </p>
+{% endblock %}

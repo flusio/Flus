@@ -27,7 +27,7 @@ class Journal extends BaseController
         $links = $journal->links();
 
         models\links\Preloader::for($links)
-            ->collections()
+            ->collectionsFor($user)
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberNotes();

@@ -65,9 +65,13 @@ class Application
     {
         utils\RequestHelper::setPreviousUrl($request);
 
+        // The API must only be authenticated with the "Authorization" header as
+        // it isn't protected against CSRF.
+        $is_api_request = str_starts_with($request->path(), '/api/');
+
         $session_token = $request->cookies->getString('session_token');
         $session_renewed = false;
-        if ($session_token) {
+        if ($session_token && !$is_api_request) {
             $user = auth\CurrentUser::authenticate($session_token, scope: 'browser');
 
             if ($user) {

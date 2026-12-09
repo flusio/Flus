@@ -15,6 +15,8 @@ class Locale
 
     private static bool $is_initialized = false;
 
+    private static string $current_locale = self::DEFAULT_LOCALE;
+
     /**
      * Return the path to the locales.
      */
@@ -32,29 +34,39 @@ class Locale
             self::init();
         }
 
-        $locale = setlocale(LC_ALL, '0');
-        if ($locale === false) {
-            return self::DEFAULT_LOCALE;
-        }
-
-        // we want to remove the '.UTF8' part
-        return substr($locale, 0, -5);
+        return self::$current_locale;
     }
 
     /**
-     * Set current locale and return the new locale or false if the locale doesn't exist.
+     * Set the current locale.
      *
-     * The locale must be available on the system.
+     * The locale falls back to the default locale if it doesn't exist.
+     *
+     * If the locale isn't installed on the system, the messages are not
+     * translated (i.e. they are displayed in English).
      *
      * @see https://www.php.net/manual/en/function.setlocale.php
      */
-    public static function setCurrentLocale(string $locale): string|false
+    public static function setCurrentLocale(string $locale): void
     {
         if (!self::$is_initialized) {
             self::init();
         }
 
-        return setlocale(LC_ALL, $locale . '.UTF8');
+        $available_locales = self::availableLocales();
+        if (!isset($available_locales[$locale])) {
+            $locale = self::DEFAULT_LOCALE;
+        }
+
+        self::$current_locale = $locale;
+
+        $result = setlocale(LC_ALL, $locale . '.UTF8');
+
+        if ($result === false) {
+            // Reset the system locale so the messages are not translated with
+            // a previous locale.
+            setlocale(LC_ALL, 'C.UTF-8', 'C');
+        }
     }
 
     /**

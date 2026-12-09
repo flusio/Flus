@@ -181,6 +181,30 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue(models\Token::exists($token->token));
     }
 
+    public function testPerformDeletesExpiredAltchaUsedChallenges(): void
+    {
+        $cleaner_job = new Cleaner();
+        /** @var string */
+        $signature = $this->fake('sha256');
+        models\AltchaUsedChallenge::markAsUsed($signature, \Minz\Time::ago(1, 'minute'));
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\AltchaUsedChallenge::exists($signature));
+    }
+
+    public function testPerformKeepsNotExpiredAltchaUsedChallenges(): void
+    {
+        $cleaner_job = new Cleaner();
+        /** @var string */
+        $signature = $this->fake('sha256');
+        models\AltchaUsedChallenge::markAsUsed($signature, \Minz\Time::fromNow(5, 'minutes'));
+
+        $cleaner_job->perform();
+
+        $this->assertTrue(models\AltchaUsedChallenge::exists($signature));
+    }
+
     public function testPerformDeletesOldNotValidatedUsers(): void
     {
         /** @var \DateTimeImmutable */

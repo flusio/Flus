@@ -132,11 +132,154 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     public function testGetFailing(): void
     {
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Could not resolve host: not-a-host');
+        $this->expectExceptionMessage('Could not resolve host: not-a-host.invalid');
 
         $http = new Http();
 
-        $http->get('not-a-host');
+        $http->get('https://not-a-host.invalid');
+    }
+
+    public function testGetRejectsLoopbackDestination(): void
+    {
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Destination not allowed');
+
+        $http = new Http();
+
+        $http->get('http://127.0.0.1/');
+    }
+
+    public function testGetRejectsPrivateDestination(): void
+    {
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Destination not allowed');
+
+        $http = new Http();
+
+        $http->get('http://192.168.1.1/');
+    }
+
+    public function testGetRejectsLinkLocalDestination(): void
+    {
+        // e.g. the cloud-provider instance metadata address.
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Destination not allowed');
+
+        $http = new Http();
+
+        $http->get('http://169.254.169.254/');
+    }
+
+    public function testGetRejectsLoopbackIpv6Destination(): void
+    {
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Destination not allowed');
+
+        $http = new Http();
+
+        $http->get('http://[::1]/');
+    }
+
+    public function testGetRejectsPercentEncodedHost(): void
+    {
+        // curl decodes the host before resolving it, so it wouldn't resolve
+        // the same name as the one that is checked.
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Host not allowed');
+
+        $http = new Http();
+
+        $http->get('http://f%6fo.example.org/');
+    }
+
+    public function testGetRejectsHostEndingWithNumber(): void
+    {
+        // curl interprets this host as the IPv4 address 127.0.0.1.
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Host not allowed');
+
+        $http = new Http();
+
+        $http->get('http://0x7f.1/');
+    }
+
+    public function testGetRejectsDisallowedScheme(): void
+    {
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Scheme not allowed');
+
+        $http = new Http();
+
+        $http->get('file:///etc/passwd');
+    }
+
+    public function testGetRejectsMissingScheme(): void
+    {
+        // Without a scheme, curl guesses the protocol from the host (e.g. FTP
+        // for "ftp.example.org").
+        $this->expectException(HttpError::class);
+        $this->expectExceptionMessage('Scheme not allowed');
+
+        $http = new Http();
+
+        $http->get('ftp.example.org');
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideDisallowedIps')]
+    public function testIsPublicIpRejectsPrivateAndReservedRanges(string $ip): void
+    {
+        $this->assertFalse(Http::isPublicIp($ip));
+    }
+
+    /**
+     * @return array<array{string}>
+     */
+    public static function provideDisallowedIps(): array
+    {
+        return [
+            ['127.0.0.1'],
+            ['127.1.2.3'],
+            ['10.0.0.1'],
+            ['172.16.0.1'],
+            ['192.168.1.1'],
+            ['169.254.169.254'],
+            ['0.0.0.0'],
+            ['240.0.0.1'],
+            ['::1'],
+            ['fe80::1'],
+            ['fc00::1'],
+            ['::ffff:127.0.0.1'],
+            ['100.64.0.1'],
+            ['198.18.0.1'],
+            ['224.0.0.1'],
+            ['2001:db8::1'],
+            ['2002:7f00:1::1'],
+            ['fec0::1'],
+            ['ff02::1'],
+            ['64:ff9b::7f00:1'],
+            ['64:ff9b::a9fe:a9fe'],
+            ['::7f00:1'],
+            ['::ffff:0:7f00:1'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideAllowedIps')]
+    public function testIsPublicIpAllowsPublicRanges(string $ip): void
+    {
+        $this->assertTrue(Http::isPublicIp($ip));
+    }
+
+    /**
+     * @return array<array{string}>
+     */
+    public static function provideAllowedIps(): array
+    {
+        return [
+            ['8.8.8.8'],
+            ['93.184.216.34'],
+            ['2606:4700:4700::1111'],
+            ['64:ff9b::808:808'],
+        ];
     }
 
     public function testPostWithParameters(): void

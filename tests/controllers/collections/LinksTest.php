@@ -138,7 +138,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('Carnet de Flus', $link->title);
         $this->assertSame(200, $link->fetched_code);
         $this->assertSame($user->id, $link->user_id);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
         $this->assertFalse($link->is_hidden);
     }
 
@@ -190,7 +190,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($link);
         $this->assertSame($url, $link->url);
         $this->assertSame($user->id, $link->user_id);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
         $this->assertSame($user->id, $collection->linkAddedBy($link)?->id);
     }
 
@@ -218,7 +218,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1, models\Link::count());
 
         $this->assertResponseCode($response, 302, "/collections/{$collection->id}/links/new");
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testCreateRedirectsIfNotConnected(): void

@@ -65,14 +65,17 @@ class Preloader
     }
 
     /**
-     * Preload the collections containing the links.
+     * Preload the collections containing the links that the given user can
+     * view, or only the public ones if the user is null.
      */
-    public function collections(): self
+    public function collectionsFor(?User $user): self
     {
-        $collections_by_link_ids = Collection::listByLinks($this->links);
+        $collections_by_link_ids = Collection::listByLinks($this->links, [
+            'context_user' => $user,
+        ]);
 
         foreach ($this->links as $link) {
-            $link->preloadCollections($collections_by_link_ids[$link->id] ?? []);
+            $link->preloadCollectionsFor($user, $collections_by_link_ids[$link->id] ?? []);
         }
 
         return $this;

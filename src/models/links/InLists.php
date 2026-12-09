@@ -25,13 +25,16 @@ use Minz\Database;
 trait InLists
 {
     /**
-     * Return the collections attached to the current link
+     * Return the collections attached to the current link that the given user
+     * can view, or only the public ones if the user is null.
      *
      * @return Collection[]
      */
-    public function collections(): array
+    public function collectionsFor(?User $user): array
     {
-        return $this->memoize('collections', fn(): array => Collection::listByLink($this));
+        return $this->memoize(['collections', $user], fn(): array => Collection::listByLink($this, [
+            'context_user' => $user,
+        ]));
     }
 
     /**
@@ -148,7 +151,7 @@ trait InLists
      */
     private function unmemoizeCollections(): void
     {
-        $this->unmemoize('collections');
+        $this->unmemoizePrefixed('collections_');
         $this->unmemoizePrefixed('number_collections_');
         $this->unmemoizePrefixed('shared_with_');
     }
@@ -200,15 +203,16 @@ trait InLists
     }
 
     /**
-     * Set the collections of the link without querying the database.
+     * Set the collections of the link that the given user can view (or the
+     * public ones if the user is null), without querying the database.
      *
      * @see Preloader
      *
      * @param Collection[] $collections
      */
-    public function preloadCollections(array $collections): void
+    public function preloadCollectionsFor(?User $user, array $collections): void
     {
-        $this->memoizeValue('collections', $collections);
+        $this->memoizeValue(['collections', $user], $collections);
     }
 
     /**

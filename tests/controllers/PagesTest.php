@@ -68,6 +68,15 @@ class PagesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'About Flus');
     }
 
+    public function testFetcherRendersCorrectly(): void
+    {
+        $response = $this->appRun('GET', '/about/fetcher');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'pages/fetcher.html.twig');
+        $this->assertResponseContains($response, 'The Flus fetcher');
+    }
+
     public function testRobotsRendersCorrectlyWhenRegistrationsAreOpened(): void
     {
         \App\Configuration::$application['registrations_opened'] = true;

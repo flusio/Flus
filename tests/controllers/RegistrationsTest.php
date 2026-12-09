@@ -5,6 +5,7 @@ namespace App\controllers;
 use App\auth;
 use App\forms;
 use App\models;
+use App\services;
 use tests\factories\UserFactory;
 
 class RegistrationsTest extends \PHPUnit\Framework\TestCase
@@ -341,6 +342,23 @@ class RegistrationsTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($journal);
     }
 
+    public function testCreateWorksIfCaptchaIsSolved(): void
+    {
+        \App\Configuration::$application['registration_captcha'] = true;
+
+        $response = $this->appRun('POST', '/registration', [
+            'csrf_token' => $this->csrfToken(forms\Registration::class),
+            'username' => $this->fake('name'),
+            'email' => $this->fake('email'),
+            'password' => $this->fake('password'),
+            'altcha' => $this->solveAltcha(),
+        ]);
+
+        \App\Configuration::$application['registration_captcha'] = false;
+        $this->assertSame(1, models\User::count());
+        $this->assertResponseCode($response, 302, '/onboarding');
+    }
+
     public function testCreateRedirectsIfRegistrationsAreClosed(): void
     {
         \App\Configuration::$application['registrations_opened'] = false;
@@ -516,5 +534,39 @@ class RegistrationsTest extends \PHPUnit\Framework\TestCase
                 'style-src' => "'self' 'unsafe-inline'",
             ],
         ]);
+    }
+
+    public function testCreateFailsIfCaptchaSolutionIsReused(): void
+    {
+        \App\Configuration::$application['registration_captcha'] = true;
+        $altcha = $this->solveAltcha();
+        $altcha_service = new services\AltchaService();
+        $altcha_service->verifySolution($altcha);
+
+        $response = $this->appRun('POST', '/registration', [
+            'csrf_token' => $this->csrfToken(forms\Registration::class),
+            'username' => $this->fake('name'),
+            'email' => $this->fake('email'),
+            'password' => $this->fake('password'),
+            'altcha' => $altcha,
+        ]);
+
+        \App\Configuration::$application['registration_captcha'] = false;
+        $this->assertSame(0, models\User::count());
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'The captcha is invalid');
+    }
+
+    /**
+     * Return the value of the altcha field, as the Altcha widget would send it
+     * once the challenge is solved.
+     */
+    private function solveAltcha(): string
+    {
+        $altcha_service = new services\AltchaService();
+        $challenge = $altcha_service->buildChallenge(cost: 1);
+        $solution = $altcha_service->solveChallenge($challenge);
+        $payload = $altcha_service->buildPayload($challenge, $solution);
+        return $payload->toBase64();
     }
 }

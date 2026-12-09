@@ -38,6 +38,28 @@ class BaseControllerTest extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testAuthenticateUserIgnoresTheBrowserSessionCookie(): void
+    {
+        $token = TokenFactory::create([
+            'expired_at' => \Minz\Time::fromNow(30, 'days'),
+        ]);
+        $user = UserFactory::create();
+        SessionFactory::create([
+            'user_id' => $user->id,
+            'token' => $token->token,
+            'scope' => 'browser',
+        ]);
+
+        $response = $this->apiRun('GET', '/api/v1/journal', cookies: [
+            'session_token' => $token->token,
+        ]);
+
+        $this->assertResponseCode($response, 401);
+        $this->assertApiResponse($response, [
+            'error' => 'The request is not authenticated.',
+        ]);
+    }
+
     public function testAuthenticateUserRefreshesLastActivity(): void
     {
         $last_activity = new \DateTimeImmutable('2024-11-01');

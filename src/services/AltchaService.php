@@ -3,6 +3,7 @@
 namespace App\services;
 
 use AltchaOrg\Altcha;
+use App\models;
 
 class AltchaService
 {
@@ -78,7 +79,17 @@ class AltchaService
 
         $result = $this->altcha->verifySolution($solution_options);
 
-        return $result->verified;
+        if (!$result->verified) {
+            return false;
+        }
+
+        // Our challenges always expire (see buildChallenge()).
+        if (!$challenge_parameters->expiresAt) {
+            return false;
+        }
+
+        $expired_at = new \DateTimeImmutable('@' . intval($challenge_parameters->expiresAt));
+        return models\AltchaUsedChallenge::markAsUsed($challenge_signature, $expired_at);
     }
 
     /**

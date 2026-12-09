@@ -10,6 +10,43 @@ Please check your version before updating Flus!
 It is now recommended to set the `FEEDS_LINKS_KEEP_MAXIMUM` environment variable in your `.env` file.
 The default value is 1000, but you’re free to adapt it, or comment the variable if you don’t want to limit the number of links per feed.
 
+## 2026-12-09 - v3.0.4
+
+This version fixes several security issues: upgrading is strongly recommended.
+
+### Migration notes
+
+Flus now refuses to fetch URLs pointing to private, loopback, link-local or otherwise reserved IP addresses (e.g. `127.0.0.1`, `192.168.1.1` or `169.254.169.254`).
+Hosts without a dot (e.g. `localhost` or Docker service names) are refused as well.
+If your instance fetches feeds or links from a private network, these requests will now fail.
+
+### Security
+
+- Validate the HTTP hosts before fetching URLs ([ae27b9c2](https://github.com/flusio/Flus/commit/ae27b9c2)), contributed by [@carfeii](https://github.com/carfeii)
+- Filter the link collections returned by the API ([49e85b29](https://github.com/flusio/Flus/commit/49e85b29))
+- Validate the site URL of the feeds ([073ad69e](https://github.com/flusio/Flus/commit/073ad69e))
+- Strenghten scheme detection in HtmlSanitizer ([6174dd49](https://github.com/flusio/Flus/commit/6174dd49))
+- Ignore the browser session cookie in the API ([a1f06a1e](https://github.com/flusio/Flus/commit/a1f06a1e))
+- Prevent reusing Altcha solutions ([bed8373c](https://github.com/flusio/Flus/commit/bed8373c))
+- Check the OAuth state when connecting a Mastodon account ([ce8619e1](https://github.com/flusio/Flus/commit/ce8619e1))
+- Escape the titles of the entries in the feeds XSL ([ec0c0f5a](https://github.com/flusio/Flus/commit/ec0c0f5a))
+
+### Features
+
+- Provide a page to explain the Flus fetcher ([0e06d1fb](https://github.com/flusio/Flus/commit/0e06d1fb))
+
+### Bug fixes
+
+- Improve handling missing system locale ([0cf3a159](https://github.com/flusio/Flus/commit/0cf3a159))
+
+### Documentation
+
+- Provide instructions to report security issues ([65448bd1](https://github.com/flusio/Flus/commit/65448bd1))
+
+### Maintenance
+
+- Consolidate tests relying on different link URLs ([66fa66ab](https://github.com/flusio/Flus/commit/66fa66ab))
+
 ## 2026-11-25 - v3.0.3
 
 ### Migration notes

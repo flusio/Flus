@@ -445,7 +445,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(200, $link->fetched_code);
         $this->assertSame($user->id, $link->user_id);
         $this->assertSame($user->owner()->id, $link->owner_id);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
         $this->assertFalse($link->is_hidden);
         $this->assertResponseCode($response, 302, "/links/{$link->id}");
     }
@@ -513,7 +513,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1, models\Link::count());
 
         $link = $link->reload();
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testCreateCreatesLinkIfItExistsForAnotherUser(): void
@@ -542,7 +542,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
 
         $link = models\Link::findBy(['user_id' => $user->id]);
         $this->assertNotNull($link);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testCreateHandlesMultipleCollections(): void
@@ -573,9 +573,8 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1, models\Link::count());
 
         $link = $link->reload();
-        $collection_ids = array_column($link->collections(), 'id');
-        $this->assertContains($collection_1->id, $collection_ids);
-        $this->assertContains($collection_2->id, $collection_ids);
+        $this->assertTrue($collection_1->hasLink($link));
+        $this->assertTrue($collection_2->hasLink($link));
     }
 
     public function testCreateWorksIfCollectionIsSharedWithWriteAccess(): void
@@ -605,7 +604,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
 
         $link = models\Link::take();
         $this->assertNotNull($link);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
         $this->assertSame($user->id, $collection->linkAddedBy($link)?->id);
         $this->assertResponseCode($response, 302, "/links/{$link->id}");
     }
@@ -637,7 +636,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         ]);
         $this->assertResponseCode($response, 302, "/links/{$link->id}");
         $this->assertNotNull($collection);
-        $this->assertContains($collection->id, array_column($link->collections(), 'id'));
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testCreateRedirectsIfNotConnected(): void

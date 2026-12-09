@@ -76,6 +76,17 @@ class Pages extends BaseController
     }
 
     /**
+     * Show the page explaining the fetcher to the server administrators.
+     *
+     * @response 200
+     *     On success.
+     */
+    public function fetcher(): Response
+    {
+        return Response::ok('pages/fetcher.html.twig');
+    }
+
+    /**
      * Show the robots page.
      *
      * @response 200

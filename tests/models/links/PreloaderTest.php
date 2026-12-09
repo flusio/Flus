@@ -89,7 +89,7 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($link_1->source(), $link_2->source());
     }
 
-    public function testCollectionsPreloadsTheCollectionsOfTheLinks(): void
+    public function testCollectionsForPreloadsTheCollectionsOfTheLinks(): void
     {
         $user = UserFactory::create();
         $collection_1 = CollectionFactory::create([
@@ -98,14 +98,14 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $collection_2 = CollectionFactory::create([
             'user_id' => $user->id,
         ]);
-        // Only the "collection" type is preloaded, as collections() does.
+        // Only the "collection" type is preloaded, as collectionsFor() does.
         $feed = FeedFactory::create();
         $link_in_two_collections = LinkFactory::create(['user_id' => $user->id]);
         $link_in_no_collection = LinkFactory::create(['user_id' => $user->id]);
         $link_in_two_collections->addCollections([$collection_1, $collection_2], by: $user);
         $feed->addLinks([$link_in_two_collections], by: null);
 
-        Preloader::for([$link_in_two_collections, $link_in_no_collection])->collections();
+        Preloader::for([$link_in_two_collections, $link_in_no_collection])->collectionsFor($user);
 
         $collection_1->remove();
         $collection_2->remove();
@@ -113,11 +113,11 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
 
         $expected_ids = [$collection_1->id, $collection_2->id];
         sort($expected_ids);
-        $this->assertSame($expected_ids, $this->sortedCollectionIds($link_in_two_collections));
-        $this->assertSame([], $link_in_no_collection->collections());
+        $this->assertSame($expected_ids, $this->sortedCollectionIds($link_in_two_collections, $user));
+        $this->assertSame([], $link_in_no_collection->collectionsFor($user));
     }
 
-    public function testCollectionsSharesTheCollectionsBetweenTheLinks(): void
+    public function testCollectionsForSharesTheCollectionsBetweenTheLinks(): void
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
@@ -128,19 +128,31 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $link_1->addCollection($collection, by: $user);
         $link_2->addCollection($collection, by: $user);
 
-        Preloader::for([$link_1, $link_2])->collections();
+        Preloader::for([$link_1, $link_2])->collectionsFor($user);
 
         // Without the preloading, each link would load its own instance.
-        $this->assertSame($link_1->collections()[0], $link_2->collections()[0]);
+        $this->assertSame($link_1->collectionsFor($user)[0], $link_2->collectionsFor($user)[0]);
     }
 
     public function testUrlStatusesForPreloadsTheStatusesOfTheUser(): void
     {
         $user = UserFactory::create();
-        $read_link = LinkFactory::create(['user_id' => $user->id]);
-        $read_later_link = LinkFactory::create(['user_id' => $user->id]);
-        $dismissed_link = LinkFactory::create(['user_id' => $user->id]);
-        $unknown_link = LinkFactory::create(['user_id' => $user->id]);
+        $read_link = LinkFactory::create([
+            'url' => 'https://example.com/1',
+            'user_id' => $user->id,
+        ]);
+        $read_later_link = LinkFactory::create([
+            'url' => 'https://example.com/2',
+            'user_id' => $user->id,
+        ]);
+        $dismissed_link = LinkFactory::create([
+            'url' => 'https://example.com/3',
+            'user_id' => $user->id,
+        ]);
+        $unknown_link = LinkFactory::create([
+            'url' => 'https://example.com/4',
+            'user_id' => $user->id,
+        ]);
         $user->markAsRead($read_link);
         $user->markAsReadLater($read_later_link);
         $user->markAsDismissed($dismissed_link);
@@ -187,9 +199,18 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $collection_2 = CollectionFactory::create([
             'user_id' => $user->id,
         ]);
-        $link_in_two_collections = LinkFactory::create(['user_id' => $user->id]);
-        $link_in_one_collection = LinkFactory::create(['user_id' => $user->id]);
-        $link_in_no_collection = LinkFactory::create(['user_id' => $user->id]);
+        $link_in_two_collections = LinkFactory::create([
+            'url' => 'https://example.com/1',
+            'user_id' => $user->id,
+        ]);
+        $link_in_one_collection = LinkFactory::create([
+            'url' => 'https://example.com/2',
+            'user_id' => $user->id,
+        ]);
+        $link_in_no_collection = LinkFactory::create([
+            'url' => 'https://example.com/3',
+            'user_id' => $user->id,
+        ]);
         $link_in_two_collections->addCollections([$collection_1, $collection_2], by: $user);
         $link_in_one_collection->addCollection($collection_1, by: $user);
 
@@ -253,7 +274,7 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
 
         $preloader = Preloader::for([])
             ->sources()
-            ->collections()
+            ->collectionsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)
             ->numberNotes();
@@ -266,6 +287,7 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $link = LinkFactory::create();
 
         $preloader = Preloader::for([$link])
+            ->collectionsFor(null)
             ->urlStatusesFor(null)
             ->numberCollectionsFor(null);
 
@@ -275,9 +297,9 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     /**
      * @return string[]
      */
-    private function sortedCollectionIds(models\Link $link): array
+    private function sortedCollectionIds(models\Link $link, models\User $user): array
     {
-        $collection_ids = array_column($link->collections(), 'id');
+        $collection_ids = array_column($link->collectionsFor($user), 'id');
         sort($collection_ids);
         return $collection_ids;
     }
