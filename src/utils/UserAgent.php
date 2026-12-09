@@ -17,11 +17,11 @@ class UserAgent
         $user_agent = "flus/{$app_version}";
 
         if (\App\Configuration::$environment === 'production') {
-            $about_url = \Minz\Url::absoluteFor('about');
+            $fetcher_url = \Minz\Url::absoluteFor('fetcher');
         } else {
-            $about_url = 'https://github.com/flusio/Flus';
+            $fetcher_url = 'https://github.com/flusio/Flus';
         }
 
-        return "{$user_agent} ({$about_url})";
+        return "{$user_agent} ({$fetcher_url})";
     }
 }

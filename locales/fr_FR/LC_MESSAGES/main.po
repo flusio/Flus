@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-08 22:47+0100\n"
-"PO-Revision-Date: 2026-12-08 22:48+0100\n"
+"POT-Creation-Date: 2026-12-09 11:06+0100\n"
+"PO-Revision-Date: 2026-12-09 11:12+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1494,7 +1494,7 @@ msgstr "Accéder à la navigation"
 
 #: views/layouts/base.html.twig:89 views/pages/about.html.twig:3
 #: views/pages/about.html.twig:11 views/pages/about.html.twig:15
-#: views/support/show.html.twig:124
+#: views/pages/fetcher.html.twig:75 views/support/show.html.twig:124
 #, php-format
 msgid "About %s"
 msgstr "À propos de %s"
@@ -2782,7 +2782,7 @@ msgstr "Importer vos flux (<abbr>OPML</abbr>)"
 msgid "The logo of %s"
 msgstr "Le logo de %s"
 
-#: views/pages/about.html.twig:31
+#: views/pages/about.html.twig:31 views/pages/fetcher.html.twig:24
 #, php-format
 msgid "%s is an instance of Flus."
 msgstr "%s est une instance de Flus."
@@ -2812,10 +2812,19 @@ msgid "Author"
 msgstr "Auteur"
 
 #: views/pages/about.html.twig:89
+#, php-format
+msgid ""
+"Do you see %s in your server logs? <a href=\"%s\">Learn how its fetcher "
+"works</a>."
+msgstr ""
+"Vous voyez %s dans les logs de votre serveur ? <a href=\"%s\">Découvrez "
+"comment fonctionne son collecteur</a>."
+
+#: views/pages/about.html.twig:93
 msgid "Credits"
 msgstr "Crédits"
 
-#: views/pages/about.html.twig:92
+#: views/pages/about.html.twig:96
 msgid ""
 "the user experience and interface have been designed with the help of <a "
 "href=\"https://www.maiwann.net/\">Maiwann</a> and <a href=\"https://"
@@ -2825,7 +2834,7 @@ msgstr ""
 "href=\"https://www.maiwann.net/\">Maiwann</a> et <a href=\"https://"
 "fr.linkedin.com/in/elina-bufferne\">Elina Bufferne</a> ;"
 
-#: views/pages/about.html.twig:93
+#: views/pages/about.html.twig:97
 msgid ""
 "the logo has been made by <a href=\"https://www.clara-chambon.fr/\">Clara "
 "Chambon</a>;"
@@ -2833,7 +2842,7 @@ msgstr ""
 "le logo a été réalisé par <a href=\"https://www.clara-chambon.fr/\">Clara "
 "Chambon</a> ;"
 
-#: views/pages/about.html.twig:94
+#: views/pages/about.html.twig:98
 msgid ""
 "the font <a href=\"https://www.theleagueofmoveabletype.com/"
 "raleway\">Raleway</a>, by Matt McInerney, Pablo Impallari, Rodrigo "
@@ -2843,7 +2852,7 @@ msgstr ""
 "raleway\">Raleway</a>, par Matt McInerney, Pablo Impallari, Rodrigo "
 "Fuenzalida;"
 
-#: views/pages/about.html.twig:95
+#: views/pages/about.html.twig:99
 msgid ""
 "the icons comes from <a href=\"https://lucide.dev/\">Lucide</a> and <a "
 "href=\"https://simpleicons.org/\">Simple icons</a>;"
@@ -2851,7 +2860,7 @@ msgstr ""
 "les icônes viennent de <a href=\"https://lucide.dev/\">Lucide</a> et de <a "
 "href=\"https://simpleicons.org/\">Simple icons</a>;"
 
-#: views/pages/about.html.twig:96
+#: views/pages/about.html.twig:100
 msgid ""
 "the illustrations are from <a href=\"https://undraw.co\">the unDraw project</"
 "a>, by <a href=\"https://ninalimpi.com/\">Katerina Limpitsouni</a>;"
@@ -2859,7 +2868,7 @@ msgstr ""
 "les illustrations viennent du <a href=\"https://undraw.co\">projet unDraw</"
 "a>, par <a href=\"https://ninalimpi.com/\">Katerina Limpitsouni</a> ;"
 
-#: views/pages/about.html.twig:97
+#: views/pages/about.html.twig:101
 msgid ""
 "default cards illustrations are from <a href=\"https://pattern.monster/"
 "\">Pattern Monster</a>."
@@ -2867,7 +2876,7 @@ msgstr ""
 "les illustrations par défaut des cartes viennent de <a href=\"https://"
 "pattern.monster/\">Pattern Monster</a>."
 
-#: views/pages/about.html.twig:102
+#: views/pages/about.html.twig:106
 msgid ""
 "And a huge thanks to the people who subscribe to the official service, talk "
 "about Flus around them, share their opinion and ideas, or report bugs!"
@@ -2920,6 +2929,133 @@ msgstr ""
 msgid "With modern browsers, it will work as a mobile application."
 msgstr ""
 "Avec les navigateurs modernes, il fonctionnera comme une application mobile."
+
+#: views/pages/fetcher.html.twig:3 views/pages/fetcher.html.twig:11
+#: views/pages/fetcher.html.twig:15
+#, php-format
+msgid "The %s fetcher"
+msgstr "Le collecteur de %s"
+
+#: views/pages/fetcher.html.twig:19
+#, php-format
+msgid ""
+"%s is a web application to follow feeds and to collect links from around the "
+"Web. If you see it in your server logs, it’s because some of its users "
+"follow one of your feeds, have saved one of your pages, or follow a feed "
+"linking to your pages."
+msgstr ""
+"%s est une application web pour suivre des flux et collecter des liens issus "
+"du Web. Si vous la voyez dans les logs de votre serveur, c’est que des "
+"personnes qui l’utilisent suivent l’un de vos flux, ont enregistré l’une de "
+"vos pages, ou suivent un flux qui renvoie vers vos pages."
+
+#: views/pages/fetcher.html.twig:28
+#, php-format
+msgid "How to recognize %s"
+msgstr "Comment reconnaître %s"
+
+#: views/pages/fetcher.html.twig:31
+msgid "The fetcher identifies itself with the following user agent:"
+msgstr ""
+"Le collecteur s’identifie avec l’agent utilisateur (User-Agent) suivant :"
+
+#: views/pages/fetcher.html.twig:36
+#, php-format
+msgid "What %s fetches"
+msgstr "Ce que %s récupère"
+
+#: views/pages/fetcher.html.twig:40
+msgid ""
+"<strong>The feeds followed by its users.</strong> This way, they are "
+"informed of your new publications and can read them on your website. Each "
+"feed is fetched once for all the people following it. It is checked every 1 "
+"to 24 hours, depending on how often it publishes new content."
+msgstr ""
+"<strong>Les flux suivis par ses utilisateur·ices.</strong> Ces personnes "
+"sont ainsi informées de vos nouvelles publications et peuvent les lire sur "
+"votre site. Chaque flux n’est récupéré qu’une fois pour toutes les personnes "
+"qui le suivent. Il est vérifié toutes les 1 à 24 heures, selon la fréquence "
+"à laquelle il publie de nouveaux contenus."
+
+#: views/pages/fetcher.html.twig:44
+#, php-format
+msgid ""
+"<strong>The pages linked from these feeds, and the pages saved by its users."
+"</strong> %s gets their title, illustration and reading time, so its users "
+"can decide what to read. It fetches a page when it discovers it."
+msgstr ""
+"<strong>Les pages vers lesquelles renvoient ces flux et les pages "
+"enregistrées par ses utilisateur·ices.</strong> %s récupère leur titre, leur "
+"illustration et leur temps de lecture, pour que ces personnes puissent "
+"choisir quoi lire. Une page est récupérée au moment où elle est découverte."
+
+#: views/pages/fetcher.html.twig:48
+#, php-format
+msgid ""
+"<strong>The images illustrating these feeds and pages.</strong> %s downloads "
+"them to display them to its users."
+msgstr ""
+"<strong>Les images qui illustrent ces flux et ces pages.</strong> %s les "
+"télécharge pour les afficher à ses utilisateur·ices."
+
+#: views/pages/fetcher.html.twig:52
+#, php-format
+msgid "How %s limits its requests"
+msgstr "Comment %s limite ses requêtes"
+
+#: views/pages/fetcher.html.twig:55
+msgid "It makes at most 25 requests per minute to the same host."
+msgstr "Au maximum 25 requêtes par minute sont envoyées à un même hôte."
+
+#: views/pages/fetcher.html.twig:56
+msgid ""
+"It caches the responses according to the <code>Cache-Control</code> and "
+"<code>Expires</code> headers."
+msgstr ""
+"Les réponses sont mises en cache en fonction des en-têtes <code>Cache-"
+"Control</code> et <code>Expires</code>."
+
+#: views/pages/fetcher.html.twig:57
+msgid ""
+"It takes the <code>Retry-After</code> header into account when your server "
+"responds with a 429 status code."
+msgstr ""
+"L’en-tête <code>Retry-After</code> est pris en compte quand votre serveur "
+"répond avec un code 429."
+
+#: views/pages/fetcher.html.twig:60
+#, php-format
+msgid "Why %s ignores robots.txt"
+msgstr "Pourquoi %s ignore robots.txt"
+
+#: views/pages/fetcher.html.twig:63
+#, php-format
+msgid ""
+"%s is not a crawler: it only fetches the feeds and pages added by its users, "
+"the pages linked from these feeds, and their images. It never explores a "
+"website. The robots.txt file is intended for crawlers, so it doesn’t read it."
+msgstr ""
+"%s n’est pas un robot d’indexation : seuls les flux et les pages ajoutées "
+"par ses utilisateur·ices, les pages vers lesquelles renvoient ces flux, et "
+"leurs images sont récupérées. Aucun site n’est exploré. Le fichier "
+"robots.txt est destiné aux robots d’indexation, il n’est donc pas lu."
+
+#: views/pages/fetcher.html.twig:66
+#, php-format
+msgid "How to block %s"
+msgstr "Comment bloquer %s"
+
+#: views/pages/fetcher.html.twig:69
+#, php-format
+msgid ""
+"You can block the requests whose user agent starts with <code>flus/</code>. "
+"%s will keep sending requests to your server, but the people following your "
+"feeds will no longer receive your new content."
+msgstr ""
+"Vous pouvez bloquer les requêtes dont l’agent utilisateur commence par "
+"<code>flus/</code>. %s continuera d’envoyer des requêtes à votre serveur, "
+"mais les personnes qui suivent vos flux ne recevront plus vos nouveaux "
+"contenus."
 
 #: views/pages/terms.html.twig:3 views/pages/terms.html.twig:4
 #: views/pages/terms.html.twig:12 views/pages/terms.html.twig:16
