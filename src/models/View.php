@@ -169,7 +169,7 @@ class View
         $default_url_parameters = $this->defaultUrlParameters();
         $current_url_parameters = [];
 
-        $has_supported_parameter = utils\ArrayHelper::any(
+        $has_supported_parameter = array_any(
             $this->supportedUrlParameters(),
             fn(string $name): bool => $url_parameters->has($name),
         );

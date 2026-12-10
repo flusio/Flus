@@ -25,7 +25,7 @@ class Http
      *
      * @see https://github.com/FreshRSS/FreshRSS/blob/edge/app/Utils/httpUtil.php
      */
-    private const SSRF_EXTRA_BLOCKED_RANGES = [
+    private const array SSRF_EXTRA_BLOCKED_RANGES = [
         // IPv4/IPv6 transition mechanisms.
         '::/96', // deprecated IPv4-compatible addresses (https://www.rfc-editor.org/rfc/rfc4291)
         '::ffff:0:0:0/96', // SIIT IPv4-translated addresses (https://www.rfc-editor.org/rfc/rfc2765)
@@ -50,7 +50,7 @@ class Http
      *
      * @see https://www.rfc-editor.org/rfc/rfc6052
      */
-    private const SSRF_NAT64_RANGE = '64:ff9b::/96';
+    private const string SSRF_NAT64_RANGE = '64:ff9b::/96';
 
     public int $timeout = 5;
 

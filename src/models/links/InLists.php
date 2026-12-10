@@ -379,7 +379,7 @@ trait InLists
         // The links of the feeds are never hidden, so no need to check their
         // visibility if all the lists are feeds, allowing to avoid joining the
         // links table.
-        $has_not_feeds = ArrayHelper::any(
+        $has_not_feeds = array_any(
             $link_lists,
             fn (LinkList $link_list): bool => !($link_list instanceof Feed),
         );

@@ -24,7 +24,7 @@ class Image
      * A loaded image takes about 4 bytes per pixel, but decoding a PNG with
      * transparency can need up to 8 bytes: we consider the worst case.
      */
-    private const BYTES_PER_PIXEL = 8;
+    private const int BYTES_PER_PIXEL = 8;
 
     private \GdImage $resource;
 

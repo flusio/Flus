@@ -29,7 +29,7 @@ class Tag
      * used to validate a string that is expected to be a single tag (e.g.
      * "#foo" in a search query or in a URL parameter).
      */
-    private const VALID_TAG_REGEX = '/^#[\pL\pN_]+$/u';
+    private const string VALID_TAG_REGEX = '/^#[\pL\pN_]+$/u';
 
     /**
      * Return the tags found in the given content (without their "#").
