@@ -18,11 +18,11 @@
     },
     "config": {
         "platform": {
-          "php": "8.2"
+          "php": "8.4"
         }
     },
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "ext-intl": "*",
         "ext-gettext": "*",
         "ext-pcntl": "*",

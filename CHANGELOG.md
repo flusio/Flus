@@ -4,6 +4,8 @@
 
 ### Migration notes
 
+PHP 8.4+ is now required.
+
 PostgreSQL 15 (or more) is now required to run Flus.
 Please check your version before updating Flus!
 
