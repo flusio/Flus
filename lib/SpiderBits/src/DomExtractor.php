@@ -125,6 +125,158 @@ class DomExtractor
     }
 
     /**
+     * Return an excerpt of the body of the DOM document as HTML, and whether
+     * it has been truncated or not.
+     *
+     * The excerpt contains the nodes of the body until the length of their text
+     * reaches $max_length. The overflowing text is cut on a word boundary and
+     * ends with $ellipsis.
+     *
+     * The headings are replaced by paragraphs in bold, so the excerpt doesn't
+     * break the hierarchy of the headings of the page that embeds it.
+     *
+     * Note that the DOM is not sanitized.
+     *
+     * @return array{html: string, truncated: bool}
+     */
+    public static function excerpt(Dom $dom, int $max_length, string $ellipsis = '…'): array
+    {
+        $excerpt_document = new \DOMDocument('1.0', 'UTF-8');
+
+        $remaining_length = $max_length;
+
+        $body = $dom->select('/html/body')?->list()[0] ?? null;
+        if ($body) {
+            foreach ($body->childNodes as $node) {
+                $remaining_length = self::copyNodeForExcerpt(
+                    $excerpt_document,
+                    $excerpt_document,
+                    $node,
+                    $ellipsis,
+                    $remaining_length,
+                );
+
+                if ($remaining_length < 0) {
+                    break;
+                }
+            }
+        }
+
+        // The nodes are serialized one by one: depending on the version of
+        // libxml, serializing the whole document converts the non-ASCII chars
+        // to HTML entities (e.g. "…" to "&hellip;").
+        $html = '';
+        foreach ($excerpt_document->childNodes as $excerpt_node) {
+            $html .= $excerpt_document->saveHTML($excerpt_node);
+        }
+
+        return [
+            'html' => trim($html),
+            'truncated' => $remaining_length < 0,
+        ];
+    }
+
+    /**
+     * Copy the node and its children under the excerpt parent node, within
+     * the limit of the remaining length.
+     *
+     * Return the length that remains after the copy. It is negative if the
+     * node has been truncated.
+     *
+     * @see self::excerpt
+     */
+    private static function copyNodeForExcerpt(
+        \DOMDocument $excerpt_document,
+        \DOMNode $excerpt_parent_node,
+        \DOMNode $node,
+        string $ellipsis,
+        int $remaining_length,
+    ): int {
+        if ($node instanceof \DOMText) {
+            // The length is counted with collapsed whitespaces, as they are
+            // rendered by browsers.
+            $raw_text = $node->textContent;
+            $text = preg_replace('/\s+/u', ' ', $raw_text) ?? '';
+
+            if (trim($text) === '') {
+                // The whitespaces between the elements are kept, but they
+                // don't count in the length of the excerpt.
+                $text_node = $excerpt_document->createTextNode($raw_text);
+                $excerpt_parent_node->appendChild($text_node);
+
+                return $remaining_length;
+            }
+
+            $text_length = mb_strlen($text);
+
+            if ($text_length <= $remaining_length) {
+                $text_node = $excerpt_document->createTextNode($raw_text);
+                $excerpt_parent_node->appendChild($text_node);
+
+                return $remaining_length - $text_length;
+            }
+
+            // The text overflows: it is cut on the last word boundary that
+            // fits in the remaining length. The char following the cut is
+            // included so a word ending exactly at the limit is kept. A text
+            // without word boundary (e.g. a long URL) is cut at the remaining
+            // length.
+            $cut_text = mb_substr($text, 0, $remaining_length + 1);
+            $last_space_position = mb_strrpos($cut_text, ' ');
+
+            if ($last_space_position === false) {
+                $cut_text = mb_substr($text, 0, $remaining_length);
+            } else {
+                $cut_text = mb_substr($cut_text, 0, $last_space_position);
+            }
+
+            $text_node = $excerpt_document->createTextNode($cut_text . $ellipsis);
+            $excerpt_parent_node->appendChild($text_node);
+
+            return $remaining_length - $text_length;
+        }
+
+        if (!($node instanceof \DOMElement)) {
+            return $remaining_length;
+        }
+
+        $tag_name = strtolower($node->tagName);
+
+        if (in_array($tag_name, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])) {
+            // The headings are replaced by paragraphs in bold so they don't
+            // break the hierarchy of headings.
+            $excerpt_node = $excerpt_document->createElement('p');
+            $excerpt_children_parent_node = $excerpt_document->createElement('strong');
+            $excerpt_node->appendChild($excerpt_children_parent_node);
+        } else {
+            $excerpt_node = $excerpt_document->createElement($tag_name);
+            $excerpt_children_parent_node = $excerpt_node;
+        }
+
+        foreach ($node->attributes as $attribute) {
+            $excerpt_node->setAttribute($attribute->name, $attribute->value);
+        }
+
+        $excerpt_parent_node->appendChild($excerpt_node);
+
+        foreach ($node->childNodes as $child_node) {
+            $remaining_length = self::copyNodeForExcerpt(
+                $excerpt_document,
+                $excerpt_children_parent_node,
+                $child_node,
+                $ellipsis,
+                $remaining_length,
+            );
+
+            if ($remaining_length < 0) {
+                break;
+            }
+        }
+
+        return $remaining_length;
+    }
+
+    /**
      * Return the duration in minutes of the element in the DOM.
      *
      * If the DOM declares an element with itemprop="duration", return the

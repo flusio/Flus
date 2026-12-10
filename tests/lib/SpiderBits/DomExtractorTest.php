@@ -395,6 +395,111 @@ class DomExtractorTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(2, $duration);
     }
 
+    public function testExcerpt(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <p>Read for the <a href="https://arxiv.org">literature review</a>.</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 500);
+
+        $this->assertSame(
+            '<p>Read for the <a href="https://arxiv.org">literature review</a>.</p>',
+            $excerpt['html'],
+        );
+        $this->assertFalse($excerpt['truncated']);
+    }
+
+    public function testExcerptTruncatesOnWordBoundary(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <p>The section 4 sums up the whole debate</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 20);
+
+        $this->assertSame('<p>The section 4 sums…</p>', $excerpt['html']);
+        $this->assertTrue($excerpt['truncated']);
+    }
+
+    public function testExcerptTruncatesTheTextWithoutWordBoundary(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <p>https://arxiv.org/abs/2401.01234</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 17);
+
+        $this->assertSame('<p>https://arxiv.org…</p>', $excerpt['html']);
+        $this->assertTrue($excerpt['truncated']);
+    }
+
+    public function testExcerptIgnoresTheNodesFollowingTheTruncation(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <p>The section 4 sums up the debate.</p><p>A great entry point.</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 28);
+
+        $this->assertSame('<p>The section 4 sums up the…</p>', $excerpt['html']);
+        $this->assertTrue($excerpt['truncated']);
+    }
+
+    public function testExcerptClosesTheElementsOpenedBeforeTheTruncation(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <ul><li>section one</li><li>section two</li><li>section three</li></ul>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 20);
+
+        $this->assertSame('<ul><li>section one</li><li>section…</li></ul>', $excerpt['html']);
+        $this->assertTrue($excerpt['truncated']);
+    }
+
+    public function testExcerptReplacesTheHeadingsByParagraphs(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <h1>Summary</h1><p>Read for the literature review.</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 500);
+
+        $this->assertSame(
+            '<p><strong>Summary</strong></p><p>Read for the literature review.</p>',
+            $excerpt['html'],
+        );
+    }
+
+    public function testExcerptKeepsTheAttributes(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <p id="review" class="intro">Read the <a href="https://arxiv.org" title="arXiv">study</a>.</p>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 500);
+
+        $this->assertSame(
+            '<p id="review" class="intro">Read the <a href="https://arxiv.org" title="arXiv">study</a>.</p>',
+            $excerpt['html'],
+        );
+    }
+
+    public function testExcerptKeepsTheAttributesOfTheHeadings(): void
+    {
+        $dom = Dom::fromText(<<<HTML
+            <h2 id="summary" class="title">Summary</h2>
+        HTML);
+
+        $excerpt = DomExtractor::excerpt($dom, max_length: 500);
+
+        $this->assertSame(
+            '<p id="summary" class="title"><strong>Summary</strong></p>',
+            $excerpt['html'],
+        );
+    }
+
     public function testFeeds(): void
     {
         $dom = Dom::fromText(<<<HTML
