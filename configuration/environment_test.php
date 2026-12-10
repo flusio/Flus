@@ -51,6 +51,7 @@ return [
         'job_links_sync_count' => 1,
         'cleaner_work_mem' => '64MB',
         'server_ips' => [],
+        'http_allowed_internal_ips' => [],
         'cli_locale' => 'en_GB',
         'plausible_url' => '',
         'bileto_url' => '',

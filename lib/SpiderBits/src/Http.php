@@ -63,6 +63,14 @@ class Http
     public static string $mock_host = '';
 
     /**
+     * Non-public IPs or CIDR ranges that can be requested anyway, optionally
+     * followed by a port (e.g. 10.0.0.0/8, 192.168.1.10:8080, [fd00::10]:8080).
+     *
+     * @var string[]
+     */
+    public static array $allowed_internal_ips = [];
+
+    /**
      * Make a GET HTTP request.
      *
      * @param non-empty-string $url
@@ -114,12 +122,6 @@ class Http
         if (self::$mock_host) {
             $encoded_url = urlencode($url);
             $url = self::$mock_host . '?url=' . $encoded_url;
-            // In tests, no need to check the URLs as requests are always
-            // redirected to the mock server.
-            $curl_resolve = null;
-        } else {
-            $url = self::hostToPunycode($url);
-            $curl_resolve = $this->resolveAllowedDestination($url);
         }
 
         if (isset($options['user_agent'])) {
@@ -138,18 +140,45 @@ class Http
         curl_setopt($curl_handle, CURLOPT_URL, $url);
         curl_setopt($curl_handle, CURLOPT_HEADER, false);
         curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, true);
-        // Redirects are followed manually below so each hop's destination
-        // can be re-validated instead of trusting only the first one.
-        curl_setopt($curl_handle, CURLOPT_FOLLOWLOCATION, false);
-        // Only HTTP(S) requests are allowed (as a safety net as the scheme is
-        // checked before).
+        curl_setopt($curl_handle, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($curl_handle, CURLOPT_MAXREDIRS, 10);
+        // Only HTTP(S) requests are allowed, redirections included.
         curl_setopt($curl_handle, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+        curl_setopt($curl_handle, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
         curl_setopt($curl_handle, CURLOPT_TIMEOUT, $this->timeout);
         curl_setopt($curl_handle, CURLOPT_USERAGENT, $user_agent);
         curl_setopt($curl_handle, CURLOPT_ENCODING, '');
 
-        if ($curl_resolve) {
-            curl_setopt($curl_handle, CURLOPT_RESOLVE, [$curl_resolve]);
+        // The IP and port refused by the CURLOPT_PREREQFUNCTION, if any.
+        $forbidden_ip = null;
+        $forbidden_port = null;
+
+        if (!self::$mock_host) {
+            // curl calls this function for each request (redirections included),
+            // once connected and before sending the request.
+            curl_setopt(
+                $curl_handle,
+                CURLOPT_PREREQFUNCTION,
+                function (
+                    $curl,
+                    string $primary_ip,
+                    string $local_ip,
+                    int $primary_port,
+                    int $local_port
+                ) use (
+                    &$forbidden_ip,
+                    &$forbidden_port
+                ): int {
+                    if (self::isAllowedDestination($primary_ip, $primary_port)) {
+                        return CURL_PREREQFUNC_OK;
+                    }
+
+                    $forbidden_ip = $primary_ip;
+                    $forbidden_port = $primary_port;
+
+                    return CURL_PREREQFUNC_ABORT;
+                }
+            );
         }
 
         if ($method === 'post') {
@@ -168,10 +197,8 @@ class Http
         }
 
         if (isset($options['auth_basic'])) {
-            // The credentials are passed with a header (rather than with
-            // CURLOPT_USERPWD) so they can be removed on redirections to
-            // another origin (see below).
-            $request_headers['Authorization'] ??= 'Basic ' . base64_encode($options['auth_basic']);
+            curl_setopt($curl_handle, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($curl_handle, CURLOPT_USERPWD, $options['auth_basic']);
         }
 
         if (isset($options['force_ipv4']) && $options['force_ipv4']) {
@@ -225,178 +252,84 @@ class Http
             }
         );
 
-        $max_redirects = 10;
-        $current_url = $url;
+        /** @var string|false */
+        $data = curl_exec($curl_handle);
+        $status = curl_getinfo($curl_handle, CURLINFO_RESPONSE_CODE);
 
-        foreach (range(0, $max_redirects) as $redirect_count) {
-            /** @var string|false */
-            $data = curl_exec($curl_handle);
-            $status = curl_getinfo($curl_handle, CURLINFO_RESPONSE_CODE);
+        if ($forbidden_ip !== null) {
+            throw new HttpError(
+                "Destination not allowed for {$url}: IP {$forbidden_ip} on port {$forbidden_port} is forbidden."
+            );
+        }
 
-            if ($data === false) {
-                $error = curl_error($curl_handle);
-                throw new HttpError($error);
-            }
-
-            // The URL that curl would follow, or false if the response isn't a
-            // redirection.
-            $redirect_url = curl_getinfo($curl_handle, CURLINFO_REDIRECT_URL);
-
-            if (!$redirect_url) {
-                break;
-            }
-
-            if ($redirect_count >= $max_redirects) {
-                throw new HttpError("Too many redirects for {$url}.");
-            }
-
-            $redirect_url = self::hostToPunycode($redirect_url);
-
-            // As curl does when following the redirections itself, don't
-            // send the credentials to another origin.
-            if (self::getUrlOrigin($current_url) !== self::getUrlOrigin($redirect_url)) {
-                $request_headers = array_filter(
-                    $request_headers,
-                    fn(string $header): bool => preg_match('/^(Authorization|Cookie)\s*:/i', $header) !== 1
-                );
-                curl_setopt($curl_handle, CURLOPT_HTTPHEADER, $request_headers);
-            }
-
-            // As curl does when following the redirections itself, turn POST
-            // requests into GET requests on 301, 302 and 303 responses (but
-            // not on 307 and 308 which must keep the method).
-            if ($method === 'post' && in_array($status, [301, 302, 303])) {
-                $method = 'get';
-                $request_headers = array_filter(
-                    $request_headers,
-                    fn(string $header): bool => preg_match('/^Content-Type\s*:/i', $header) !== 1
-                );
-                curl_setopt($curl_handle, CURLOPT_HTTPHEADER, $request_headers);
-                curl_setopt($curl_handle, CURLOPT_HTTPGET, true);
-            }
-
-            $curl_resolve = null;
-            if (!self::$mock_host) {
-                $curl_resolve = $this->resolveAllowedDestination($redirect_url);
-            }
-
-            if ($curl_resolve) {
-                curl_setopt($curl_handle, CURLOPT_RESOLVE, [$curl_resolve]);
-            }
-
-            curl_setopt($curl_handle, CURLOPT_URL, $redirect_url);
-
-            $current_url = $redirect_url;
-            $headers = '';
-            $done = false;
+        if ($data === false) {
+            $error = curl_error($curl_handle);
+            throw new HttpError($error);
         }
 
         return new Response($status, $data, $headers);
     }
 
     /**
-     * Resolve the host of $url and return the CURLOPT_RESOLVE entry pinning
-     * it to the IPs checked here, or null if the host is an IP.
-     *
-     * @throws HttpError
-     *     If the scheme isn't http(s), or if the host is invalid, can't be
-     *     resolved, or resolves to a non-public IP.
+     * Return whether $ip can be requested on $port, i.e. if it's a public IP
+     * or if it matches an entry of self::$allowed_internal_ips.
      */
-    private function resolveAllowedDestination(string $url): ?string
+    private static function isAllowedDestination(string $ip, int $port): bool
     {
-        $scheme = parse_url($url, PHP_URL_SCHEME);
-
-        if (!is_string($scheme) || !in_array(strtolower($scheme), ['http', 'https'])) {
-            throw new HttpError("Scheme not allowed for {$url}.");
+        if (self::isPublicIp($ip)) {
+            return true;
         }
 
-        $host = parse_url($url, PHP_URL_HOST);
+        $packed_ip = inet_pton($ip);
 
-        if (!$host) {
-            throw new HttpError("Could not parse host from {$url}.");
+        if ($packed_ip === false) {
+            return false;
         }
 
-        // parse_url() keeps the brackets around an IPv6 host (e.g. "[::1]"),
-        // unlike filter_var(..., FILTER_VALIDATE_IP) which expects them
-        // stripped.
-        $host = trim($host, '[]');
+        return array_any(
+            self::$allowed_internal_ips,
+            function (string $allowed_entry) use ($ip, $port, $packed_ip): bool {
+                // The entries follow the URL syntax: an IPv6 with a port must
+                // be written in brackets (e.g. "[fd00::10]:8080"), while an
+                // IPv4 is followed by its port (e.g. "192.168.1.10:8080").
+                if (preg_match('/^\[(?<address>[^\]]+)\](:(?<port>\d+))?$/', $allowed_entry, $matches)) {
+                    $allowed_address = $matches['address'];
+                    $allowed_port = $matches['port'] ?? '';
+                } elseif (preg_match('/^(?<address>[^:]+):(?<port>\d+)$/', $allowed_entry, $matches)) {
+                    $allowed_address = $matches['address'];
+                    $allowed_port = $matches['port'];
+                } else {
+                    $allowed_address = $allowed_entry;
+                    $allowed_port = '';
+                }
 
-        $is_ip = filter_var($host, FILTER_VALIDATE_IP) !== false;
+                if ($allowed_port !== '' && intval($allowed_port) !== $port) {
+                    return false;
+                }
 
-        if (!$is_ip) {
-            // curl transforms some hosts before resolving them (e.g. it
-            // percent-decodes them): only accept the hosts it doesn't
-            // transform.
-            if (preg_match('/^[a-z0-9._-]+$/i', $host) !== 1) {
-                throw new HttpError("Host not allowed for {$url}.");
+                if (str_contains($allowed_address, '/')) {
+                    [$subnet, $mask_bits] = explode('/', $allowed_address, 2);
+                    $packed_subnet = inet_pton($subnet);
+
+                    if ($packed_subnet === false) {
+                        return false;
+                    }
+
+                    // 32 for an IPv4, 128 for an IPv6.
+                    $max_mask_bits = strlen($packed_subnet) * 8;
+
+                    // isIpInRange() reads the mask with intval(): an invalid
+                    // mask (e.g. empty) would become 0 and match every IP.
+                    if (!ctype_digit($mask_bits) || intval($mask_bits) > $max_mask_bits) {
+                        return false;
+                    }
+
+                    return self::isIpInRange($ip, $allowed_address);
+                } else {
+                    return inet_pton($allowed_address) === $packed_ip;
+                }
             }
-
-            // curl interprets a host whose last part (the TLD) is a number as
-            // an IPv4 address (e.g. "0x7f.1" is 127.0.0.1). So we require the
-            // TLD to start with a letter.
-            if (preg_match('/\.[a-z][a-z0-9-]*$/i', $host) !== 1) {
-                throw new HttpError("Host not allowed for {$url}.");
-            }
-        }
-
-        $ips = $is_ip ? [$host] : $this->resolveIps($host);
-
-        if (!$ips) {
-            throw new HttpError("Could not resolve host: {$host}");
-        }
-
-        foreach ($ips as $ip) {
-            if (!self::isPublicIp($ip)) {
-                throw new HttpError("Destination not allowed for {$url}: IP {$ip} is forbidden.");
-            }
-        }
-
-        if ($is_ip) {
-            // IP addresses don't need to be resolved, so there's nothing to pin.
-            return null;
-        }
-
-        $port = parse_url($url, PHP_URL_PORT);
-        if (!$port) {
-            $port = strtolower($scheme) === 'https' ? 443 : 80;
-        }
-
-        // curl expects IPv6 addresses in brackets in CURLOPT_RESOLVE entries.
-        $ips = array_map(
-            fn(string $ip): string => str_contains($ip, ':') ? "[{$ip}]" : $ip,
-            $ips
         );
-
-        return "{$host}:{$port}:" . implode(',', $ips);
-    }
-
-    /**
-     * Resolve a hostname to all its IPv4 and IPv6 addresses.
-     *
-     * @return string[]
-     */
-    private function resolveIps(string $host): array
-    {
-        $ips = [];
-
-        // The A and AAAA records are requested separately as dns_get_record()
-        // fails entirely if one of the requests fails.
-
-        $a_records = @dns_get_record($host, DNS_A) ?: [];
-        foreach ($a_records as $record) {
-            if (isset($record['ip'])) {
-                $ips[] = $record['ip'];
-            }
-        }
-
-        $aaaa_records = @dns_get_record($host, DNS_AAAA) ?: [];
-        foreach ($aaaa_records as $record) {
-            if (isset($record['ipv6'])) {
-                $ips[] = $record['ipv6'];
-            }
-        }
-
-        return $ips;
     }
 
     /**
@@ -478,59 +411,6 @@ class Http
         }
 
         return $bits;
-    }
-
-    /**
-     * Convert the host of $url to punycode.
-     *
-     * curl does the same conversion before resolving the host, so the URL
-     * must be converted before being checked by resolveAllowedDestination().
-     *
-     * @param non-empty-string $url
-     *
-     * @return non-empty-string
-     */
-    private static function hostToPunycode(string $url): string
-    {
-        $host = parse_url($url, PHP_URL_HOST);
-
-        if (!is_string($host)) {
-            return $url;
-        }
-
-        $punycode_host = idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
-        $host_position = strpos($url, $host);
-
-        if (!$punycode_host || $host_position === false) {
-            // The host can be missing from the URL as parse_url() replaces the
-            // control characters by "_" (e.g. "é\x01x.example.org" gives the
-            // host "é_x.example.org").
-            // The host is left as it is. If it isn't ASCII, it will be refused
-            // by resolveAllowedDestination().
-            return $url;
-        }
-
-        return substr_replace($url, $punycode_host, $host_position, strlen($host));
-    }
-
-    /**
-     * Return the origin of a URL, i.e. its scheme, host and port.
-     */
-    private static function getUrlOrigin(string $url): string
-    {
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $port = parse_url($url, PHP_URL_PORT);
-
-        if (!$port) {
-            $port = match ($scheme) {
-                'http' => 80,
-                'https' => 443,
-                default => 0,
-            };
-        }
-
-        return "{$scheme}://{$host}:{$port}";
     }
 
     /**

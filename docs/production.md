@@ -345,6 +345,15 @@ CLI_LOCALE=fr_FR
 Note the commands feedback are not translated.
 It can be used to choose the locale of a user created via the CLI or seeds for instance.
 
+## Optional: Allow requests to internal IPs
+
+Flus refuses to request the private, loopback and other non-public IPs (e.g. `127.0.0.1` or `192.168.1.10`), so users cannot make it reach the services of your local network.
+If Flus must reach an internal service (e.g. a feed served on your local network), list its IPs or ranges in CIDR notation in your `.env` file (optionally with the port), separated by commas:
+
+```dotenv
+APP_HTTP_ALLOWED_INTERNAL_IPS=127.0.0.1:8080,[fd00::10]:8080,10.0.0.0/8
+```
+
 ## Optional: Configure a demo server
 
 If you need to configure a demo server (this is probably NOT the case), you can simply set the `APP_DEMO` variable to `true` in the `.env` file.

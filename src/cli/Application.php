@@ -28,6 +28,8 @@ class Application
             'internal_server_error_template' => 'cli/internal_server_error.txt',
             'controller_namespace' => '\\App\\cli',
         ]);
+
+        \SpiderBits\Http::$allowed_internal_ips = \App\Configuration::$application['http_allowed_internal_ips'];
     }
 
     /**

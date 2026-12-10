@@ -22,6 +22,7 @@ namespace App;
  *     'job_links_sync_count': int,
  *     'cleaner_work_mem': string,
  *     'server_ips': non-empty-string[],
+ *     'http_allowed_internal_ips': non-empty-string[],
  *     'cli_locale': string,
  *     'plausible_url': string,
  *     'bileto_url': string,

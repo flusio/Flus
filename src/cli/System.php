@@ -32,6 +32,8 @@ class System
         $job_links_sync_count = \App\Configuration::$application['job_links_sync_count'];
         $server_ips = \App\Configuration::$application['server_ips'];
         $server_ips = implode(', ', $server_ips);
+        $http_allowed_internal_ips = \App\Configuration::$application['http_allowed_internal_ips'];
+        $http_allowed_internal_ips = implode(', ', $http_allowed_internal_ips);
         $feeds_links_keep_minimum = \App\Configuration::$application['feeds_links_keep_minimum'];
         $feeds_links_keep_maximum = \App\Configuration::$application['feeds_links_keep_maximum'];
         $feeds_links_keep_period = \App\Configuration::$application['feeds_links_keep_period'];
@@ -48,6 +50,9 @@ class System
         $info .= "{$job_links_sync_count} job(s) to synchronize links\n";
         if ($server_ips) {
             $info .= "Server IPs: {$server_ips}\n";
+        }
+        if ($http_allowed_internal_ips) {
+            $info .= "Allowed internal IPs: {$http_allowed_internal_ips}\n";
         }
         $info .= "\n";
 

@@ -39,6 +39,8 @@ class Application
             'controller_namespace' => '\\App\\controllers',
         ]);
 
+        \SpiderBits\Http::$allowed_internal_ips = Configuration::$application['http_allowed_internal_ips'];
+
         // Automatically declare content types for these views files extensions
         \Minz\Output\Template::$extensions_to_content_types['.atom.xml'] = 'application/xml';
         \Minz\Output\Template::$extensions_to_content_types['.xsl'] = 'application/xslt+xml';

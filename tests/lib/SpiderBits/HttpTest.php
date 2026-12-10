@@ -7,6 +7,38 @@ class HttpTest extends \PHPUnit\Framework\TestCase
     use \tests\FakerHelper;
     use \tests\HttpHelper;
 
+    /** @var non-empty-string */
+    private string $mock_url;
+
+    private string $mock_ip;
+
+    private int $mock_port;
+
+    /**
+     * The mock server is served on an internal IP (127.0.0.1 or the IP of a
+     * Docker container). The tests of the IP checks request it directly,
+     * without setting Http::$mock_host, so the requests go through these
+     * checks.
+     */
+    #[\PHPUnit\Framework\Attributes\Before]
+    public function setMockServerAddress(): void
+    {
+        /** @var non-empty-string */
+        $mock_url = \App\Configuration::$application['mock_host'] ?? '';
+        /** @var string */
+        $mock_hostname = parse_url($mock_url, PHP_URL_HOST);
+
+        $this->mock_url = $mock_url;
+        $this->mock_ip = gethostbyname($mock_hostname);
+        $this->mock_port = parse_url($mock_url, PHP_URL_PORT) ?: 80;
+    }
+
+    #[\PHPUnit\Framework\Attributes\After]
+    public function clearAllowedInternalIps(): void
+    {
+        Http::$allowed_internal_ips = [];
+    }
+
     public function testGetWithParameters(): void
     {
         $http = new Http();
@@ -139,74 +171,72 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $http->get('https://not-a-host.invalid');
     }
 
-    public function testGetRejectsLoopbackDestination(): void
+    public function testGetAllowsInternalIpFromAllowlist(): void
     {
-        $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Destination not allowed');
-
+        Http::$allowed_internal_ips = [$this->mock_ip];
         $http = new Http();
 
-        $http->get('http://127.0.0.1/');
+        $response = $http->get($this->mock_url);
+
+        $this->assertSame(200, $response->status);
     }
 
-    public function testGetRejectsPrivateDestination(): void
+    public function testGetAllowsInternalIpFromAllowedRange(): void
     {
-        $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Destination not allowed');
-
+        [$first_byte] = explode('.', $this->mock_ip);
+        Http::$allowed_internal_ips = ["{$first_byte}.0.0.0/8"];
         $http = new Http();
 
-        $http->get('http://192.168.1.1/');
+        $response = $http->get($this->mock_url);
+
+        $this->assertSame(200, $response->status);
     }
 
-    public function testGetRejectsLinkLocalDestination(): void
+    public function testGetAllowsInternalIpFromAllowlistWithPort(): void
     {
-        // e.g. the cloud-provider instance metadata address.
-        $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Destination not allowed');
-
+        Http::$allowed_internal_ips = ["{$this->mock_ip}:{$this->mock_port}"];
         $http = new Http();
 
-        $http->get('http://169.254.169.254/');
+        $response = $http->get($this->mock_url);
+
+        $this->assertSame(200, $response->status);
     }
 
-    public function testGetRejectsLoopbackIpv6Destination(): void
+    public function testGetRejectsInternalIp(): void
     {
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Destination not allowed');
-
+        $this->expectExceptionMessage("IP {$this->mock_ip} on port {$this->mock_port} is forbidden.");
         $http = new Http();
 
-        $http->get('http://[::1]/');
+        $http->get($this->mock_url);
     }
 
-    public function testGetRejectsPercentEncodedHost(): void
+    public function testGetRejectsInternalIpFromAllowlistWithAnotherPort(): void
     {
-        // curl decodes the host before resolving it, so it wouldn't resolve
-        // the same name as the one that is checked.
+        $other_port = $this->mock_port + 1;
+        Http::$allowed_internal_ips = ["{$this->mock_ip}:{$other_port}"];
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Host not allowed');
-
+        $this->expectExceptionMessage("IP {$this->mock_ip} on port {$this->mock_port} is forbidden.");
         $http = new Http();
 
-        $http->get('http://f%6fo.example.org/');
+        $http->get($this->mock_url);
     }
 
-    public function testGetRejectsHostEndingWithNumber(): void
+    public function testGetRejectsInternalIpFromRangeWithInvalidMask(): void
     {
-        // curl interprets this host as the IPv4 address 127.0.0.1.
+        [$first_byte] = explode('.', $this->mock_ip);
+        Http::$allowed_internal_ips = ["{$first_byte}.0.0.0/"];
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Host not allowed');
-
+        $this->expectExceptionMessage("IP {$this->mock_ip} on port {$this->mock_port} is forbidden.");
         $http = new Http();
 
-        $http->get('http://0x7f.1/');
+        $http->get($this->mock_url);
     }
 
-    public function testGetRejectsDisallowedScheme(): void
+    public function testGetRejectsDisallowedProtocol(): void
     {
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Scheme not allowed');
+        $this->expectExceptionMessage('Protocol "file"');
 
         $http = new Http();
 
@@ -218,7 +248,7 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         // Without a scheme, curl guesses the protocol from the host (e.g. FTP
         // for "ftp.example.org").
         $this->expectException(HttpError::class);
-        $this->expectExceptionMessage('Scheme not allowed');
+        $this->expectExceptionMessage('Protocol "ftp"');
 
         $http = new Http();
 

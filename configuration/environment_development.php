@@ -25,6 +25,8 @@ $cleaner_work_mem = trim($dotenv->pop('DB_CLEANER_WORK_MEM', ''));
 
 $server_ips = array_map('trim', explode(',', $dotenv->pop('APP_SERVER_IPS', '')));
 
+$http_allowed_internal_ips = array_map('trim', explode(',', $dotenv->pop('APP_HTTP_ALLOWED_INTERNAL_IPS', '')));
+
 return [
     'app_name' => 'App',
 
@@ -62,6 +64,7 @@ return [
         'job_links_sync_count' => $job_links_sync_count,
         'cleaner_work_mem' => $cleaner_work_mem,
         'server_ips' => $server_ips,
+        'http_allowed_internal_ips' => $http_allowed_internal_ips,
         'cli_locale' => $dotenv->pop('CLI_LOCALE', ''),
         'plausible_url' => $dotenv->pop('APP_PLAUSIBLE_URL', ''),
         'bileto_url' => $dotenv->pop('APP_BILETO_URL', ''),
