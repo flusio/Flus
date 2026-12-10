@@ -8,6 +8,7 @@ use tests\factories\CollectionShareFactory;
 use tests\factories\FeedFactory;
 use tests\factories\ImportationFactory;
 use tests\factories\LinkFactory;
+use tests\factories\NoteFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -200,6 +201,37 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, $link_title);
         $this->assertResponseContains($response, '<strong>foo bar</strong>');
         $this->assertResponseTemplateName($response, 'sources/show.html.twig');
+    }
+
+    public function testShowDisplaysTheFeaturedNotes(): void
+    {
+        $user = $this->login();
+        $collection = CollectionFactory::create([
+            'user_id' => $user->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $collection->addLinks([$link], by: $user);
+        NoteFactory::create([
+            'user_id' => $user->id,
+            'link_id' => $link->id,
+            'content' => 'Read for the literature review.',
+            'featured_at' => \Minz\Time::ago(1, 'day'),
+        ]);
+        NoteFactory::create([
+            'user_id' => $user->id,
+            'link_id' => $link->id,
+            'content' => 'The section 4 sums up the whole debate.',
+            'featured_at' => null,
+        ]);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Read for the literature review.');
+        $this->assertResponseNotContains($response, 'The section 4 sums up the whole debate.');
     }
 
     public function testShowDisplaysTheNameGivenByTheUser(): void

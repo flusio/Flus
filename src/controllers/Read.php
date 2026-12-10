@@ -43,7 +43,8 @@ class Read extends BaseController
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)
-            ->numberNotes();
+            ->numberNotes()
+            ->featuredNotes();
 
         return Response::ok('read/index.html.twig', [
             'read_list' => $read_list,

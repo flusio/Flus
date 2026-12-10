@@ -101,7 +101,8 @@ class Sources extends BaseController
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)
-            ->numberNotes();
+            ->numberNotes()
+            ->featuredNotes();
 
         return Response::ok('sources/show.html.twig', [
             'source' => $source,

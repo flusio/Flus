@@ -96,6 +96,20 @@ class Preloader
     }
 
     /**
+     * Preload the featured notes of the links.
+     */
+    public function featuredNotes(): self
+    {
+        $featured_notes_by_link_ids = Note::listFeaturedByLinks($this->links);
+
+        foreach ($this->links as $link) {
+            $link->preloadFeaturedNote($featured_notes_by_link_ids[$link->id] ?? null);
+        }
+
+        return $this;
+    }
+
+    /**
      * Preload the number of notes attached to the links.
      */
     public function numberNotes(): self

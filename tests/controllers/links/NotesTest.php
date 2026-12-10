@@ -7,6 +7,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\LinkFactory;
+use tests\factories\NoteFactory;
 use tests\factories\UserFactory;
 
 class NotesTest extends \PHPUnit\Framework\TestCase
@@ -15,6 +16,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
     use \tests\LoginHelper;
 
@@ -68,6 +70,57 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, "/links/{$link->id}");
         $link = $link->reload();
         $this->assertEquals(['foo' => 'foo', 'bar' => 'Bar'], $link->tags);
+    }
+
+    public function testCreateFeaturesTheFirstNoteOfTheLink(): void
+    {
+        $this->freeze();
+        $user = $this->login();
+        $link = LinkFactory::create([
+            'user_id' => $user->id,
+        ]);
+        $content = $this->fake('paragraphs', 3, true);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/notes", [
+            'csrf_token' => $this->csrfToken(forms\notes\NewNote::class),
+            'content' => $content,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}");
+        $note = models\Note::take();
+        $this->assertNotNull($note);
+        $this->assertNotNull($note->featured_at);
+        $this->assertSame(
+            \Minz\Time::now()->getTimestamp(),
+            $note->featured_at->getTimestamp(),
+        );
+    }
+
+    public function testCreateDoesNotFeatureTheNoteIfTheLinkHasNotes(): void
+    {
+        $user = $this->login();
+        $link = LinkFactory::create([
+            'user_id' => $user->id,
+        ]);
+        // The user chose to not feature any note.
+        $existing_note = NoteFactory::create([
+            'user_id' => $user->id,
+            'link_id' => $link->id,
+            'featured_at' => null,
+        ]);
+        $content = 'The section 4 sums up the whole debate.';
+
+        $response = $this->appRun('POST', "/links/{$link->id}/notes", [
+            'csrf_token' => $this->csrfToken(forms\notes\NewNote::class),
+            'content' => $content,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}");
+        $note = models\Note::findBy(['content' => $content]);
+        $this->assertNotNull($note);
+        $this->assertNull($note->featured_at);
+        $existing_note = $existing_note->reload();
+        $this->assertNull($existing_note->featured_at);
     }
 
     public function testCreateRedirectsIfNotConnected(): void

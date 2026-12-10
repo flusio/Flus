@@ -75,7 +75,8 @@ class Links extends BaseController
                 ->originsFor($user)
                 ->urlStatusesFor($user)
                 ->numberCollectionsFor($user)
-                ->numberNotes();
+                ->numberNotes()
+                ->featuredNotes();
 
             return Response::ok('links/search.html.twig', [
                 'links' => $links,

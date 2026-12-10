@@ -16,7 +16,7 @@
 {% endif %}
 
 <button
-    class="link__collections-button button--icon button--ghost"
+    class="link__counter-button button--icon button--ghost"
     data-controller="modal-opener"
     data-action="modal-opener#fetch"
     data-modal-opener-selector-value="{{ url('link collections', params) }}"
@@ -31,7 +31,7 @@
 
     {% if number_collections > 0 %}
         <span
-            class="link__number-collections"
+            class="link__counter"
             aria-label="{{ t('In %d collection', 'In %d collections', number_collections, [number_collections]) }}"
         >
             {{ number_collections }}

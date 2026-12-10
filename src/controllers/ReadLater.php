@@ -112,7 +112,8 @@ class ReadLater extends BaseController
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)
-            ->numberNotes();
+            ->numberNotes()
+            ->featuredNotes();
 
         return Response::ok('read_later/index.html.twig', [
             'read_later_list' => $read_later_list,

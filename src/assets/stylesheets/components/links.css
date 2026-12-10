@@ -45,8 +45,6 @@
 .link__body {
     display: flex;
     padding: var(--space-smaller);
-
-    flex: 1;
 }
 
 .link__meta + .link__body {
@@ -112,7 +110,6 @@
 
 .link__title {
     margin-top: 0;
-    margin-bottom: var(--space-medium);
 
     font-size: var(--font-size-normal);
     font-weight: bold;
@@ -150,13 +147,61 @@
     text-decoration: none;
 }
 
-.link__notepad {
+.link__annotations {
+    padding: var(--space-smaller);
+}
+
+@media (min-width: 800px) {
+    .link:not(.link--compact) .link__annotations {
+        padding: var(--space-small);
+    }
+}
+
+.link__featured-note {
+    overflow-wrap: anywhere;
+}
+
+/* When the note is truncated, its end fades out. */
+.link__featured-note--truncated {
+    margin-bottom: -1lh;
+
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 3lh), transparent calc(100% - 1lh));
+}
+
+/** Reset margin of the first and last children to avoid unwanted space around the note. */
+.link__featured-note > :last-child {
+    margin-bottom: 0;
+}
+
+.link__featured-note > :first-child {
+    margin-top: 0;
+}
+
+/* The quotes and lists are made more compact to fit in the cards. */
+.link__featured-note blockquote {
+    --blockquote-padding-x: var(--space-medium);
+    --blockquote-padding-y: var(--space-medium);
+
+    margin-left: 0.5rem;
+}
+
+.link__featured-note ul,
+.link__featured-note ol {
+    padding-left: var(--space-medium);
+}
+
+.link__full-note {
+    text-align: center;
+}
+
+.link__full-note a {
     color: var(--color-grey-text);
     font-weight: 600;
 }
 
 .link__actions {
     display: flex;
+    margin-top: auto;
     padding: var(--space-smaller);
 
     align-items: center;
@@ -186,11 +231,11 @@
     margin-left: var(--space-small);
 }
 
-.link__collections-button {
+.link__counter-button {
     position: relative;
 }
 
-.link__number-collections {
+.link__counter {
     position: absolute;
     right: 0.2em;
     bottom: 0.2em;

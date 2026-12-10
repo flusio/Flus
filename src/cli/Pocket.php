@@ -94,6 +94,7 @@ class Pocket
         $links_to_lists_to_create = [];
         $urls_to_url_statuses_to_create = [];
         $notes = [];
+        $links_with_notes = [];
 
         foreach ($items as $item) {
             $url = \SpiderBits\Url::sanitize($item['url']);
@@ -170,6 +171,12 @@ class Pocket
                 $note = new models\Note($user, $content);
                 $note->setLink($link);
                 $note->created_at = $published_at;
+
+                // The first note of a link is featured by default.
+                if (!isset($links_with_notes[$link->id]) && $link->numberNotes() === 0) {
+                    $note->featured_at = $published_at;
+                }
+                $links_with_notes[$link->id] = true;
 
                 $notes[] = $note;
             }

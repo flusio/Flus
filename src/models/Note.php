@@ -28,6 +28,9 @@ class Note
     public \DateTimeImmutable $created_at;
 
     #[Database\Column]
+    public ?\DateTimeImmutable $featured_at = null;
+
+    #[Database\Column]
     #[Validable\Presence(
         message: new Translatable('The content is required.'),
     )]
@@ -119,12 +122,75 @@ class Note
     }
 
     /**
+     * Return the excerpt of the content as HTML.
+     *
+     * @see self::excerpt
+     */
+    public function excerptAsHtml(int $max_length = 500): string
+    {
+        return $this->excerpt($max_length)['html'];
+    }
+
+    /**
+     * Return whether the excerpt of the content is truncated or not.
+     *
+     * @see self::excerpt
+     */
+    public function isExcerptTruncated(int $max_length = 500): bool
+    {
+        return $this->excerpt($max_length)['truncated'];
+    }
+
+    /**
+     * Return the content as HTML, truncated to the given length, and whether it
+     * has been truncated.
+     *
+     * The last line is removed if it contains only tags, as the tags of the link
+     * are displayed next to the excerpt. The tags of the content are rendered as
+     * plain text, so the author of the note doesn't need to be loaded.
+     *
+     * @see \SpiderBits\DomExtractor::excerpt
+     *
+     * @return array{html: string, truncated: bool}
+     */
+    private function excerpt(int $max_length): array
+    {
+        return $this->memoize(['excerpt', $max_length], function () use ($max_length): array {
+            $lines = preg_split('/\R/u', trim($this->content)) ?: [];
+            $last_line = (string) end($lines);
+            $last_line_without_tags = preg_replace(utils\Tag::TAG_REGEX, '', $last_line) ?? $last_line;
+            if (trim($last_line_without_tags) === '') {
+                array_pop($lines);
+            }
+            $content = implode("\n", $lines);
+
+            $markdown = new utils\MiniMarkdown(context_user: null);
+            $html = $markdown->text($content);
+
+            if ($html === '') {
+                return ['html' => '', 'truncated' => false];
+            }
+
+            $dom = \SpiderBits\Dom::fromText($html);
+
+            // A content without text (e.g. a single image) has no excerpt.
+            $text = $dom->select('/html/body')?->text() ?? '';
+            if (trim($text) === '') {
+                return ['html' => '', 'truncated' => false];
+            }
+
+            return \SpiderBits\DomExtractor::excerpt($dom, $max_length);
+        });
+    }
+
+    /**
      * Set the content of the note (in Markdown).
      */
     public function setContent(string $content): void
     {
         $this->content = trim($content);
         $this->unmemoizePrefixed('content_as_html');
+        $this->unmemoizePrefixed('excerpt');
     }
 
     /**
@@ -144,7 +210,13 @@ class Note
         $statement = $database->prepare($sql);
         $statement->execute([$link->id]);
 
-        return self::fromDatabaseRows($statement->fetchAll());
+        $notes = self::fromDatabaseRows($statement->fetchAll());
+
+        foreach ($notes as $note) {
+            $note->setLink($link);
+        }
+
+        return $notes;
     }
 
     /**
@@ -186,6 +258,44 @@ class Note
         }
 
         return $notes;
+    }
+
+    /**
+     * Return the featured notes of the given links, indexed by the ids of
+     * these links.
+     *
+     * The links without featured note are absent from the returned array.
+     *
+     * @param Link[] $links
+     *
+     * @return array<string, self>
+     */
+    public static function listFeaturedByLinks(array $links): array
+    {
+        if (!$links) {
+            return [];
+        }
+
+        $link_ids = array_column($links, 'id');
+        $ids_as_question_marks = array_fill(0, count($link_ids), '?');
+        $ids_as_question_marks = implode(', ', $ids_as_question_marks);
+
+        $sql = <<<SQL
+            SELECT DISTINCT ON (link_id) * FROM notes
+
+            WHERE link_id IN ({$ids_as_question_marks})
+            AND featured_at IS NOT NULL
+
+            ORDER BY link_id, featured_at DESC, id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute($link_ids);
+
+        $notes = self::fromDatabaseRows($statement->fetchAll());
+
+        return array_column($notes, null, 'link_id');
     }
 
     /**
@@ -238,6 +348,7 @@ class Note
         return [
             'id' => $this->id,
             'created_at' => $this->created_at->format(\DateTime::ATOM),
+            'featured_at' => $this->featured_at?->format(\DateTime::ATOM),
             'content' => $this->content,
             'html_content' => $this->contentAsHtml(),
             'tags' => $this->tags(),

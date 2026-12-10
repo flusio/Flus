@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-09 11:30+0100\n"
-"PO-Revision-Date: 2026-12-09 11:30+0100\n"
+"POT-Creation-Date: 2026-12-10 15:58+0100\n"
+"PO-Revision-Date: 2026-12-10 16:01+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -73,7 +73,7 @@ msgstr "Vous avez désormais accès à « %s »."
 msgid "The invitation has been refused."
 msgstr "L’invitation a été refusée."
 
-#: controllers/Links.php:369
+#: controllers/Links.php:370
 #, php-format
 msgid "The link “%s” has been deleted."
 msgstr "Le lien « %s » a été supprimé."
@@ -443,7 +443,7 @@ msgstr "Le temps de lecture doit être supérieur ou égal à 0."
 msgid "The origin must be less than {max} characters."
 msgstr "L’origine ne doit pas faire plus de {max} caractères."
 
-#: models/Note.php:32
+#: models/Note.php:35
 msgid "The content is required."
 msgstr "Le contenu est obligatoire."
 
@@ -1232,9 +1232,9 @@ msgstr "Aller aux sources"
 msgid "New feed"
 msgstr "Nouveau flux"
 
-#: views/groups/_group.html.twig:20 views/links/_link.html.twig:260
-#: views/links/show.html.twig:269 views/notes/_note_header.html.twig:26
-#: views/notes/_note_header.html.twig:31 views/profiles/layout.html.twig:81
+#: views/groups/_group.html.twig:20 views/links/_link.html.twig:270
+#: views/links/show.html.twig:269 views/notes/_note_header.html.twig:38
+#: views/notes/_note_header.html.twig:43 views/profiles/layout.html.twig:81
 #: views/sources/show.html.twig:187 views/streams/show.html.twig:142
 msgid "Edit"
 msgstr "Modifier"
@@ -1313,10 +1313,10 @@ msgstr "Expire le %s"
 
 #: views/invitations/_items.html.twig:41 views/journal/index.html.twig:53
 #: views/journal/index.html.twig:107 views/journal/index.html.twig:153
-#: views/links/_link.html.twig:215 views/links/_link.html.twig:221
+#: views/links/_link.html.twig:225 views/links/_link.html.twig:231
 #: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
 #: views/links/show.html.twig:237 views/links/show.html.twig:241
-#: views/notes/_note_header.html.twig:41 views/notes/_note_header.html.twig:47
+#: views/notes/_note_header.html.twig:53 views/notes/_note_header.html.twig:59
 #: views/open_invitations/_section.html.twig:42
 #: views/profiles/layout.html.twig:88 views/sources/index.html.twig:48
 #: views/sources/show.html.twig:200 views/streams/_timeline.html.twig:38
@@ -1700,79 +1700,90 @@ msgstr ""
 "Des pisteurs ont été détectés dans ce lien, votre vie privée pourrait ne pas "
 "être respectée si vous cliquez dessus."
 
-#: views/links/_link.html.twig:151 views/links/_link_row.html.twig:76
+#: views/links/_link.html.twig:112
+msgid "Hidden in public collections."
+msgstr "Masqué dans les collections publiques."
+
+#: views/links/_link.html.twig:114
+msgid "hidden"
+msgstr "masqué"
+
+#: views/links/_link.html.twig:158 views/links/_link_row.html.twig:76
 #: views/links/show.html.twig:103
 msgid "You read this link."
 msgstr "Vous avez lu ce lien."
 
-#: views/links/_link.html.twig:155 views/links/_link_row.html.twig:80
+#: views/links/_link.html.twig:162 views/links/_link_row.html.twig:80
 #: views/links/show.html.twig:107
 msgid "You marked this link to be read."
 msgstr "Vous avez marqué ce lien à lire."
 
-#: views/links/_link.html.twig:162 views/links/_link_row.html.twig:91
+#: views/links/_link.html.twig:169 views/links/_link_row.html.twig:91
 #: views/links/show.html.twig:125
 msgid "ongoing synchronisation…"
 msgstr "synchronisation en cours…"
 
-#: views/links/_link.html.twig:193
-#, php-format
-msgid "Notepad (%s)"
-msgstr "Bloc-note (%s)"
+#: views/links/_link.html.twig:210
+msgid "View full note"
+msgstr "Voir la note complète"
 
-#: views/links/_link.html.twig:195 views/links/show.html.twig:300
-msgid "Notepad"
-msgstr "Bloc-note"
-
-#: views/links/_link.html.twig:202
-msgid "hidden"
-msgstr "masqué"
-
-#: views/links/_link.html.twig:231 views/links/_link_row.html.twig:118
+#: views/links/_link.html.twig:241 views/links/_link_row.html.twig:118
 msgid "Ignore the link"
 msgstr "Ignorer le lien"
 
-#: views/links/_link.html.twig:242 views/links/_link_row.html.twig:129
+#: views/links/_link.html.twig:252 views/links/_link_row.html.twig:129
 msgid "Copy the external link"
 msgstr "Copier le lien externe"
 
-#: views/links/_link.html.twig:248 views/links/_link_row.html.twig:135
+#: views/links/_link.html.twig:258 views/links/_link_row.html.twig:135
 #: views/links/show.html.twig:228
 msgid "Share on Mastodon"
 msgstr "Partager vers Mastodon"
 
-#: views/links/_link.html.twig:266 views/links/show.html.twig:47
+#: views/links/_link.html.twig:276 views/links/show.html.twig:47
 #: views/links/show.html.twig:56 views/sources/show.html.twig:72
 #: views/sources/show.html.twig:81 views/streams/show.html.twig:68
 #: views/streams/show.html.twig:77
 msgid "Change the illustration"
 msgstr "Changer l’illustration"
 
-#: views/links/_link.html.twig:274 views/links/show.html.twig:275
+#: views/links/_link.html.twig:284 views/links/show.html.twig:275
 msgid "Repair"
 msgstr "Réparer"
 
-#: views/links/_link.html.twig:284 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:70 views/sources/show.html.twig:262
+#: views/links/_link.html.twig:294 views/links/show.html.twig:285
+#: views/notes/_note_header.html.twig:104 views/sources/show.html.twig:262
 #: views/streams/show.html.twig:188
 msgid "Delete"
 msgstr "Supprimer"
 
-#: views/links/_link.html.twig:287 views/links/show.html.twig:288
+#: views/links/_link.html.twig:297 views/links/show.html.twig:288
 msgid "Are you sure that you want to delete this link?"
 msgstr "Êtes-vous sur·e de vouloir supprimer ce lien ?"
 
-#: views/links/_link.html.twig:297 views/links/_link.html.twig:300
+#: views/links/_link.html.twig:307 views/links/_link.html.twig:310
+#: views/links/show.html.twig:300
+msgid "Notepad"
+msgstr "Bloc-note"
+
+#: views/links/_link.html.twig:314
+#, php-format
+msgid "%d note"
+msgid_plural "%d notes"
+msgstr[0] "%d note"
+msgstr[1] "%d notes"
+
+#: views/links/_link.html.twig:325 views/links/_link.html.twig:328
 #: views/links/_link_row.html.twig:146 views/links/_link_row.html.twig:149
 #: views/links/show.html.twig:186
 msgid "Mark as read"
 msgstr "Marquer comme lu"
 
-#: views/links/_link.html.twig:314 views/links/_link.html.twig:317
+#: views/links/_link.html.twig:342 views/links/_link.html.twig:345
 msgid "Remove from read list"
 msgstr "Retirer des liens lus"
 
-#: views/links/_link.html.twig:327 views/links/_link.html.twig:330
+#: views/links/_link.html.twig:355 views/links/_link.html.twig:358
 #: views/links/_link_row.html.twig:163 views/links/_link_row.html.twig:166
 #: views/links/show.html.twig:197
 msgid "Read later"
@@ -2709,15 +2720,27 @@ msgstr "Ce lien étant masqué, les notes sont privées."
 msgid "Private"
 msgstr "Privée"
 
-#: views/notes/_note_header.html.twig:56
+#: views/notes/_note_header.html.twig:21 views/notes/_note_header.html.twig:25
+msgid "This note is featured in lists."
+msgstr "Cette note est mise en avant dans des listes."
+
+#: views/notes/_note_header.html.twig:68
 msgid "Copy as Markdown"
 msgstr "Copier le Markdown"
 
-#: views/notes/_note_header.html.twig:61
+#: views/notes/_note_header.html.twig:73
 msgid "Copy as HTML"
 msgstr "Copier le HTML"
 
-#: views/notes/_note_header.html.twig:73
+#: views/notes/_note_header.html.twig:83
+msgid "Stop featuring"
+msgstr "Ne plus mettre en avant"
+
+#: views/notes/_note_header.html.twig:91
+msgid "Feature"
+msgstr "Mettre en avant"
+
+#: views/notes/_note_header.html.twig:107
 msgid "Are you sure that you want to delete this note?"
 msgstr "Êtes-vous sur·e de vouloir supprimer cette note ?"
 

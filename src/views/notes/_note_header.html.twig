@@ -1,5 +1,7 @@
 {% set display_actions = display_actions ?? false %}
 {% set note_user = note.user %}
+{% set note_link = note.link %}
+{% set is_featured = note_link.isNoteFeatured(note) %}
 
 <header class="notepad__header cols cols--always cols--center cols--gap-smaller">
     <div class="col--extend">
@@ -14,6 +16,16 @@
                     {{- d(note.created_at, 'd MMM y') }}, {{ note.created_at | format_time -}}
                 </time>
             </a>
+
+            {% if is_featured %}
+                <span title="{{ t('This note is featured in lists.') }}">
+                    {{ icon('star') }}
+
+                    <span class="sr-only">
+                        {{ t('This note is featured in lists.') }}
+                    </span>
+                </span>
+            {% endif %}
         </p>
     </div>
 
@@ -61,6 +73,28 @@
                         label: t('Copy as HTML'),
                         format: 'html',
                     ) }}
+
+                    {% if can(app.user, 'update', note_link) %}
+                        {{ item.separator() }}
+
+                        {% if is_featured %}
+                            {{ item.action(
+                                url: url('unfeature note', { id: note.id }),
+                                label: t('Stop featuring'),
+                                icon: 'star-off',
+                                csrf: 'notes\\UnfeatureNote',
+                                preserve_scroll: true,
+                            ) }}
+                        {% else %}
+                            {{ item.action(
+                                url: url('feature note', { id: note.id }),
+                                label: t('Feature'),
+                                icon: 'star',
+                                csrf: 'notes\\FeatureNote',
+                                preserve_scroll: true,
+                            ) }}
+                        {% endif %}
+                    {% endif %}
 
                     {% if can(app.user, 'delete', note) %}
                         {{ item.separator() }}

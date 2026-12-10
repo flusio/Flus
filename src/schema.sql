@@ -379,6 +379,7 @@ CREATE INDEX idx_sent_emails_user_id_type_created_at ON sent_emails(user_id, typ
 CREATE TABLE notes (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL,
+    featured_at TIMESTAMPTZ,
     content TEXT NOT NULL,
     link_id TEXT REFERENCES links ON DELETE CASCADE ON UPDATE CASCADE,
     user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,

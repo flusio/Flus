@@ -272,6 +272,8 @@ class Router
         $router->addRoute('GET', '/notes/:id/edit', 'Notes#edit', 'edit note');
         $router->addRoute('POST', '/notes/:id/edit', 'Notes#update', 'update note');
         $router->addRoute('POST', '/notes/:id/delete', 'Notes#delete', 'delete note');
+        $router->addRoute('POST', '/notes/:id/featured', 'notes/Featured#create', 'feature note');
+        $router->addRoute('POST', '/notes/:id/featured/delete', 'notes/Featured#delete', 'unfeature note');
 
         // Groups
         $router->addRoute('GET', '/groups/:id/edit', 'Groups#edit', 'edit group');
@@ -431,6 +433,8 @@ class Router
         $router->addRoute('POST', '/api/v1/links/:link_id/notes', 'api/v1/links/Notes#create');
         $router->addRoute('PATCH', '/api/v1/notes/:id', 'api/v1/Notes#update');
         $router->addRoute('DELETE', '/api/v1/notes/:id', 'api/v1/Notes#delete');
+        $router->addRoute('POST', '/api/v1/notes/:id/featured', 'api/v1/notes/Featured#create');
+        $router->addRoute('DELETE', '/api/v1/notes/:id/featured', 'api/v1/notes/Featured#delete');
         $router->addRoute('OPTIONS', '/api/*', 'api/v1/BaseController#options');
 
         return $router;

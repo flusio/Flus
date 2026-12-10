@@ -59,7 +59,7 @@
 {% set display_share_on_mastodon = can(app.user, 'shareOnMastodon', link) %}
 
 <div class="link {{ option_compact_mode ? 'link--compact' : '' }}">
-    {% if display_published_at or is_inaccessible or trackers_detected %}
+    {% if display_published_at or is_inaccessible or trackers_detected or display_hidden %}
         <div class="link__meta cols cols--gap-smaller cols--baseline cols--always">
             {% if is_inaccessible or trackers_detected %}
                 {% if is_current_user_owner %}
@@ -108,6 +108,13 @@
                 {% endif %}
             {% endif %}
 
+            {% if display_hidden %}
+                <span class="badge" title="{{ t('Hidden in public collections.') }}">
+                    {{ icon('eye-hide') }}
+                    {{ t('hidden') }}
+                </span>
+            {% endif %}
+
             {% if display_published_at %}
                 <div class="col--extend"></div>
 
@@ -133,7 +140,7 @@
             <img class="link__image" alt="{{ link.title }}" src="{{ url_media('covers', link.image_filename) }}" loading="lazy" />
         </a>
 
-        <div class="link__content flow flow--small">
+        <div class="link__content flow flow--smaller">
             <h2 class="link__title">
                 <a
                     target="_blank"
@@ -168,7 +175,15 @@
                     {{ include('links/_origin.html.twig', { origin: origin }) }}
                 </p>
             {% endif %}
+        </div>
+    </div>
 
+    {% set featured_note = display_notes ? link.featuredNote : null %}
+    {% set featured_note_html = featured_note ? featured_note.excerptAsHtml : '' %}
+    {% set is_featured_note_truncated = featured_note_html and featured_note.isExcerptTruncated %}
+
+    {% if link.tags or featured_note_html %}
+        <div class="link__annotations flow flow--small">
             {% if link.tags %}
                 <div class="stack stack--gap-smaller">
                     {% for tag in link.tags %}
@@ -184,112 +199,125 @@
                 </div>
             {% endif %}
 
-            {% if display_notes %}
-                <p class="cols cols--gap-smaller cols--always">
-                    <span class="col--extend">
-                        <a class="link__notepad" href="{{ url('link', { id: link.id }) }}">
-                            {{ icon('notepad') }}
-                            {% if link.numberNotes > 0 %}
-                                {{ t('Notepad (%s)', [link.numberNotes | format_number]) }}
-                            {% else %}
-                                {{ t('Notepad') }}
-                            {% endif %}
-                        </a>
-                    </span>
+            {% if featured_note_html %}
+                <div class="link__featured-note {{ is_featured_note_truncated ? 'link__featured-note--truncated' }} text-container">
+                    {{ featured_note_html | raw }}
+                </div>
 
-                    {% if display_hidden %}
-                        <span class="badge badge--accent badge--border">
-                            {{ t('hidden') }}
-                        </span>
-                    {% endif %}
-                </p>
+                {% if is_featured_note_truncated %}
+                    <p class="link__full-note">
+                        <a href="{{ url('link', { id: link.id }) }}#note-{{ featured_note.id }}">
+                            {{ t('View full note') }}
+                            {{ icon('angle-down', 'rotate270') }}
+                        </a>
+                    </p>
+                {% endif %}
             {% endif %}
         </div>
-    </div>
+    {% endif %}
 
     <div class="link__actions">
-        {% embed 'components/popup.html.twig' with {
-            opener_class: 'button button--icon button--ghost',
-            position: 'left',
-            over: true,
-            tooltip: t('Actions'),
-        } %}
-            {% block opener %}
-                {{ icon('menu') }}
+        <div class="link__actions-group">
+            {% embed 'components/popup.html.twig' with {
+                opener_class: 'button button--icon button--ghost',
+                position: 'left',
+                over: true,
+                tooltip: t('Actions'),
+            } %}
+                {% block opener %}
+                    {{ icon('menu') }}
 
-                <span class="sr-only">
-                    {{ t('Actions') }}
-                </span>
-            {% endblock %}
+                    <span class="sr-only">
+                        {{ t('Actions') }}
+                    </span>
+                {% endblock %}
 
-            {% block items %}
-                {% import _self as item %}
+                {% block items %}
+                    {% import _self as item %}
 
-                {% if display_dismiss %}
-                    {{ item.action(
-                        url: url('dismiss link', { id: link.id }),
-                        label: t('Ignore the link'),
-                        icon: 'times',
-                        csrf: 'links\\MarkLinkAsDismissed',
-                        preserve_scroll: true,
+                    {% if display_dismiss %}
+                        {{ item.action(
+                            url: url('dismiss link', { id: link.id }),
+                            label: t('Ignore the link'),
+                            icon: 'times',
+                            csrf: 'links\\MarkLinkAsDismissed',
+                            preserve_scroll: true,
+                        ) }}
+
+                        {{ item.separator() }}
+                    {% endif %}
+
+                    {{ item.clipboard(
+                        value: link.url,
+                        label: t('Copy the external link'),
                     ) }}
 
-                    {{ item.separator() }}
-                {% endif %}
+                    {% if display_share_on_mastodon %}
+                        {{ item.modal(
+                            url: url('new link mastodon thread', { id: link.id }),
+                            label: t('Share on Mastodon'),
+                            icon: 'mastodon',
+                        ) }}
+                    {% endif %}
 
-                {{ item.clipboard(
-                    value: link.url,
-                    label: t('Copy the external link'),
-                ) }}
+                    {% if display_edit or display_repair %}
+                        {{ item.separator() }}
+                    {% endif %}
 
-                {% if display_share_on_mastodon %}
-                    {{ item.modal(
-                        url: url('new link mastodon thread', { id: link.id }),
-                        label: t('Share on Mastodon'),
-                        icon: 'mastodon',
-                    ) }}
-                {% endif %}
+                    {% if display_edit %}
+                        {{ item.modal(
+                            url: url('edit link', { id: link.id }),
+                            label: t('Edit'),
+                            icon: 'pencil',
+                        ) }}
 
-                {% if display_edit or display_repair %}
-                    {{ item.separator() }}
-                {% endif %}
+                        {{ item.modal(
+                            url: url('edit image link', { id: link.id }),
+                            label: t('Change the illustration'),
+                            icon: 'image-up',
+                        ) }}
+                    {% endif %}
 
-                {% if display_edit %}
-                    {{ item.modal(
-                        url: url('edit link', { id: link.id }),
-                        label: t('Edit'),
-                        icon: 'pencil',
-                    ) }}
+                    {% if display_repair %}
+                        {{ item.modal(
+                            url: url('repairing link', { id: link.id }),
+                            label: t('Repair'),
+                            icon: 'wrench',
+                        ) }}
+                    {% endif %}
 
-                    {{ item.modal(
-                        url: url('edit image link', { id: link.id }),
-                        label: t('Change the illustration'),
-                        icon: 'image-up',
-                    ) }}
-                {% endif %}
+                    {% if display_delete %}
+                        {{ item.separator() }}
 
-                {% if display_repair %}
-                    {{ item.modal(
-                        url: url('repairing link', { id: link.id }),
-                        label: t('Repair'),
-                        icon: 'wrench',
-                    ) }}
-                {% endif %}
+                        {{ item.action(
+                            url: url('delete link', { id: link.id }),
+                            label: t('Delete'),
+                            icon: 'trash',
+                            csrf: 'links\\DeleteLink',
+                            confirm: t('Are you sure that you want to delete this link?'),
+                            preserve_scroll: true,
+                        ) }}
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
 
-                {% if display_delete %}
-                    {{ item.separator() }}
+            {% if display_notes %}
+                {% set number_notes = link.numberNotes %}
 
-                    {{ item.action(
-                        url: url('delete link', { id: link.id }),
-                        label: t('Delete'),
-                        icon: 'trash',
-                        csrf: 'links\\DeleteLink',
-                        confirm: t('Are you sure that you want to delete this link?'),
-                        preserve_scroll: true,
-                    ) }}
-                {% endif %}
-            {% endblock %}
-        {% endembed %}
+                <a class="link__counter-button button button--icon button--ghost" href="{{ url('link', { id: link.id }) }}" title="{{ t('Notepad') }}">
+                    {{ icon('notepad') }}
+                    <span class="sr-only">
+                        {{ t('Notepad') }}
+                    </span>
+
+                    {% if number_notes > 0 %}
+                        <span class="link__counter" aria-label="{{ t('%d note', '%d notes', number_notes, [number_notes]) }}">
+                            {{ number_notes }}
+                        </span>
+                    {% endif %}
+                </a>
+            {% endif %}
+        </div>
 
         <div class="link__actions-group">
             {% if display_mark_as_read %}

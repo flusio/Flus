@@ -53,7 +53,8 @@ class Links extends BaseController
         models\links\Preloader::for($links)
             ->urlStatusesFor($current_user)
             ->numberCollectionsFor($current_user)
-            ->numberNotes();
+            ->numberNotes()
+            ->featuredNotes();
 
         return Response::ok('profiles/links/index.html.twig', [
             'user' => $user,
