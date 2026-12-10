@@ -24,14 +24,7 @@ trait JobInSerie
     {
         $jobs = self::listJobsInSerie();
         $jobs = array_values($jobs);
-
-        $job_index = null;
-        foreach ($jobs as $index => $job) {
-            if ($job->id === $this->id) {
-                $job_index = $index;
-                break;
-            }
-        }
+        $job_index = array_find_key($jobs, fn($job): bool => $job->id === $this->id);
 
         if ($job_index === null) {
             return null;

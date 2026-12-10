@@ -8,8 +8,8 @@ namespace App\utils;
  */
 class Notification
 {
-    private const SUCCESS_KEY = 'notification.success';
-    private const ERROR_KEY = 'notification.error';
+    private const string SUCCESS_KEY = 'notification.success';
+    private const string ERROR_KEY = 'notification.error';
 
     public static function success(string $message): void
     {

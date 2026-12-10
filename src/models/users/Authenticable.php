@@ -59,7 +59,7 @@ trait Authenticable
         $must_validate = $this->mustValidateEmail();
         $must_renew = (
             \App\Configuration::areSubscriptionsEnabled() &&
-            (new Subscription($this))->isOverdue()
+            new Subscription($this)->isOverdue()
         );
         return $must_validate || $must_renew;
     }

@@ -139,7 +139,7 @@ trait Shareable
      */
     public function shareFor(User $user): ?CollectionShare
     {
-        return ArrayHelper::find(
+        return array_find(
             $this->unsortedShares(),
             fn (CollectionShare $collection_share): bool => $collection_share->user_id === $user->id,
         );
