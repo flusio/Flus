@@ -190,7 +190,11 @@
     padding-left: var(--space-medium);
 }
 
+/* The masked note overlaps the "View full note" link: the link is positioned so
+ * it is painted over the note and can be clicked. */
 .link__full-note {
+    position: relative;
+
     text-align: center;
 }
 
