@@ -41,15 +41,6 @@
     border-radius: 999px;
 }
 
-.notepad__date {
-    color: inherit;
-    text-decoration: none;
-}
-
-.notepad__date:hover {
-    text-decoration: underline dotted;
-}
-
 .notepad__content {
     overflow-x: hidden;
 

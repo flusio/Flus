@@ -4,29 +4,42 @@
 {% set is_featured = note_link.isNoteFeatured(note) %}
 
 <header class="notepad__header cols cols--always cols--center cols--gap-smaller">
-    <div class="col--extend">
+    <div class="col--extend cols cols--always cols--center cols--gap-smaller">
         <p class="notepad__meta">
             <a class="username" href="{{ url('profile', { id: note_user.id }) }}">
                 <img class="avatar avatar--mini" alt="" src="{{ url_avatar(note_user.avatar_filename) }}">
                 {{- note_user.username -}}
             </a>
-
-            <a class="notepad__date" href="{{ url('link', { id: note.link_id }) }}#note-{{ note.id }}">
-                <time datetime="{{ note.created_at | date_iso }}">
-                    {{- d(note.created_at, 'd MMM y') }}, {{ note.created_at | format_time -}}
-                </time>
-            </a>
-
-            {% if is_featured %}
-                <span title="{{ t('This note is featured in lists.') }}">
-                    {{ icon('star') }}
-
-                    <span class="sr-only">
-                        {{ t('This note is featured in lists.') }}
-                    </span>
-                </span>
-            {% endif %}
         </p>
+
+        {% embed 'components/popup.html.twig' with {
+            opener_class: 'button button--ghost button--icon',
+            tooltip: t('Date'),
+        } %}
+            {% block opener %}
+                {{ icon('clock') }}
+
+                <span class="sr-only">
+                    {{ t('Date') }}
+                </span>
+            {% endblock %}
+
+            {% block items %}
+                {% import _self as item %}
+
+                {{ item.heading(t('Written on %s at %s.', [d(note.created_at, 'd MMMM y'), note.created_at | format_time])) }}
+            {% endblock %}
+        {% endembed %}
+
+        {% if is_featured %}
+            <span title="{{ t('This note is featured in lists.') }}">
+                {{ icon('star') }}
+
+                <span class="sr-only">
+                    {{ t('This note is featured in lists.') }}
+                </span>
+            </span>
+        {% endif %}
     </div>
 
     {% if display_actions and can(app.user, 'update', note) %}
@@ -72,6 +85,11 @@
                         value: note.contentAsHtml,
                         label: t('Copy as HTML'),
                         format: 'html',
+                    ) }}
+
+                    {{ item.clipboard(
+                        value: url_full('link', { id: note.link_id }) ~ '#note-' ~ note.id,
+                        label: t('Copy link to note'),
                     ) }}
 
                     {% if can(app.user, 'update', note_link) %}
