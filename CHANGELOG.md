@@ -4,10 +4,24 @@
 
 ### Migration notes
 
-PHP 8.4+ is now required.
+#### Prepare your database (to run BEFORE updating)
 
-PostgreSQL 15 (or more) is now required to run Flus.
-Please check your version before updating Flus!
+If your instance contains a lot of links, it is strongly recommended to run the following command **before** updating, with your current version of Flus (>= 3.0.3, < 3.1.0):
+
+```console
+flus# sudo -u www-data php cli migrations owners
+```
+
+It can take a long time, but Flus remains usable meanwhile.
+Otherwise, the migrations do the same work during the update, and block Flus until they end.
+If you already ran this command until its end, there is nothing more to do.
+
+#### Supported versions
+
+PHP 8.4+ and PostgreSQL 15 (or more) are now required to run Flus.
+Please check your versions before updating Flus!
+
+#### Recommended `FEEDS_LINKS_KEEP_MAXIMUM`
 
 It is now recommended to set the `FEEDS_LINKS_KEEP_MAXIMUM` environment variable in your `.env` file.
 The default value is 1000, but you’re free to adapt it, or comment the variable if you don’t want to limit the number of links per feed.
