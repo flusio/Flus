@@ -232,7 +232,6 @@ CREATE TABLE links (
     CONSTRAINT links_owner_id_system_check CHECK (owner_id <> 'system' OR user_id IS NULL)
 );
 
-CREATE INDEX idx_links_user_id_url_hash ON links USING btree(user_id, url_hash);
 CREATE UNIQUE INDEX idx_links_owner_id_url_hash ON links(owner_id, url_hash) WHERE owner_id <> 'system';
 CREATE INDEX idx_links_user_id ON links(user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX idx_links_url_hash ON links USING hash(url_hash);
@@ -288,7 +287,6 @@ CREATE TABLE followed_collections (
     CONSTRAINT followed_collections_owner_id_system_check CHECK (owner_id <> 'system')
 );
 
-CREATE UNIQUE INDEX idx_followed_collections ON followed_collections(user_id, collection_id);
 CREATE UNIQUE INDEX idx_followed_collections_owner_id_collection_id ON followed_collections(owner_id, collection_id);
 CREATE INDEX idx_followed_collections_user_id ON followed_collections(user_id);
 CREATE INDEX idx_followed_collections_image_filename_pattern ON followed_collections(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
