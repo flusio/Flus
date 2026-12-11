@@ -14,10 +14,17 @@ trait HasLinks
 {
     /**
      * Return whether the user owns the given link.
+     *
+     * The owner type restricts the check to a type of owners: `user` only
+     * accepts the links owned by the personal owner of the user, while `any`
+     * accepts the links of all their owners. Users only have a personal owner
+     * for now, so both types give the same result.
+     *
+     * @param 'any'|'user' $owner_type
      */
-    public function isOwningLink(Link $link): bool
+    public function isOwningLink(Link $link, string $owner_type = 'any'): bool
     {
-        return $link->user_id === $this->id;
+        return $link->owner_id === $this->owner()->id;
     }
 
     /**
@@ -80,7 +87,7 @@ trait HasLinks
         $owned_links = [];
         $not_owned_links = [];
         foreach ($links as $link) {
-            if ($this->isOwningLink($link)) {
+            if ($this->isOwningLink($link, 'user')) {
                 $owned_links[$link->url_hash] = $link;
                 unset($not_owned_links[$link->url_hash]);
             } elseif (!isset($owned_links[$link->url_hash])) {
@@ -132,12 +139,12 @@ trait HasLinks
      */
     public function correspondingOwnedLink(Link $link): ?Link
     {
-        if ($this->isOwningLink($link)) {
+        if ($this->isOwningLink($link, 'user')) {
             return $link;
         }
 
         return Link::findBy([
-            'user_id' => $this->id,
+            'owner_id' => $this->owner()->id,
             'url_hash' => $link->url_hash,
         ]);
     }
@@ -154,7 +161,7 @@ trait HasLinks
     {
         $suggested_links = Link::listSuggestedFor($this, $link);
         $owned_link = $this->correspondingOwnedLink($link);
-        if ($owned_link && !$this->isOwningLink($link)) {
+        if ($owned_link && !$this->isOwningLink($link, 'user')) {
             array_unshift($suggested_links, $owned_link);
         }
         return $suggested_links;

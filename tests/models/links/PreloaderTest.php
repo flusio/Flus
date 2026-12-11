@@ -93,15 +93,15 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         // Only the "collection" type is preloaded, as collectionsFor() does.
         $feed = FeedFactory::create();
-        $link_in_two_collections = LinkFactory::create(['user_id' => $user->id]);
-        $link_in_no_collection = LinkFactory::create(['user_id' => $user->id]);
+        $link_in_two_collections = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $link_in_no_collection = LinkFactory::create(['owner_id' => $user->owner()->id]);
         $link_in_two_collections->addCollections([$collection_1, $collection_2], by: $user);
         $feed->addLinks([$link_in_two_collections], by: null);
 
@@ -121,10 +121,10 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link_1 = LinkFactory::create(['user_id' => $user->id]);
-        $link_2 = LinkFactory::create(['user_id' => $user->id]);
+        $link_1 = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $link_2 = LinkFactory::create(['owner_id' => $user->owner()->id]);
         $link_1->addCollection($collection, by: $user);
         $link_2->addCollection($collection, by: $user);
 
@@ -139,19 +139,19 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $read_link = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $read_later_link = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $dismissed_link = LinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $unknown_link = LinkFactory::create([
             'url' => 'https://example.com/4',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($read_link);
         $user->markAsReadLater($read_later_link);
@@ -177,11 +177,11 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $other_user = UserFactory::create();
-        $other_link = LinkFactory::create(['user_id' => $other_user->id]);
+        $other_link = LinkFactory::create(['owner_id' => $other_user->owner()->id]);
         $other_user->markAsRead($other_link);
         // The link of the user has the same URL as the one read by the other.
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $other_link->url,
         ]);
 
@@ -194,22 +194,22 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_in_two_collections = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_in_one_collection = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_in_no_collection = LinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_in_two_collections->addCollections([$collection_1, $collection_2], by: $user);
         $link_in_one_collection->addCollection($collection_1, by: $user);
@@ -230,16 +230,16 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $other_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $other_link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $other_link->addCollection($other_collection, by: $other_user);
         // The link of the user has the same URL, but is not in any collection.
         // url_hash is a generated column, so it is derived from the URL.
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $other_link->url,
         ]);
 
@@ -251,9 +251,9 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     public function testNumberNotesPreloadsTheNumbersOfNotes(): void
     {
         $user = UserFactory::create();
-        $link_with_two_notes = LinkFactory::create(['user_id' => $user->id]);
-        $link_with_one_note = LinkFactory::create(['user_id' => $user->id]);
-        $link_without_note = LinkFactory::create(['user_id' => $user->id]);
+        $link_with_two_notes = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $link_with_one_note = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $link_without_note = LinkFactory::create(['owner_id' => $user->owner()->id]);
         $link_with_two_notes->addNote(new models\Note($user, 'First note'));
         $link_with_two_notes->addNote(new models\Note($user, 'Second note'));
         $link_with_one_note->addNote(new models\Note($user, 'A note'));

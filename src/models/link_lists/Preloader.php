@@ -7,9 +7,11 @@ use App\models\Collection;
 use App\models\CollectionShare;
 use App\models\Feed;
 use App\models\Link;
+use App\models\Owner;
 use App\models\Source;
 use App\models\StreamToFollow;
 use App\models\User;
+use App\models\UserOwner;
 use App\utils\Sorter;
 
 /**
@@ -51,8 +53,9 @@ class Preloader
     }
 
     /**
-     * Preload the publishers of the collections, that is their user followed
-     * by the users having a write access to them.
+     * Preload the owners and the publishers of the collections, that is their
+     * owner followed by the personal owners of the users having a write
+     * access to them.
      */
     public function publishers(): self
     {
@@ -64,48 +67,36 @@ class Preloader
             }
         }
 
-        $writer_ids_by_collections = CollectionShare::listWriterIdsByCollections($collections);
-
-        // The user of a collection is null if they deleted their account.
-        $user_ids = array_filter(array_column($collections, 'user_id'));
-
-        foreach ($writer_ids_by_collections as $writer_ids) {
-            $user_ids = array_merge($user_ids, $writer_ids);
+        if (!$collections) {
+            return $this;
         }
 
-        $user_ids = array_unique($user_ids);
-        $user_ids = array_values($user_ids);
+        $owner_ids = array_column($collections, 'owner_id');
+        $owners = Owner::listBy(['id' => array_values(array_unique($owner_ids))]);
+        $owners_by_ids = array_column($owners, null, 'id');
 
-        $users_by_ids = [];
+        $writer_owners_by_collections = UserOwner::listWritersByCollections($collections);
 
-        if ($user_ids) {
-            $users = User::listBy(['id' => $user_ids]);
-            $users_by_ids = array_column($users, null, 'id');
+        $user_owners = array_merge($owners, ...array_values($writer_owners_by_collections));
+        $user_owners = array_filter($user_owners, fn (Owner $owner): bool => $owner instanceof UserOwner);
+        $user_ids = array_column($user_owners, 'user_id');
+        $users = $user_ids ? User::listBy(['id' => $user_ids]) : [];
+        $users_by_ids = array_column($users, null, 'id');
+
+        foreach ($user_owners as $user_owner) {
+            $user_owner->setUser($users_by_ids[$user_owner->user_id]);
         }
 
         foreach ($collections as $collection) {
-            $collection_user = null;
+            $owner = $owners_by_ids[$collection->owner_id];
 
-            if ($collection->user_id !== null) {
-                $collection_user = $users_by_ids[$collection->user_id];
-                $collection->preloadUser($collection_user);
-            }
+            $writer_owners = Sorter::localeSort(
+                $writer_owners_by_collections[$collection->id] ?? [],
+                fn (UserOwner $writer_owner): string => $writer_owner->name(),
+            );
 
-            $writers = [];
-
-            foreach ($writer_ids_by_collections[$collection->id] ?? [] as $writer_id) {
-                if (isset($users_by_ids[$writer_id])) {
-                    $writers[] = $users_by_ids[$writer_id];
-                }
-            }
-
-            $writers = Sorter::localeSort($writers, 'username');
-
-            if ($collection_user) {
-                array_unshift($writers, $collection_user);
-            }
-
-            $collection->preloadPublishers($writers);
+            $collection->setOwner($owner);
+            $collection->preloadPublishers([$owner, ...$writer_owners]);
         }
 
         return $this;

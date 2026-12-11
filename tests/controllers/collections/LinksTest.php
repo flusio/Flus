@@ -23,7 +23,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/links/new");
@@ -38,7 +38,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -57,7 +57,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/links/new");
@@ -73,7 +73,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', '/collections/not-an-id/links/new');
@@ -86,7 +86,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/links/new");
@@ -99,7 +99,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -117,7 +117,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -147,7 +147,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -170,7 +170,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -199,10 +199,10 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
 
@@ -226,7 +226,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -249,7 +249,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -269,7 +269,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'an invalid URL';
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/links/new", [
@@ -286,7 +286,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/links/new", [
@@ -303,7 +303,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -323,7 +323,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -343,7 +343,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $url = 'https://flus.fr/carnet/';
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,

@@ -17,7 +17,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
         $this->freeze();
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $featured_note = NoteFactory::create([
             'user_id' => $user->id,
@@ -47,7 +47,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
@@ -82,7 +82,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         // The user is the author of the note, but the right to feature it is
         // given by the link.
@@ -106,7 +106,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $note_1 = NoteFactory::create([
             'user_id' => $user->id,
@@ -132,7 +132,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
@@ -167,7 +167,7 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,

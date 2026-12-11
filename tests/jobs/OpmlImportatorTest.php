@@ -94,7 +94,7 @@ class OpmlImportatorTest extends \PHPUnit\Framework\TestCase
         $importator = new OpmlImportator();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Blogs',
         ]);
         $importation = ImportationFactory::create([

@@ -257,7 +257,7 @@ class Collection extends Source
             SELECT c.*
             FROM collections c
 
-            WHERE c.user_id = :user_id
+            WHERE c.owner_id = :owner_id
             AND c.type = 'collection'
 
             {$private_clause}
@@ -265,13 +265,21 @@ class Collection extends Source
             {$with_visible_links_clause}
         SQL;
 
+        $owner = $user->owner();
+
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
-            ':user_id' => $user->id,
+            ':owner_id' => $owner->id,
         ]);
 
-        return self::fromDatabaseRows($statement->fetchAll());
+        $collections = self::fromDatabaseRows($statement->fetchAll());
+
+        foreach ($collections as $collection) {
+            $collection->setOwner($owner);
+        }
+
+        return $collections;
     }
 
     /**
@@ -285,7 +293,7 @@ class Collection extends Source
                 FROM collections c, links_to_collections lc
 
                 WHERE c.id = lc.collection_id
-                AND c.user_id = :user_id
+                AND c.owner_id = :owner_id
                 AND lc.link_id = :link_id
                 AND c.type = 'collection'
             )
@@ -294,7 +302,7 @@ class Collection extends Source
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
             ':link_id' => $link->id,
         ]);
         return (bool) $statement->fetchColumn();

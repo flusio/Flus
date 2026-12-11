@@ -5,6 +5,7 @@ namespace App\models\link_lists;
 use App\models\CollectionShare;
 use App\models\Invitation;
 use App\models\invitations\Preloader as InvitationsPreloader;
+use App\models\Owner;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Sorter;
@@ -21,25 +22,20 @@ use Minz\Database;
 trait Shareable
 {
     /**
-     * Return the list of users with write access.
+     * Return the owners publishing in the collection: its owner, followed by
+     * the personal owners of the users with write access.
      *
-     * @return User[]
+     * @return Owner[]
      */
     public function publishers(): array
     {
         return $this->memoize('publishers', function (): array {
-            $collection_user = $this->user();
-
-            $publishers = [];
+            $publishers = [$this->owner()];
 
             foreach ($this->shares() as $share) {
                 if ($share->type === 'write') {
-                    $publishers[] = $share->user();
+                    $publishers[] = $share->user()->owner();
                 }
-            }
-
-            if ($collection_user) {
-                array_unshift($publishers, $collection_user);
             }
 
             return $publishers;
@@ -51,7 +47,7 @@ trait Shareable
      *
      * @see Preloader
      *
-     * @param User[] $publishers
+     * @param Owner[] $publishers
      */
     public function preloadPublishers(array $publishers): void
     {
@@ -247,11 +243,11 @@ trait Shareable
             AND lc.link_id = l.id
             AND c.type = 'collection'
 
-            AND l.user_id IS DISTINCT FROM :user_id
+            AND l.owner_id != :owner_id
             AND l.url_hash = :url_hash
 
             AND (
-                c.user_id = :user_id OR EXISTS (
+                c.owner_id = :owner_id OR EXISTS (
                     SELECT 1
                     FROM collection_shares cs
                     WHERE cs.user_id = :user_id
@@ -264,6 +260,7 @@ trait Shareable
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
             ':url_hash' => $url_hash,
         ]);

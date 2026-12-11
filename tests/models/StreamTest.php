@@ -4,6 +4,7 @@ namespace App\models;
 
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -17,10 +18,10 @@ class StreamTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $streams = Stream::listByUser($user);
@@ -33,15 +34,12 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream->addSource($source);
 
@@ -54,7 +52,7 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $has_unread_links = $stream->hasUnreadLinks($user);
@@ -66,7 +64,7 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -82,23 +80,14 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $read_link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $read_later_link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $dismissed_link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $read_link = FeedLinkFactory::create();
+        $read_later_link = FeedLinkFactory::create();
+        $dismissed_link = FeedLinkFactory::create();
         $source->addLinks([$read_link, $read_later_link, $dismissed_link], by: null, at: \Minz\Time::now());
         $stream->addSource($source);
         $user->markAsRead($read_link);
@@ -114,15 +103,12 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: \Minz\Time::ago(2, 'weeks'));
         $stream->addSource($source);
 
@@ -135,13 +121,12 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'is_hidden' => true,
         ]);
         $source->addLinks([$link], by: null, at: \Minz\Time::now());
@@ -157,14 +142,14 @@ class StreamTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $source->addLinks([$link], by: $other_user, at: \Minz\Time::now());
@@ -180,15 +165,15 @@ class StreamTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $source->shareWith($user, 'read');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $source->addLinks([$link], by: $other_user, at: \Minz\Time::now());
@@ -205,18 +190,18 @@ class StreamTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $third_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         // The source is shared with the owner of the stream, but not with
         // other_user: the same stream has unread links for the first and not
         // for the second.
         $source = CollectionFactory::create([
-            'user_id' => $third_user->id,
+            'owner_id' => $third_user->owner()->id,
             'is_public' => false,
         ]);
         $source->shareWith($user, 'read');
         $link = LinkFactory::create([
-            'user_id' => $third_user->id,
+            'owner_id' => $third_user->owner()->id,
             'is_hidden' => false,
         ]);
         $source->addLinks([$link], by: $third_user, at: \Minz\Time::now());
@@ -233,16 +218,13 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'display_unread_in_sidenav' => true,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream->addSource($source);
 
@@ -255,16 +237,13 @@ class StreamTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'display_unread_in_sidenav' => false,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream->addSource($source);
 

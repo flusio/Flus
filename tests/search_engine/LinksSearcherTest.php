@@ -17,7 +17,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $title = $this->fake('sentence', 10, false);
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $title,
         ]);
         $query = LinksSearcher::buildQuery($title, 'links');
@@ -32,7 +32,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Le chat noir',
         ]);
         $query = LinksSearcher::buildQuery('le', 'links');
@@ -46,15 +46,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'How to bake a cake',
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Technology watch',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Knitting for dummies',
         ]);
         $query = LinksSearcher::buildQuery('cake OR watch', 'links');
@@ -71,15 +71,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'How to bake a cake',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Technology watch',
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Knitting watch',
         ]);
         // i.e. "cake OR (watch knitting)"
@@ -97,15 +97,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'How to bake a cake',
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Technology watch',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Knitting watch',
         ]);
         $query = LinksSearcher::buildQuery('(cake OR watch) NOT knitting', 'links');
@@ -122,11 +122,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Knitting watch',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Watch and knitting',
         ]);
         $query = LinksSearcher::buildQuery('"knitting watch"', 'links');
@@ -141,11 +141,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Technology watch',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => 'Knitting watch',
         ]);
         $query = LinksSearcher::buildQuery('watch NOT knitting', 'links');
@@ -162,7 +162,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $url = $this->fake('url');
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $query = LinksSearcher::buildQuery("url: {$url}", 'links');
@@ -177,11 +177,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => 'https://example.com/a_b',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => 'https://example.com/a-b',
         ]);
         // "_" is a LIKE wildcard matching any single char: if it was not
@@ -198,11 +198,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => 'https://example.com/article',
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => 'https://example.org/article',
         ]);
         $query = LinksSearcher::buildQuery('-url:example.com', 'links');
@@ -217,11 +217,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'origin' => 'https://example.com',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'origin' => 'https://example.org',
         ]);
         $query = LinksSearcher::buildQuery('origin:example.com', 'links');
@@ -236,11 +236,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'origin' => 'https://example.com',
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'origin' => 'https://example.org',
         ]);
         $query = LinksSearcher::buildQuery('-origin:example.com', 'links');
@@ -255,11 +255,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $query = LinksSearcher::buildQuery('is:hidden', 'links');
@@ -274,11 +274,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $query = LinksSearcher::buildQuery('-is:hidden', 'links');
@@ -293,23 +293,23 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_down = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 200,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
             'user_fetched_status' => 'ok',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => null,
         ]);
         $query = LinksSearcher::buildQuery('is:down', 'links');
@@ -324,23 +324,23 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
         ]);
         $link_up = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 200,
         ]);
         $link_marked_accessible = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
             'user_fetched_status' => 'ok',
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => null,
         ]);
         $query = LinksSearcher::buildQuery('is:up', 'links');
@@ -357,17 +357,17 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_down = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 200,
         ]);
         $link_not_fetched = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'fetched_at' => null,
         ]);
         $query = LinksSearcher::buildQuery('-is:up', 'links');
@@ -384,10 +384,10 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_1->addNote(new models\Note($user, 'A note'));
         $query = LinksSearcher::buildQuery('has:notes', 'links');
@@ -402,10 +402,10 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_1->addNote(new models\Note($user, 'A note'));
         $query = LinksSearcher::buildQuery('no:notes', 'links');
@@ -420,11 +420,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo' => 'foo'],
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => [],
         ]);
         $query = LinksSearcher::buildQuery('has:tags', 'links');
@@ -439,11 +439,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo' => 'foo'],
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => [],
         ]);
         $query = LinksSearcher::buildQuery('no:tags', 'links');
@@ -458,15 +458,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-01 00:00:00'),
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-31 23:59:59'),
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-04-01 00:00:00'),
         ]);
         $query = LinksSearcher::buildQuery('date:2026-03', 'links');
@@ -492,11 +492,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         try {
             $user = UserFactory::create();
             $link_1 = LinkFactory::create([
-                'user_id' => $user->id,
+                'owner_id' => $user->owner()->id,
                 'created_at' => new \DateTimeImmutable('2026-03-31 23:59:59'),
             ]);
             $link_2 = LinkFactory::create([
-                'user_id' => $user->id,
+                'owner_id' => $user->owner()->id,
                 'created_at' => new \DateTimeImmutable('2026-04-01 00:00:00'),
             ]);
             $query = LinksSearcher::buildQuery('date:2026-03', 'links');
@@ -514,11 +514,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-23 12:00:00'),
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-24 00:00:00'),
         ]);
         // i.e. after the end of the day, so the 23th is excluded
@@ -534,15 +534,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2025-12-31 23:59:59'),
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-02-15 12:00:00'),
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-04-01 00:00:00'),
         ]);
         $query = LinksSearcher::buildQuery('date:2026-01..2026-03', 'links');
@@ -558,11 +558,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         \Minz\Time::freeze(new \DateTimeImmutable('2026-03-23 12:00:00'));
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-23 08:00:00'),
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => new \DateTimeImmutable('2026-03-22 08:00:00'),
         ]);
         $query = LinksSearcher::buildQuery('date:today', 'links');
@@ -577,11 +577,11 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 5,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 15,
         ]);
         $query = LinksSearcher::buildQuery('duration:>=10', 'links');
@@ -596,19 +596,19 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 4,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 5,
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 15,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'reading_time' => 16,
         ]);
         $query = LinksSearcher::buildQuery('duration:5..15', 'links');
@@ -625,13 +625,13 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_1->addNote(new models\Note($user, 'A note about knitting'));
         $link_2->addNote(new models\Note($user, 'A note about cakes'));
@@ -647,13 +647,13 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_1->addNote(new models\Note($user, 'A note about knitting'));
         $link_2->addNote(new models\Note($user, 'A note about cakes'));
@@ -671,10 +671,10 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link_1->addNote(new models\Note($user, 'Knitting watch'));
         $link_2->addNote(new models\Note($user, 'Watch and knitting'));
@@ -694,7 +694,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $tag = $this->fake('randomElement', $tags);
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => $tags,
         ]);
         $query = LinksSearcher::buildQuery("#{$tag}", 'links');
@@ -711,7 +711,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $tag = 'Foo';
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => $tags,
         ]);
         $query = LinksSearcher::buildQuery("#{$tag}", 'links');
@@ -730,7 +730,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $tag = $this->fake('randomElement', $tags);
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => $tags,
         ]);
         $query = LinksSearcher::buildQuery("-#{$tag}", 'links');
@@ -747,15 +747,15 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $tag_to_exclude2 = 'baz';
         $user = UserFactory::create();
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo'],
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo', 'bar'],
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo', 'bar', 'baz'],
         ]);
         $query = LinksSearcher::buildQuery("#{$tag_to_keep} -#{$tag_to_exclude1} -#{$tag_to_exclude2}", 'links');
@@ -774,12 +774,12 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $created_at_1 = \Minz\Time::ago(2, 'day');
         $created_at_2 = \Minz\Time::ago(1, 'day');
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $title,
             'created_at' => $created_at_1,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $title,
             'created_at' => $created_at_2,
         ]);
@@ -798,17 +798,17 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $title = $this->fake('sentence', 10, false);
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(3, 'days'),
             'title' => $title,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(2, 'days'),
             'title' => $title,
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(1, 'days'),
             'title' => $title,
         ]);
@@ -829,17 +829,17 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $title = $this->fake('sentence', 10, false);
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(3, 'days'),
             'title' => $title,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(2, 'days'),
             'title' => $title,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(1, 'days'),
             'title' => $title,
         ]);
@@ -861,7 +861,7 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
         $title = $this->fake('sentence', 10, false);
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $title,
         ]);
         $query = LinksSearcher::buildQuery($title, 'links');

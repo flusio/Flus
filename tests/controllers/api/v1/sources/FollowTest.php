@@ -13,9 +13,9 @@ class FollowTest extends \PHPUnit\Framework\TestCase
     public function testCreateMakesUserFollowTheSource(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -30,9 +30,9 @@ class FollowTest extends \PHPUnit\Framework\TestCase
     public function testCreateFailsIfTheSourceIsNotAccessible(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -62,9 +62,9 @@ class FollowTest extends \PHPUnit\Framework\TestCase
     public function testCreateFailsIfNotConnected(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -82,9 +82,9 @@ class FollowTest extends \PHPUnit\Framework\TestCase
     public function testDeleteMakesUserUnfollowTheSource(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -112,9 +112,9 @@ class FollowTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfNotConnected(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);

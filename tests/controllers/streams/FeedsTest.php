@@ -4,6 +4,7 @@ namespace App\controllers\streams;
 
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -25,11 +26,9 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'title' => $link_title,
             'url' => $link_url,
-            'is_hidden' => false,
         ]);
         $feed->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream = StreamFactory::create([
@@ -61,10 +60,8 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'url' => $link_url,
-            'is_hidden' => false,
         ]);
         $feed->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream = StreamFactory::create([
@@ -89,15 +86,15 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection_1->user_id,
+            'owner_id' => $collection_1->owner_id,
             'is_hidden' => false,
         ]);
         $collection_1->addLinks([$link], by: $user, at: \Minz\Time::now());
@@ -123,10 +120,8 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'title' => $link_title,
-            'is_hidden' => false,
         ]);
         $feed->addLinks([$link], by: null, at: \Minz\Time::ago(2, 'months'));
         $stream = StreamFactory::create([
@@ -147,8 +142,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'title' => $link_title,
             'is_hidden' => true,
         ]);
@@ -172,7 +166,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
             'title' => $link_title,
             'is_hidden' => false,
         ]);
@@ -196,15 +190,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'A report about the ocean',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'A study about the forest',
-            'is_hidden' => false,
         ]);
         $feed_1->addLinks([$link_1], by: null, at: \Minz\Time::now());
         $feed_2->addLinks([$link_2], by: null, at: \Minz\Time::now());
@@ -239,15 +229,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $feed_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'A report about the ocean',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'A study about the forest',
-            'is_hidden' => false,
         ]);
         $feed_1->addLinks([$link_1], by: null, at: \Minz\Time::now());
         $feed_2->addLinks([$link_2], by: null, at: \Minz\Time::now());

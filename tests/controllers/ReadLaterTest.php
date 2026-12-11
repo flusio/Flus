@@ -89,7 +89,7 @@ class ReadLaterTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $url = 'https://flus.fr/carnet/';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
 
@@ -162,7 +162,7 @@ class ReadLaterTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
         ]);
         $user->markAsReadLater($link);

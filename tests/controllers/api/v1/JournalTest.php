@@ -20,10 +20,10 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1], by: $user, at: \Minz\Time::ago(5, 'minutes'));
         $journal->addLinks([$link2], by: $user, at: \Minz\Time::ago(10, 'minutes'));
@@ -45,13 +45,13 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $journal = $user->journal();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => 'My collection',
             'is_public' => true,
         ]);
         $origin = \Minz\Url::absoluteFor('source', ['id' => $collection->id]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'origin' => $origin,
         ]);
         $journal->addLinks([$link], by: $user);
@@ -76,10 +76,10 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $journal = $user->journal();
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1], by: $user, at: \Minz\Time::ago(5, 'minutes'));
         $journal->addLinks([$link2], by: $user, at: \Minz\Time::ago(10, 'minutes'));
@@ -99,16 +99,16 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $user->journal();
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link2 = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $link1->addCollection($collection, by: $other_user);
@@ -129,15 +129,15 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $user->journal();
         $link1 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $link1->addCollection($collection, by: $other_user);

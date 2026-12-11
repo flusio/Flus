@@ -23,7 +23,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/links/{$link->id}/image");
@@ -36,7 +36,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/links/{$link->id}/image");
@@ -48,7 +48,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', '/links/not-an-id/image');
@@ -62,7 +62,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -94,7 +94,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => $previous_image_filename,
         ]);
         $copied_link = models\Link::copy($link, UserFactory::create());
@@ -124,7 +124,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -149,7 +149,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -174,7 +174,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -199,7 +199,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
 
@@ -220,7 +220,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -247,7 +247,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -274,7 +274,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -303,7 +303,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -331,7 +331,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [

@@ -27,7 +27,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */
@@ -54,7 +54,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         /** @var string */
         $public_source_name = $this->fake('words', 3, true);
@@ -68,7 +68,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $private_source = CollectionFactory::create([
             'name' => $private_source_name,
             'is_public' => false,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'publication_frequency_per_year' => 7 * 365,
         ]);
         $stream->addSource($public_source);
@@ -92,7 +92,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         /** @var string */
@@ -117,7 +117,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         /** @var string */
@@ -143,7 +143,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         /** @var string */
@@ -156,7 +156,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $private_source_name = $this->fake('words', 3, true);
         $private_source = CollectionFactory::create([
             'name' => $private_source_name,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $stream->addSource($public_source);
@@ -175,7 +175,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -198,7 +198,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -213,7 +213,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */
@@ -240,7 +240,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         /** @var string */
         $feed_url = $this->fake('url');
@@ -271,7 +271,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */
@@ -306,7 +306,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */
@@ -329,7 +329,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/sources/feeds/new");
@@ -343,7 +343,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/sources/feeds/new");
@@ -366,7 +366,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/sources/feeds/new");
@@ -378,7 +378,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
         $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
@@ -404,7 +404,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $url = 'https://flus.fr/carnet/';
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
@@ -428,7 +428,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
         $feed = FeedFactory::create([
@@ -451,7 +451,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
         $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
@@ -486,7 +486,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
         $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
@@ -504,7 +504,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
         $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
@@ -524,7 +524,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed_url = 'ftp://flus.fr/carnet/feeds/all.atom.xml';
 
@@ -543,7 +543,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         /** @var string */
         $feed_url = $this->fake('url');
@@ -575,7 +575,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -596,7 +596,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -619,7 +619,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -653,7 +653,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/sources/unknown/add", [
@@ -668,7 +668,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -687,11 +687,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
             'is_public' => false,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/sources/{$source->id}/add", [
@@ -706,7 +706,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -728,7 +728,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -749,7 +749,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -769,7 +769,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -802,7 +802,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/sources/unknown/remove", [
@@ -817,7 +817,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -836,7 +836,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -856,7 +856,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'is_public' => true,
@@ -881,7 +881,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -902,7 +902,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -922,7 +922,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -941,7 +941,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -978,7 +978,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -998,7 +998,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1019,7 +1019,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'is_public' => true,
@@ -1046,7 +1046,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1068,10 +1068,10 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $other_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1094,7 +1094,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1114,7 +1114,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1152,7 +1152,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
@@ -1173,7 +1173,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,

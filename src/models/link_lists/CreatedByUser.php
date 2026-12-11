@@ -38,14 +38,4 @@ trait CreatedByUser
         $this->user_id = $user->id;
         $this->memoizeValue('user', $user);
     }
-
-    /**
-     * Set the user who created the list without querying the database.
-     *
-     * @see \App\utils\OriginFormatter::preloadOrigins
-     */
-    public function preloadUser(User $user): void
-    {
-        $this->memoizeValue('user', $user);
-    }
 }

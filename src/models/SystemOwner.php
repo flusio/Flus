@@ -23,6 +23,11 @@ class SystemOwner extends Owner
         $this->type = 'system';
     }
 
+    public function name(): string
+    {
+        return \App\Configuration::$application['brand'];
+    }
+
     public function locale(): string
     {
         return utils\Locale::DEFAULT_LOCALE;

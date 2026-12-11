@@ -21,11 +21,11 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title,
         ]);
@@ -53,14 +53,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $tag = 'foo';
         /** @var string */
         $link_title_with_tag = $this->fakeUnique('words', 3, true);
         $link_with_tag = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title_with_tag,
             'tags' => [$tag => $tag],
@@ -68,7 +68,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title_without_tag = $this->fakeUnique('words', 3, true);
         $link_without_tag = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title_without_tag,
             'tags' => [],

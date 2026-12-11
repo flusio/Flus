@@ -1,7 +1,7 @@
 {% if origin %}
     {% set origin_url = origin | format_origin_url %}
     {% set origin_label = origin | format_origin_label %}
-    {% set origin_user = origin | origin_user %}
+    {% set origin_owner = origin | origin_owner %}
 
     {% if origin_url %}
         {{ t('via <strong><a href="%s">%s</a></strong>', [
@@ -14,11 +14,12 @@
         ]) | raw }}
     {% endif %}
 
-    {% if origin_user %}
+    {% if origin_owner and origin_owner.type == 'user' %}
+        {% set origin_owner_user = origin_owner.user %}
         {{ t('by') }}
-        <a class="username" href="{{ url('profile', { id: origin_user.id }) }}">
-            <img class="avatar avatar--mini" alt="" src="{{ url_avatar(origin_user.avatar_filename) }}">
-            {{- origin_user.username -}}
+        <a class="username" href="{{ url('profile', { id: origin_owner_user.id }) }}">
+            <img class="avatar avatar--mini" alt="" src="{{ url_avatar(origin_owner_user.avatar_filename) }}">
+            {{- origin_owner.name -}}
         </a>
     {% endif %}
 {% endif %}

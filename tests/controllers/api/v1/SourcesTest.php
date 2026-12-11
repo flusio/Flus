@@ -15,7 +15,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'is_public' => true,
@@ -49,7 +49,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'is_public' => true,
@@ -67,7 +67,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'is_public' => false,
@@ -85,7 +85,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'is_public' => false,

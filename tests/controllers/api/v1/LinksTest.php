@@ -19,14 +19,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->freeze();
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
@@ -49,11 +49,11 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link1);
 
@@ -72,11 +72,11 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsReadLater($link1);
 
@@ -94,14 +94,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->freeze();
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
@@ -122,15 +122,15 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $other_user, at: \Minz\Time::ago(5, 'minutes'));
@@ -150,15 +150,15 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $public_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link->addCollections([$public_collection, $private_collection], by: $other_user);
@@ -175,14 +175,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
@@ -200,14 +200,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
@@ -226,15 +226,15 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $other_user, at: \Minz\Time::ago(5, 'minutes'));
@@ -252,14 +252,14 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link1->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
@@ -277,7 +277,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => false,
         ]);
 
@@ -292,16 +292,16 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $owned_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $shared_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $shared_collection->shareWith($user, 'write');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link->addCollections([$owned_collection, $shared_collection], by: $user);
@@ -323,15 +323,15 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $public_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link->addCollections([$public_collection, $private_collection], by: $other_user);
@@ -347,7 +347,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => false,
         ]);
 
@@ -363,7 +363,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => true,
         ]);
 
@@ -379,7 +379,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
 
@@ -403,7 +403,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $old_origin_is_public = false;
         $new_origin_is_public = true;
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
             'origin' => $old_origin,
@@ -434,7 +434,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $new_title = '';
         $new_reading_time = 42;
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
         ]);
@@ -463,7 +463,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $new_title = 'The link';
         $new_reading_time = 42;
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
         ]);
@@ -490,7 +490,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $new_title = 'The link';
         $new_reading_time = 42;
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
         ]);
@@ -517,7 +517,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $new_title = 'The link';
         $new_reading_time = 42;
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
         ]);
@@ -540,7 +540,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}");
@@ -553,7 +553,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}");
@@ -569,7 +569,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', '/api/v1/links/not-an-id');
@@ -585,7 +585,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}");

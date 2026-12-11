@@ -23,8 +23,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         /** @var string */
         $content = $this->fake('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $content,
         ]);
 
@@ -69,8 +73,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         /** @var string */
         $content = $this->fake('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
             'content' => $content,
         ]);
 
@@ -86,8 +94,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $old_content = $this->fakeUnique('sentence');
         /** @var string */
         $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -105,6 +117,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo' => 'foo'],
         ]);
         $old_content = '#foo';
@@ -179,8 +192,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $old_content = $this->fakeUnique('sentence');
         /** @var string */
         $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -200,8 +217,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $old_content = $this->fakeUnique('sentence');
         $new_content = '';
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -223,8 +244,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $old_content = $this->fakeUnique('sentence');
         /** @var string */
         $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -242,8 +267,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     public function testDeleteDeletesNoteAndRedirects(): void
     {
         $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
         ]);
 
         $response = $this->appRun('POST', "/notes/{$note->id}/delete", [
@@ -258,6 +287,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
             'tags' => ['foo'],
         ]);
         $note = NoteFactory::create([
@@ -295,8 +325,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $other_user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
         ]);
 
         $response = $this->appRun('POST', "/notes/{$note->id}/delete", [
@@ -310,8 +344,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfCsrfIsInvalid(): void
     {
         $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
         ]);
 
         $response = $this->appRun('POST', "/notes/{$note->id}/delete", [

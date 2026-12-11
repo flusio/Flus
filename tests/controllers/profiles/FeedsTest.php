@@ -21,11 +21,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_url = $this->fake('url');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title,
             'url' => $link_url,
@@ -55,11 +55,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_url = $this->fake('url');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'url' => $link_url,
         ]);
@@ -84,11 +84,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
             'title' => $link_title,
         ]);
@@ -106,11 +106,11 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title,
         ]);
@@ -128,7 +128,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
             'title' => $link_title,
         ]);

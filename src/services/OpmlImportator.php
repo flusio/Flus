@@ -60,10 +60,10 @@ class OpmlImportator
 
                 $stream = models\Stream::findOrCreateBy([
                     'name' => $stream_name,
-                    'user_id' => $user->id,
+                    'owner_id' => $user->owner()->id,
                 ], [
                     'id' => \Minz\Random::timebased(),
-                    'owner_id' => $user->owner()->id,
+                    'user_id' => $user->id,
                 ]);
 
                 $stream_id = $stream->id;
@@ -99,7 +99,7 @@ class OpmlImportator
 
         // Now, create the associated streams. Streams depend on
         // follows, so we get them from the database.
-        $follows = models\Follow::listBy(['user_id' => $user->id]);
+        $follows = models\Follow::listBy(['owner_id' => $user->owner()->id]);
         $follows_by_collection_ids = array_column($follows, null, 'collection_id');
 
         $streams_to_follows_to_create = [];

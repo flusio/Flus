@@ -22,13 +22,13 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
-        $owner = UserFactory::create([
+        $user = UserFactory::create([
             'username' => 'Alix',
         ]);
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'name' => $collection_name,
         ]);
         $collection->resetOpenInvitation();
@@ -46,13 +46,13 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
-        $owner = UserFactory::create([
+        $user = UserFactory::create([
             'username' => 'Alix',
         ]);
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
         $stream->resetOpenInvitation();
@@ -65,9 +65,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
 
     public function testShowProposesToLogInOrRegisterIfNotConnected(): void
     {
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -85,9 +85,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'created_at' => \Minz\Time::now(),
             'validated_at' => null,
         ]);
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -101,9 +101,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testShowTellsIfTheUserAlreadyHasAccess(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
         $collection->resetOpenInvitation();
@@ -119,7 +119,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -132,11 +132,11 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testShowFailsIfTokenIsInvalid(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'name' => $collection_name,
         ]);
         $collection->resetOpenInvitation();
@@ -156,11 +156,11 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $collection_name,
         ]);
         $collection->resetOpenInvitation();
@@ -182,11 +182,11 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $stream_name,
         ]);
         $stream->resetOpenInvitation();
@@ -204,9 +204,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
 
     public function testJoinRedirectsToLoginIfNotConnected(): void
     {
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -226,9 +226,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'created_at' => \Minz\Time::now(),
             'validated_at' => null,
         ]);
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -245,9 +245,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testJoinFailsIfUserAlreadyHasAccess(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'write');
         $collection->resetOpenInvitation();
@@ -264,9 +264,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testJoinFailsIfLinkIsDisabled(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
         $token = $collection->open_invitation_token;
@@ -284,9 +284,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testJoinFailsIfCsrfIsInvalid(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 

@@ -25,7 +25,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
 
@@ -57,7 +57,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
@@ -87,7 +87,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -105,7 +105,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
 
@@ -122,7 +122,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         InvitationFactory::invite($user, 'alix@example.org', to: $stream);
 
@@ -142,7 +142,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -164,7 +164,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => null,
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/invitations", [
@@ -182,7 +182,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
         $previous_token = $invitation->token;
@@ -203,10 +203,10 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $other_stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_stream);
         $previous_token = $invitation->token;
@@ -225,7 +225,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
         $previous_token = $invitation->token;
@@ -245,7 +245,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
         $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $stream);
@@ -268,7 +268,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => null,
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
         $previous_token = $invitation->token;
@@ -289,7 +289,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
         $previous_token = $invitation->token;
@@ -310,7 +310,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
 
@@ -327,7 +327,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
         $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $stream);
@@ -344,7 +344,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
 
@@ -361,10 +361,10 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $other_stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $other_stream);
 
@@ -380,7 +380,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($user, 'alix@example.org', to: $stream);
 

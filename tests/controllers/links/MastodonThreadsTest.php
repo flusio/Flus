@@ -34,7 +34,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -51,7 +51,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = 'This is the content of my note';
         NoteFactory::create([
@@ -80,7 +80,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => false,
         ]);
         MastodonAccountFactory::create([
@@ -107,7 +107,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -136,7 +136,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => true,
         ]);
         MastodonAccountFactory::create([
@@ -153,7 +153,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -193,7 +193,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => false,
         ]);
         MastodonAccountFactory::create([
@@ -230,7 +230,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -257,7 +257,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -284,7 +284,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -337,7 +337,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => true,
         ]);
         MastodonAccountFactory::create([
@@ -365,7 +365,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -382,7 +382,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
@@ -415,7 +415,7 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'is_hidden' => true,
         ]);
         MastodonAccountFactory::create([

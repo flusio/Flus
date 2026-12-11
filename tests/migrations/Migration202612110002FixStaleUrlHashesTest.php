@@ -4,6 +4,7 @@ namespace App\migrations;
 
 use App\models;
 use App\utils;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\UserFactory;
 
@@ -21,8 +22,7 @@ class Migration202612110002FixStaleUrlHashesTest extends \PHPUnit\Framework\Test
             'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
-        $feed_link = LinkFactory::create([
-            'owner_id' => models\SystemOwner::get()->id,
+        $feed_link = FeedLinkFactory::create([
             'url' => $new_url,
         ]);
         models\UrlStatus::markAsReadLater($user, $link->reload());

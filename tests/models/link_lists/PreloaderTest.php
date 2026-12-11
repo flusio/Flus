@@ -21,11 +21,11 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
 
     public function testPublishersPreloadsTheOwnerAndTheWriters(): void
     {
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $writer = UserFactory::create();
         $reader = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($writer, 'write');
         $collection->shareWith($reader, 'read');
@@ -38,8 +38,8 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
 
         // The reader is not a publisher, and the owner comes first.
         $this->assertSame(2, count($publishers));
-        $this->assertSame($owner->id, $publishers[0]->id);
-        $this->assertSame($writer->id, $publishers[1]->id);
+        $this->assertSame($user->owner()->id, $publishers[0]->id);
+        $this->assertSame($writer->owner()->id, $publishers[1]->id);
     }
 
     public function testPublishersPreloadsNothingForAFeed(): void
@@ -58,10 +58,10 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $feed = FeedFactory::create();
         $user->follow($feed);
         $stream_1 = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream_2 = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream_1->addSource($feed);
         $stream_2->addSource($feed);
@@ -93,7 +93,7 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $user->follow($feed);
         $other_user->follow($feed);
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->addSource($feed);
 

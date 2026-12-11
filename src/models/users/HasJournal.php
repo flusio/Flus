@@ -25,6 +25,6 @@ trait HasJournal
      */
     public function isOwningJournal(Journal $journal): bool
     {
-        return $journal->user_id === $this->id;
+        return $journal->owner_id === $this->owner()->id;
     }
 }

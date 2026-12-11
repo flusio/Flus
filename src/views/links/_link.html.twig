@@ -22,7 +22,7 @@
 
 {% set tag_filter_mode = tag_filter_mode ?? 'profile filter' %}
 
-{% set is_current_user_owner = app.user and app.user.id === link.user_id %}
+{% set can_update_link = can(app.user, 'update', link) %}
 {% set is_inaccessible = link.isInaccessible %}
 {% set trackers_detected = link.trackersDetected %}
 
@@ -62,7 +62,7 @@
     {% if display_published_at or is_inaccessible or trackers_detected or display_hidden %}
         <div class="link__meta cols cols--gap-smaller cols--baseline cols--always">
             {% if is_inaccessible or trackers_detected %}
-                {% if is_current_user_owner %}
+                {% if can_update_link %}
                     <button
                         class="badge badge--warning button--small"
                         data-controller="modal-opener"

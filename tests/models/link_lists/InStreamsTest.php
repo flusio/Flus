@@ -15,13 +15,13 @@ class InStreamsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $public_collection = CollectionFactory::create([
             'is_public' => true,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $stream->addSource($public_collection);
@@ -38,13 +38,13 @@ class InStreamsTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $public_collection = CollectionFactory::create([
             'is_public' => true,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $stream->addSource($public_collection);
@@ -62,10 +62,10 @@ class InStreamsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $stream->addSource($private_collection);

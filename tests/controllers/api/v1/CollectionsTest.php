@@ -20,13 +20,13 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
             'name' => 'My group',
         ]);
         $collection1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My favourites',
             'description' => 'My favourite links',
             'is_public' => true,
         ]);
         $collection2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'group_id' => $group->id,
@@ -46,13 +46,13 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My favourites',
             'description' => 'My favourite links',
             'is_public' => true,
         ]);
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My shares',
             'description' => 'My shared links',
             'is_public' => false,
@@ -172,7 +172,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -202,7 +202,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -236,7 +236,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -270,7 +270,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -302,7 +302,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -334,7 +334,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_description = 'The description';
         $new_is_public = false;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_is_public,
@@ -360,7 +360,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/collections/{$collection->id}");
@@ -373,7 +373,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/collections/{$collection->id}");
@@ -389,7 +389,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/collections/not-an-id");
@@ -405,7 +405,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->apiRun('PATCH', "/api/v1/collections/{$collection->id}");

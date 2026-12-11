@@ -4,6 +4,7 @@ namespace App\migrations;
 
 use App\models;
 use tests\factories\CollectionFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -19,9 +20,7 @@ class Migration202612110001FillOwnerIdsTest extends \PHPUnit\Framework\TestCase
         $link = LinkFactory::create([
             'owner_id' => $user->owner()->id,
         ]);
-        $feed_link = LinkFactory::create([
-            'owner_id' => models\SystemOwner::get()->id,
-        ]);
+        $feed_link = FeedLinkFactory::create();
         $collection = CollectionFactory::create([
             'owner_id' => $user->owner()->id,
         ]);

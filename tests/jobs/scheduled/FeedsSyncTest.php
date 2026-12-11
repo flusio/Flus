@@ -5,8 +5,8 @@ namespace App\jobs\scheduled;
 use App\http;
 use App\models;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\FetchLogFactory;
-use tests\factories\LinkFactory;
 use tests\factories\UserFactory;
 
 class FeedsSyncTest extends \PHPUnit\Framework\TestCase
@@ -334,9 +334,8 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         $link_url = 'https://flus.fr/carnet/nouveautes-mars-2021.html';
         $link_entry_id = 'urn:uuid:027e66f5-8137-5040-919d-6377c478ae9d';
         $link_published = '2021-03-30T09:26:00+00:00';
-        $original_link = LinkFactory::create([
+        $original_link = FeedLinkFactory::create([
             'url' => $link_url,
-            'user_id' => null,
             'feed_entry_id' => null,
             'created_at' => \Minz\Time::now(),
         ]);
@@ -561,9 +560,8 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         $link_url = 'https://flus.fr/carnet/nouveautes-mars-2021.html';
         $link_entry_id = 'urn:uuid:027e66f5-8137-5040-919d-6377c478ae9d';
         $link_published = '2021-03-30T09:26:00+00:00';
-        $link = LinkFactory::create([
+        $link = FeedLinkFactory::create([
             'url' => $link_url,
-            'user_id' => null,
             'feed_entry_id' => null,
             'created_at' => \Minz\Time::now(),
         ]);
@@ -676,9 +674,8 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         ]);
         // Only the newest entry is in the collection: the oldest one has been
         // deleted by the Cleaner.
-        $link = LinkFactory::create([
+        $link = FeedLinkFactory::create([
             'url' => 'https://flus.fr/carnet/nouveautes-mars-2021.html',
-            'user_id' => null,
         ]);
         $feed->addLinks([$link], by: null);
         UserFactory::create()->follow($feed);
@@ -949,8 +946,7 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
             'feed_url' => $feed_url,
             'feed_fetched_next_at' => \Minz\Time::now(),
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'url' => $old_url,
             'feed_entry_id' => $entry_id,
         ]);

@@ -23,7 +23,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('text', 50);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
 
@@ -43,7 +43,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'username' => $username,
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -56,7 +56,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
@@ -69,7 +69,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', '/streams/not-an-id/shares');
@@ -82,7 +82,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/shares");
@@ -95,7 +95,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
 
@@ -109,7 +109,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -127,7 +127,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -145,7 +145,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -164,7 +164,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($yet_another_user);
 
@@ -182,7 +182,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -202,7 +202,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->shareWith($other_user);
 
@@ -224,7 +224,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $name,
             'is_public' => false,
         ]);
@@ -245,7 +245,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $stream->shareWith($user);
@@ -263,7 +263,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
 
@@ -280,7 +280,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
 
@@ -297,7 +297,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -312,7 +312,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/streams/{$stream->id}/leave", [
@@ -327,7 +327,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
 

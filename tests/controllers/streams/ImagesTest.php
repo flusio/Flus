@@ -24,7 +24,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
 
@@ -39,7 +39,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/image");
@@ -61,7 +61,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/streams/{$stream->id}/image");
@@ -75,7 +75,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -102,7 +102,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -128,7 +128,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -153,7 +153,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -177,7 +177,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
 

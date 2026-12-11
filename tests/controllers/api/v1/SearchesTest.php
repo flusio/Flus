@@ -49,7 +49,7 @@ class SearchesTest extends \PHPUnit\Framework\TestCase
         $reading_time = 42;
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
             'title' => $title,
             'reading_time' => $reading_time,

@@ -19,7 +19,7 @@ class StreamsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
             'name' => $stream_name,
         ]);
@@ -37,7 +37,7 @@ class StreamsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
             'name' => $stream_name,
         ]);

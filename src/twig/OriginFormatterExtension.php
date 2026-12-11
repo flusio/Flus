@@ -25,10 +25,10 @@ class OriginFormatterExtension
         return self::getFormatter()->labelFromOrigin($origin);
     }
 
-    #[AsTwigFilter('origin_user')]
-    public static function originUser(string $origin): ?models\User
+    #[AsTwigFilter('origin_owner')]
+    public static function originOwner(string $origin): ?models\Owner
     {
-        return self::getFormatter()->userFromOrigin($origin);
+        return self::getFormatter()->ownerFromOrigin($origin);
     }
 
     private static function getFormatter(): utils\OriginFormatter

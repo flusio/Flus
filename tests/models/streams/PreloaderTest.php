@@ -2,8 +2,9 @@
 
 namespace App\models\streams;
 
+use App\models;
 use tests\factories\FeedFactory;
-use tests\factories\LinkFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -22,15 +23,12 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: \Minz\Time::now());
         $stream->addSource($source);
 

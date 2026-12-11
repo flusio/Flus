@@ -105,7 +105,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         $feed_site_url = $this->fake('url');
         $stream = StreamFactory::create([
             'name' => $stream_name,
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_1 = CollectionFactory::create([
             'name' => 'A collection',
@@ -188,11 +188,11 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         $feed_url = $this->fake('url');
         $stream_1 = StreamFactory::create([
             'name' => 'A stream',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream_2 = StreamFactory::create([
             'name' => 'B stream',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $feed = FeedFactory::create([
             'is_public' => true,
@@ -227,7 +227,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $link_url,
         ]);
         $user->markAsReadLater($link);
@@ -251,7 +251,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         /** @var \DateTimeImmutable */
         $published_at = $this->fake('dateTime');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $link_url,
         ]);
         $journal->addLinks([$link], by: $user, at: $published_at);
@@ -275,7 +275,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $link_url,
         ]);
         $user->markAsRead($link);
@@ -301,7 +301,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $feed_url = $this->fake('url');
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
             'description' => $stream_description,
             'is_public' => true,
@@ -378,14 +378,14 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
             'name' => $group_name,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $collection_name,
             'description' => $collection_description,
             'is_public' => true,
             'group_id' => $group->id,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $link_url,
             'is_hidden' => true,
         ]);
@@ -424,7 +424,7 @@ class DataExporterTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $note_content = $this->fake('paragraph');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $link_url,
             'is_hidden' => true,
         ]);

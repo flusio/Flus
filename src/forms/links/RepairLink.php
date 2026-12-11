@@ -57,7 +57,7 @@ class RepairLink extends BaseForm
         }
 
         $url_is_already_owned = models\Link::existsBy([
-            'user_id' => $link->user_id,
+            'owner_id' => $link->owner_id,
             'url_hash' => utils\Belt::hashUrl($this->url),
         ]);
 

@@ -19,9 +19,9 @@
 
         <p class="text--big">
             {% if resource_type == 'collection' %}
-                {{ t('%s invites you to access the collection “%s”.', [resource.user.username, resource.name]) }}
+                {{ t('%s invites you to access the collection “%s”.', [resource.owner.name, resource.name]) }}
             {% else %}
-                {{ t('%s invites you to access the stream “%s”.', [resource.user.username, resource.name]) }}
+                {{ t('%s invites you to access the stream “%s”.', [resource.owner.name, resource.name]) }}
             {% endif %}
         </p>
 

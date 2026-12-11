@@ -15,7 +15,7 @@ class PublishingTest extends \PHPUnit\Framework\TestCase
     {
         $collection = CollectionFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $collection->addLinks([$link], by: $collection->user(), at: \Minz\Time::ago(11, 'months'));
 
@@ -28,22 +28,22 @@ class PublishingTest extends \PHPUnit\Framework\TestCase
     {
         $collection = CollectionFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $link_4 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $link_5 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $link_6 = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $collection->addLinks([$link_1], by: $collection->user(), at: \Minz\Time::ago(1, 'month'));
         $collection->addLinks([$link_2], by: $collection->user(), at: \Minz\Time::ago(2, 'months'));
@@ -61,7 +61,7 @@ class PublishingTest extends \PHPUnit\Framework\TestCase
     {
         $collection = CollectionFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $collection->addLinks([$link], by: $collection->user(), at: \Minz\Time::now());
 
@@ -83,7 +83,7 @@ class PublishingTest extends \PHPUnit\Framework\TestCase
     {
         $collection = CollectionFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
         ]);
         $collection->addLinks([$link], by: $collection->user(), at: \Minz\Time::ago(13, 'months'));
 

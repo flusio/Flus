@@ -23,7 +23,7 @@ trait HasStreams
      */
     public function isOwningStream(Stream $stream): bool
     {
-        return $stream->user_id === $this->id;
+        return $stream->owner_id === $this->owner()->id;
     }
 
     /**

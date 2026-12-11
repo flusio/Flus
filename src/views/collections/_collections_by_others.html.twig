@@ -2,15 +2,14 @@
     {% for collection in collections %}
         {% set other_link = collection.linkNotOwnedByUrl(app.user, link.url_hash) %}
         {% set link_user = other_link.user %}
-        {% set collection_user = collection.user %}
-        {% if link_user and collection_user %}
+        {% if link_user %}
             <li class="list__item" data-link-id="{{ other_link.id }}">
                 <img class="avatar" src="{{ url_avatar(link_user.avatar_filename) }}" alt="">
 
-                {% if collection_user.id === app.user.id %}
+                {% if app.user.isOwningCollection(collection) %}
                     {{ t('<strong>%s</strong> added this link to <strong>%s</strong>.', [link_user.username | escape, collection.nameByUser(app.user) | escape]) | raw }}
                 {% else %}
-                    {{ t('<strong>%s</strong> added this link to <strong>%s</strong> (shared by %s).', [link_user.username | escape, collection.nameByUser(app.user) | escape, collection_user.username | escape]) | raw }}
+                    {{ t('<strong>%s</strong> added this link to <strong>%s</strong> (shared by %s).', [link_user.username | escape, collection.nameByUser(app.user) | escape, collection.owner.name | escape]) | raw }}
                 {% endif %}
             </li>
         {% endif %}

@@ -2,6 +2,7 @@
 
 namespace App\models\links;
 
+use App\models\SystemOwner;
 use App\models\User;
 use App\utils\Belt;
 use Minz\Database;
@@ -26,7 +27,7 @@ trait AddedByUser
      * Return a link with the given URL owned by the user. Any matching link
      * that already exists in the database is returned.
      *
-     * If no users are passed, the method looks for a link without any user.
+     * If no users are passed, the method looks for a link of the system owner.
      *
      * The URL is sanitized before being searched, so you don't have to do it
      * yourself.
@@ -34,10 +35,10 @@ trait AddedByUser
     public static function findOrBuildByUrl(string $url, ?User $user = null): self
     {
         $url = \SpiderBits\Url::sanitize($url);
-        $user_id = $user?->id;
+        $owner_id = $user ? $user->owner()->id : SystemOwner::ID;
 
         $link = self::findBy([
-            'user_id' => $user_id,
+            'owner_id' => $owner_id,
             'url_hash' => Belt::hashUrl($url),
         ]);
 
@@ -146,7 +147,7 @@ trait AddedByUser
         $options = array_merge($default_options, $options);
 
         $parameters = [
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
             ':offset' => $options['offset'],
         ];
 
@@ -164,7 +165,7 @@ trait AddedByUser
                 INNER JOIN collections c
                 ON lc.collection_id = c.id
                 AND c.is_public = true
-                AND c.user_id = :user_id
+                AND c.owner_id = :owner_id
             SQL;
 
             $published_at_clause = 'MAX(lc.created_at) AS published_at';
@@ -189,7 +190,7 @@ trait AddedByUser
 
             {$join_clause}
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
 
             {$visibility_clause}
             {$tag_clause}
@@ -233,7 +234,7 @@ trait AddedByUser
         $options = array_merge($default_options, $options);
 
         $parameters = [
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
         ];
 
         $visibility_clause = '';
@@ -247,7 +248,7 @@ trait AddedByUser
                 INNER JOIN collections c
                 ON lc.collection_id = c.id
                 AND c.is_public = true
-                AND c.user_id = :user_id
+                AND c.owner_id = :owner_id
             SQL;
         }
 
@@ -263,7 +264,7 @@ trait AddedByUser
 
             {$join_clause}
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
 
             {$visibility_clause}
             {$tag_clause}
@@ -292,7 +293,7 @@ trait AddedByUser
             -- Select the links with the same URL but not owned by the current
             -- user, and not the current link.
             WHERE l.url_hash = :url_hash
-            AND l.user_id IS DISTINCT FROM :user_id
+            AND l.owner_id != :owner_id
             AND l.id != :link_id
 
             AND EXISTS (
@@ -302,7 +303,7 @@ trait AddedByUser
                 WHERE lc.link_id = l.id
                 AND lc.collection_id IN (
                     -- ... owned by the user...
-                    SELECT c.id FROM collections c WHERE c.user_id = :user_id
+                    SELECT c.id FROM collections c WHERE c.owner_id = :owner_id
                     UNION
                     -- ... or shared with the user.
                     SELECT cs.collection_id FROM collection_shares cs WHERE cs.user_id = :user_id
@@ -321,6 +322,7 @@ trait AddedByUser
         $statement->execute([
             ':url_hash' => $link->url_hash,
             ':link_id' => $link->id,
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
         ]);
 
@@ -372,14 +374,14 @@ trait AddedByUser
             $hashes_where_statement = implode(', ', $hashes_as_question_marks);
 
             $parameters = $chunk_url_hashes;
-            $parameters[] = $user->id;
+            $parameters[] = $user->owner()->id;
 
             $sql = <<<SQL
                 SELECT l.url_hash, COUNT(*) AS number_collections
                 FROM collections c, links_to_collections lc, links l
 
                 WHERE l.url_hash IN ({$hashes_where_statement})
-                AND l.user_id = ?
+                AND l.owner_id = ?
 
                 AND lc.link_id = l.id
                 AND lc.collection_id = c.id
@@ -413,7 +415,7 @@ trait AddedByUser
             FROM links l, notes n
 
             WHERE l.id = n.link_id
-            AND l.user_id = :user_id
+            AND l.owner_id = :owner_id
 
             ORDER BY l.created_at DESC, l.id
         SQL;
@@ -421,7 +423,7 @@ trait AddedByUser
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
@@ -445,7 +447,7 @@ trait AddedByUser
 
         foreach (array_chunk($url_hashes, $chunk_size) as $chunk_url_hashes) {
             $links = self::listBy([
-                'user_id' => $user->id,
+                'owner_id' => $user->owner()->id,
                 'url_hash' => $chunk_url_hashes,
             ]);
 

@@ -21,12 +21,12 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
             'name' => $collection_name,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link->addCollection($collection, by: $user);
@@ -55,12 +55,12 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
             'name' => $collection_name,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $link->addCollection($collection, by: $user);
@@ -76,19 +76,19 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $visible_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $hidden_link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $hidden_link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         // Don't sync the publication frequency, or it would display "3 links
@@ -110,21 +110,21 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     public function testShowDoesNotCountHiddenLinksForOtherUsers(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $visible_link = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $hidden_link1 = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $hidden_link2 = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         // Don't sync the publication frequency, or it would display "3 links
@@ -132,11 +132,11 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         // ambiguous.
         $collection->addLinks(
             [$visible_link, $hidden_link1, $hidden_link2],
-            by: $owner,
+            by: $user,
             sync_publication_frequency: false,
         );
 
-        $response = $this->appRun('GET', "/p/{$owner->id}/collections");
+        $response = $this->appRun('GET', "/p/{$user->id}/collections");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, '1 link');
@@ -146,21 +146,21 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     public function testShowCountsHiddenLinksForUsersTheCollectionIsSharedWith(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $visible_link = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $hidden_link1 = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
         $hidden_link2 = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
         // Don't sync the publication frequency, or it would display "3 links
@@ -168,12 +168,12 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         // ambiguous.
         $collection->addLinks(
             [$visible_link, $hidden_link1, $hidden_link2],
-            by: $owner,
+            by: $other_user,
             sync_publication_frequency: false,
         );
         $collection->shareWith($user, 'read');
 
-        $response = $this->appRun('GET', "/p/{$owner->id}/collections");
+        $response = $this->appRun('GET', "/p/{$other_user->id}/collections");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, '3 links');
@@ -183,19 +183,19 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $visible_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $hidden_link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $hidden_link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         // Don't sync the publication frequency, or it would display "3 links
@@ -219,12 +219,12 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
             'name' => $collection_name,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link->addCollection($collection, by: $user);

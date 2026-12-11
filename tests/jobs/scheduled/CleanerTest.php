@@ -6,6 +6,7 @@ use App\http;
 use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\FetchErrorFactory;
 use tests\factories\FetchLogFactory;
 use tests\factories\LinkFactory;
@@ -469,9 +470,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         /** @var int */
         $days = $this->fake('numberBetween', 8, 100);
         $created_at = \Minz\Time::ago($days, 'days');
-        $link = LinkFactory::create([
+        $link = FeedLinkFactory::create([
             'created_at' => $created_at,
-            'user_id' => null,
         ]);
 
         $cleaner_job->perform();
@@ -488,9 +488,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         /** @var int */
         $days = $this->fake('numberBetween', 8, 100);
         $created_at = \Minz\Time::ago($days, 'days');
-        $link = LinkFactory::create([
+        $link = FeedLinkFactory::create([
             'created_at' => $created_at,
-            'user_id' => null,
         ]);
         $feed = FeedFactory::create();
         $feed->addLinks([$link], by: null);
@@ -512,9 +511,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         /** @var int */
         $days = $this->fake('numberBetween', 0, 7);
         $created_at = \Minz\Time::ago($days, 'days');
-        $link = LinkFactory::create([
+        $link = FeedLinkFactory::create([
             'created_at' => $created_at,
-            'user_id' => null,
         ]);
 
         $cleaner_job->perform();
@@ -534,7 +532,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $created_at = \Minz\Time::ago($days, 'days');
         $link = LinkFactory::create([
             'created_at' => $created_at,
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $cleaner_job->perform();
@@ -551,12 +549,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $cleaner_job = new Cleaner();
         $published_at_1 = \Minz\Time::ago(1, 'months');
         $published_at_2 = \Minz\Time::ago(2, 'months');
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $feed = FeedFactory::create();
         $feed->addLinks([$link_1], by: null, at: $published_at_1);
         $feed->addLinks([$link_2], by: null, at: $published_at_2);
@@ -581,9 +575,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         /** @var int */
         $months = $this->fake('numberBetween', 7, 100);
         $published_at = \Minz\Time::ago($months, 'months');
-        $link = LinkFactory::create([
-            'user_id' => null,
-        ]);
+        $link = FeedLinkFactory::create();
         $feed = FeedFactory::create();
         $feed->addLinks([$link], by: null, at: $published_at);
         // follow the feed, otherwise the cleaner may delete it
@@ -605,12 +597,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $cleaner_job = new Cleaner();
         $published_at_1 = \Minz\Time::ago(1, 'months');
         $published_at_2 = \Minz\Time::ago(2, 'months');
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $feed = FeedFactory::create();
         $feed->addLinks([$link_1], by: null, at: $published_at_1);
         $feed->addLinks([$link_2], by: null, at: $published_at_2);
@@ -633,9 +621,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         /** @var int */
         $months = $this->fake('numberBetween', 0, 6);
         $published_at = \Minz\Time::ago($months, 'months');
-        $link = LinkFactory::create([
-            'user_id' => null,
-        ]);
+        $link = FeedLinkFactory::create();
         $feed = FeedFactory::create();
         $feed->addLinks([$link], by: null, at: $published_at);
         // follow the feed, otherwise the cleaner may delete it
@@ -660,15 +646,9 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $months = $this->fake('numberBetween', 7, 100);
         $published_at_old = \Minz\Time::ago($months, 'months');
         $published_at_older = \Minz\Time::ago($months + 1, 'months');
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $feed_1 = FeedFactory::create();
         $feed_2 = FeedFactory::create();
         $feed_1->addLinks([$link_1], by: null, at: $published_at_older);

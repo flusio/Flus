@@ -52,7 +52,7 @@ class LinkListsAccess
         $sql = <<<SQL
             (
                 {$alias}.is_public = true
-                OR {$alias}.user_id = :access_user_id
+                OR {$alias}.owner_id = :access_owner_id
                 OR EXISTS (
                     SELECT 1 FROM collection_shares access_cs
                     WHERE access_cs.user_id = :access_user_id
@@ -61,7 +61,10 @@ class LinkListsAccess
             )
         SQL;
 
-        return [$sql, [':access_user_id' => $user->id]];
+        return [$sql, [
+            ':access_owner_id' => $user->owner()->id,
+            ':access_user_id' => $user->id,
+        ]];
     }
 
     public static function canViewHiddenLinks(?models\User $user, models\LinkList $link_list): bool

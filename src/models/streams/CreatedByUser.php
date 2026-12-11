@@ -55,7 +55,7 @@ trait CreatedByUser
     {
         $is_private = $options['is_private'] ?? true;
 
-        $criteria = ['user_id' => $user->id];
+        $criteria = ['owner_id' => $user->owner()->id];
 
         if (!$is_private) {
             $criteria['is_public'] = true;

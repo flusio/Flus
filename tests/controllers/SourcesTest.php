@@ -79,7 +79,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $collection_name,
             'is_public' => false,
         ]);
@@ -111,7 +111,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $other_user = UserFactory::create();
@@ -129,7 +129,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
             // The collections are listed as well: contrary to the feeds, they
             // display their publishers.
             $collection = CollectionFactory::create([
-                'user_id' => $other_user->id,
+                'owner_id' => $other_user->owner()->id,
                 'is_public' => true,
             ]);
             $user->follow($collection);
@@ -185,12 +185,12 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'description' => '**foo bar**',
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
         ]);
         $collection->addLinks([$link], by: $user);
@@ -207,11 +207,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->addLinks([$link], by: $user);
         NoteFactory::create([
@@ -261,11 +261,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
             'is_hidden' => false,
         ]);
@@ -281,19 +281,19 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     public function testShowRendersCorrectlyIfPublicAndDoesNotOwnTheLink(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
             'is_hidden' => false,
         ]);
-        $collection->addLinks([$link], by: $owner);
+        $collection->addLinks([$link], by: $user);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}");
 
@@ -309,11 +309,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'title' => $link_title,
         ]);
         $collection->addLinks([$link], by: $other_user);
@@ -337,11 +337,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'title' => $link_title,
         ]);
         $collection->addLinks([$link], by: $other_user);
@@ -364,11 +364,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
             'is_hidden' => true,
         ]);
@@ -383,7 +383,7 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -398,11 +398,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $link_title = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'title' => $link_title,
         ]);
         $collection->addLinks([$link], by: $user);
@@ -428,11 +428,11 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->addLinks([$link], by: $other_user);
 

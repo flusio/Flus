@@ -14,8 +14,6 @@
 
         <div class="flow flow--small">
             <p class="text--oneline">
-                {% set by = t('By %s', [collection.user.username]) %}
-
                 {% if display_number_links %}
                     {% set count_links = collection.countLinksByUser(app.user) %}
 
@@ -27,7 +25,7 @@
                 {% endif %}
 
                 {% if display_by %}
-                    <span class="text--ellipsis">{{ by }}</span>
+                    <span class="text--ellipsis">{{ t('By %s', [collection.owner.name]) }}</span>
                 {% endif %}
 
                 {% if display_by and display_number_links %}

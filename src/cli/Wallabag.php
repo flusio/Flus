@@ -86,11 +86,11 @@ class Wallabag
     {
         $wallabag_collection = models\Collection::findOrCreateBy([
             'name' => _('wallabag links'),
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ], [
             'id' => \Minz\Random::timebased(),
+            'user_id' => $user->id,
             'description' => _('All your links imported from wallabag.'),
-            'owner_id' => $user->owner()->id,
         ]);
 
         // This will be used to check if URL has already been added by the user

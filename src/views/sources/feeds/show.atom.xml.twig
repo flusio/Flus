@@ -11,10 +11,9 @@
     <link href="{{ url_full('source feed', { id: source.id }) }}" rel="self" type="application/atom+xml" />
 
     <id>{{ source.tagUri }}</id>
-    {% set source_user = source.user %}
-    {% if source_user %}
+    {% if not source.isFeed %}
         <author>
-            <name>{{ source_user.username }}</name>
+            <name>{{ source.owner.name }}</name>
         </author>
     {% endif %}
     <generator>{{ app.user_agent }}</generator>

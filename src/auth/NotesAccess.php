@@ -12,11 +12,11 @@ class NotesAccess
 {
     public static function canUpdate(?models\User $user, models\Note $note): bool
     {
-        return $user && $user->id === $note->user_id;
+        return LinksAccess::canUpdate($user, $note->link());
     }
 
     public static function canDelete(?models\User $user, models\Note $note): bool
     {
-        return $user && $user->id === $note->user_id;
+        return LinksAccess::canUpdate($user, $note->link());
     }
 }

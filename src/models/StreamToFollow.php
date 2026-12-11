@@ -41,13 +41,13 @@ class StreamToFollow
             FROM streams_to_follows sf, followed_collections fc
 
             WHERE sf.follow_id = fc.id
-            AND fc.user_id = :user_id
+            AND fc.owner_id = :owner_id
             AND fc.collection_id = :source_id
             AND sf.stream_id = :stream_id
         SQL;
 
         $parameters = [
-            'user_id' => $stream->user_id,
+            'owner_id' => $stream->owner_id,
             'source_id' => $source->id,
             'stream_id' => $stream->id,
         ];
@@ -66,13 +66,7 @@ class StreamToFollow
 
     public static function findOrCreate(Stream $stream, Source $source): self
     {
-        $user = $stream->user();
-
-        if (!$user) {
-            throw new \LogicException('The source cannot be followed without the user of the stream.');
-        }
-
-        $follow = Follow::findOrCreate($user, $source);
+        $follow = Follow::findOrCreate($stream->owner(), $source);
 
         return self::findOrCreateBy([
             'stream_id' => $stream->id,
@@ -105,7 +99,7 @@ class StreamToFollow
             FROM streams_to_follows sf, followed_collections fc
 
             WHERE sf.follow_id = fc.id
-            AND fc.user_id = ?
+            AND fc.owner_id = ?
             AND fc.collection_id IN ({$ids_as_question_marks})
 
             GROUP BY fc.collection_id
@@ -113,7 +107,7 @@ class StreamToFollow
 
         $database = Database::get();
         $statement = $database->prepare($sql);
-        $statement->execute([$user->id, ...$source_ids]);
+        $statement->execute([$user->owner()->id, ...$source_ids]);
 
         $counts = [];
 

@@ -16,10 +16,10 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1, $link2], by: $user);
 
@@ -39,11 +39,11 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $journal = $user->journal();
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link2 = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1], by: $user, at: new \DateTimeImmutable('2025-08-22'));
         $journal->addLinks([$link2], by: $user, at: new \DateTimeImmutable('2025-08-23'));
@@ -67,12 +67,12 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $collection = CollectionFactory::create();
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'source_id' => $collection->id,
         ]);
         $link2 = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1, $link2], by: $user);
 
@@ -93,10 +93,10 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $journal = $user->journal();
         $link1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link1, $link2], by: $user);
 

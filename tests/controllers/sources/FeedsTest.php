@@ -23,7 +23,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
             'title' => $link_title,
             'url' => $link_url,
             'is_hidden' => false,
@@ -55,7 +55,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
             'url' => $link_url,
             'is_hidden' => false,
         ]);
@@ -82,7 +82,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
             'is_public' => true,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
             'title' => $link_title,
             'is_hidden' => true,
         ]);
@@ -116,7 +116,7 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
+            'owner_id' => $collection->owner_id,
             'title' => $link_title,
             'is_hidden' => false,
         ]);

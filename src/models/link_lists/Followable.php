@@ -82,7 +82,7 @@ trait Followable
         [$visibility_clause, $visibility_parameters] = auth\LinkListsAccess::viewQuery($user, 'c');
 
         $parameters = array_merge([
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
         ], $visibility_parameters);
 
         $sql = <<<SQL
@@ -90,7 +90,7 @@ trait Followable
             FROM collections c, followed_collections fc
 
             WHERE fc.collection_id = c.id
-            AND fc.user_id = :user_id
+            AND fc.owner_id = :owner_id
             AND c.type IN ('collection', 'feed')
             AND {$visibility_clause}
         SQL;

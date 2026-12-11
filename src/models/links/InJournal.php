@@ -27,6 +27,7 @@ trait InJournal
     public static function listCandidatesForJournal(Journal $journal, int $max): array
     {
         $values = [
+            ':owner_id' => $journal->owner_id,
             ':user_id' => $journal->user()->id,
             ':until_hard_limit' => \Minz\Time::ago(1, 'year')->format(Database\Column::DATETIME_FORMAT),
             ':until_strict' => \Minz\Time::ago(1, 'day')->format(Database\Column::DATETIME_FORMAT),
@@ -46,7 +47,7 @@ trait InJournal
                 SELECT lc.link_id, lc.collection_id, lc.created_at
                 FROM followed_collections fc, links_to_collections lc
 
-                WHERE fc.user_id = :user_id
+                WHERE fc.owner_id = :owner_id
                 AND fc.collection_id = lc.collection_id
 
                 AND fc.time_filter IN ('strict', 'normal', 'all')
@@ -80,7 +81,7 @@ trait InJournal
 
             AND (
                 (l.is_hidden = false AND co.is_public = true)
-                OR co.user_id = :user_id
+                OR co.owner_id = :owner_id
                 OR EXISTS (
                     SELECT 1 FROM collection_shares cs
                     WHERE cs.user_id = :user_id
@@ -88,7 +89,7 @@ trait InJournal
                 )
             )
 
-            AND l.user_id IS DISTINCT FROM :user_id
+            AND l.owner_id != :owner_id
 
             ORDER BY published_at DESC, l.id
 
@@ -114,6 +115,7 @@ trait InJournal
     public static function anyCandidateForJournal(Journal $journal): bool
     {
         $values = [
+            ':owner_id' => $journal->owner_id,
             ':user_id' => $journal->user()->id,
             ':until_hard_limit' => \Minz\Time::ago(1, 'year')->format(Database\Column::DATETIME_FORMAT),
             ':until_strict' => \Minz\Time::ago(1, 'day')->format(Database\Column::DATETIME_FORMAT),
@@ -128,7 +130,7 @@ trait InJournal
 
                 LEFT JOIN url_statuses us ON us.user_id = :user_id AND us.url_hash = l.url_hash
 
-                WHERE fc.user_id = :user_id
+                WHERE fc.owner_id = :owner_id
                 AND fc.collection_id = lc.collection_id
 
                 AND lc.link_id = l.id
@@ -140,7 +142,7 @@ trait InJournal
 
                 AND (
                     (l.is_hidden = false AND c.is_public = true)
-                    OR c.user_id = :user_id
+                    OR c.owner_id = :owner_id
                     OR EXISTS (
                         SELECT 1 FROM collection_shares cs
                         WHERE cs.user_id = :user_id
@@ -148,7 +150,7 @@ trait InJournal
                     )
                 )
 
-                AND l.user_id IS DISTINCT FROM :user_id
+                AND l.owner_id != :owner_id
 
                 AND fc.time_filter IN ('strict', 'normal', 'all')
                 AND lc.created_at >= GREATEST(

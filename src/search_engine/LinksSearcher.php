@@ -32,7 +32,7 @@ class LinksSearcher
         $pagination = array_merge($default_pagination, $pagination);
 
         $parameters = [
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
             ':offset' => $pagination['offset'],
         ];
 
@@ -55,7 +55,7 @@ class LinksSearcher
                 l.created_at AS published_at
             FROM links l
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
 
             {$query_statement}
 
@@ -74,7 +74,7 @@ class LinksSearcher
     public static function countLinks(models\User $user, Query $query): int
     {
         $parameters = [
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
         ];
 
         [$query_statement, $query_parameters] = self::buildWhereQuery(
@@ -88,7 +88,7 @@ class LinksSearcher
             SELECT COUNT(l.id)
             FROM links l
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
 
             {$query_statement}
         SQL;

@@ -31,7 +31,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = $this->fake('paragraphs', 3, true);
 
@@ -55,7 +55,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'tags' => [],
         ]);
         $content = '#foo #Bar';
@@ -77,7 +77,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->freeze();
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = $this->fake('paragraphs', 3, true);
 
@@ -100,7 +100,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         // The user chose to not feature any note.
         $existing_note = NoteFactory::create([
@@ -127,7 +127,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = $this->fake('paragraphs', 3, true);
 
@@ -145,7 +145,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $content = $this->fake('paragraphs', 3, true);
 
@@ -164,7 +164,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = $this->fake('paragraphs', 3, true);
 
@@ -184,7 +184,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = '';
 

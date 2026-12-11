@@ -22,6 +22,7 @@ trait Readable
     public static function listReadLater(User $user, ?Pagination $pagination): array
     {
         $parameters = [
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
         ];
 
@@ -37,7 +38,7 @@ trait Readable
             FROM links l
             INNER JOIN url_statuses us ON us.user_id = :user_id AND l.url_hash = us.url_hash
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
             AND us.read_later_at IS NOT NULL
 
             ORDER BY published_at DESC, l.id
@@ -62,13 +63,14 @@ trait Readable
             FROM links l
             INNER JOIN url_statuses us ON us.user_id = :user_id AND l.url_hash = us.url_hash
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
             AND us.read_later_at IS NOT NULL
         SQL;
 
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
         ]);
 
@@ -83,6 +85,7 @@ trait Readable
     public static function listRead(User $user, ?Pagination $pagination): array
     {
         $parameters = [
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
         ];
 
@@ -98,7 +101,7 @@ trait Readable
             FROM links l
             INNER JOIN url_statuses us ON us.user_id = :user_id AND l.url_hash = us.url_hash
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
             AND us.read_at IS NOT NULL
 
             ORDER BY published_at DESC, l.id
@@ -123,13 +126,14 @@ trait Readable
             FROM links l
             INNER JOIN url_statuses us ON us.user_id = :user_id AND l.url_hash = us.url_hash
 
-            WHERE l.user_id = :user_id
+            WHERE l.owner_id = :owner_id
             AND us.read_at IS NOT NULL
         SQL;
 
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
+            ':owner_id' => $user->owner()->id,
             ':user_id' => $user->id,
         ]);
 

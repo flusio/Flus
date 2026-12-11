@@ -46,7 +46,7 @@
             </div>
 
             <div class="notepad">
-                {% set notes = link.user_id === app.user.id ? link.notes : [] %}
+                {% set notes = app.user.isOwningLink(link, 'user') ? link.notes : [] %}
                 {% if notes %}
                     <details class="notepad__notes">
                         <summary class="notepad__summary">

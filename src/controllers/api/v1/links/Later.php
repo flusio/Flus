@@ -44,6 +44,12 @@ class Later extends BaseController
             ]);
         }
 
+        $link = $user->obtainLink($link);
+
+        if (!$link->isPersisted()) {
+            $link->save();
+        }
+
         $user->markAsReadLater($link);
 
         return Response::json(200, []);

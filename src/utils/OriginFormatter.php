@@ -76,9 +76,9 @@ class OriginFormatter
     }
 
     /**
-     * Return the user who added the origin, if the origin is a collection.
+     * Return the owner of the origin, if the origin is a collection.
      */
-    public function userFromOrigin(string $origin): ?models\User
+    public function ownerFromOrigin(string $origin): ?models\Owner
     {
         $model = $this->modelFromOrigin($origin);
 
@@ -86,7 +86,7 @@ class OriginFormatter
             return null;
         }
 
-        return $model->user();
+        return $model->owner();
     }
 
     /**
@@ -106,8 +106,8 @@ class OriginFormatter
      * constant number of queries.
      *
      * Without this, rendering a list of links costs 2 queries per distinct
-     * origin (its existence, then the model itself), plus one per link to load
-     * the user who added the origin.
+     * origin (its existence, then the model itself), plus the queries to load
+     * the owners of the collections.
      *
      * @param models\Link[] $links
      */
@@ -150,7 +150,7 @@ class OriginFormatter
             $models_by_types[$origin_type] = array_column($models, null, 'id');
         }
 
-        $collections_by_user_ids = [];
+        $collections = [];
 
         // Check the access permissions and memoize the model values.
         foreach ($types_and_ids_by_origins as $origin => [$origin_type, $origin_id]) {
@@ -164,38 +164,15 @@ class OriginFormatter
                 $model = null;
             }
 
-            if ($model instanceof models\Collection && $model->user_id !== null) {
-                $collections_by_user_ids[$model->user_id][] = $model;
+            if ($model instanceof models\Collection) {
+                $collections[] = $model;
             }
 
             $this->memoizeValue($origin, $model);
         }
 
-        // Don't forget to preload the user values for the collections
-        $this->preloadUsers($collections_by_user_ids);
-    }
-
-    /**
-     * Set the users of the given collections, indexed by their user ids.
-     *
-     * @param array<string, models\Collection[]> $collections_by_user_ids
-     */
-    private function preloadUsers(array $collections_by_user_ids): void
-    {
-        if (!$collections_by_user_ids) {
-            return;
-        }
-
-        $users = models\User::listBy([
-            'id' => array_keys($collections_by_user_ids),
-        ]);
-        $users_by_ids = array_column($users, null, 'id');
-
-        foreach ($collections_by_user_ids as $user_id => $collections) {
-            foreach ($collections as $collection) {
-                $collection->preloadUser($users_by_ids[$user_id]);
-            }
-        }
+        // Don't forget to preload the owners of the collections
+        models\link_lists\Preloader::for($collections)->publishers();
     }
 
     /**

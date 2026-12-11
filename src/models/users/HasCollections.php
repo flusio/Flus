@@ -55,6 +55,6 @@ trait HasCollections
      */
     public function isOwningCollection(Collection $collection): bool
     {
-        return $collection->user_id === $this->id;
+        return $collection->owner_id === $this->owner()->id;
     }
 }

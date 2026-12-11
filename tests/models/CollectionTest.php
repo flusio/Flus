@@ -16,12 +16,12 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link = LinkFactory::create(['user_id' => $user->id]);
+        $link = LinkFactory::create(['owner_id' => $user->owner()->id]);
         $link->addCollections([$collection_1, $collection_2], by: $user);
 
         $collections = models\Collection::listByLink($link);
@@ -37,7 +37,7 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $feed = FeedFactory::create();
-        $link = LinkFactory::create(['user_id' => $user->id]);
+        $link = LinkFactory::create(['owner_id' => $user->owner()->id]);
         $feed->addLinks([$link], by: null);
 
         $collections = models\Collection::listByLink($link);
@@ -48,7 +48,7 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     public function testListByLinkReturnsNothingWhenTheLinkHasNoCollection(): void
     {
         $user = UserFactory::create();
-        $link = LinkFactory::create(['user_id' => $user->id]);
+        $link = LinkFactory::create(['owner_id' => $user->owner()->id]);
 
         $collections = models\Collection::listByLink($link);
 
@@ -59,7 +59,7 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $collections = models\Collection::listByUser($user);
@@ -72,7 +72,7 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -87,7 +87,7 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $collections = models\Collection::listByUser($user, [
@@ -101,10 +101,10 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $collection->addLinks([$link], by: $user);
@@ -120,10 +120,10 @@ class CollectionTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection->addLinks([$link], by: $user);

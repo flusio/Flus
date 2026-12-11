@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -25,7 +26,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsReadLater($link);
         $journal->addLinks([$link], by: $user);
@@ -45,13 +46,13 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $other_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
             'url' => $url,
         ]);
@@ -85,16 +86,14 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
         /** @var string */
         $url = $this->fake('url');
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link = FeedLinkFactory::create([
             'url' => $url,
         ]);
         $source->addLinks([$link], by: null);
@@ -128,7 +127,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => false,
             'url' => $url,
         ]);
@@ -157,7 +156,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsReadLater($link);
         $journal->addLinks([$link], by: $user);
@@ -177,7 +176,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsReadLater($link);
         $journal->addLinks([$link], by: $user);
@@ -199,7 +198,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
 
@@ -220,7 +219,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -238,13 +237,13 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $other_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
             'url' => $url,
         ]);
@@ -275,16 +274,14 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
         /** @var string */
         $url = $this->fake('url');
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link = FeedLinkFactory::create([
             'url' => $url,
         ]);
         $source->addLinks([$link], by: null);
@@ -314,7 +311,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -332,7 +329,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -352,7 +349,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
 
@@ -373,7 +370,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -393,7 +390,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
             'is_hidden' => false,
         ]);
@@ -422,12 +419,12 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
             'is_hidden' => false,
         ]);
         $journal_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $journal->addLinks([$journal_link], by: $user);
@@ -446,7 +443,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -464,7 +461,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $journal = $user->journal();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $journal->addLinks([$link], by: $user);
 
@@ -486,7 +483,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
             'is_hidden' => true,
         ]);
@@ -507,7 +504,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link);
 
@@ -526,7 +523,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $user->markAsRead($link);
@@ -543,7 +540,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link);
 
@@ -559,7 +556,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link);
 

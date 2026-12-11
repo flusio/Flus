@@ -44,7 +44,7 @@ class Search extends BaseForm
             $user = $this->optionAs('user', models\User::class);
 
             return models\Link::findBy([
-                'user_id' => $user->id,
+                'owner_id' => $user->owner()->id,
                 'url_hash' => utils\Belt::hashUrl($this->url),
             ]);
         });

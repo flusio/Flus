@@ -16,7 +16,7 @@
 {% if source.isFeed %}
     {% set search_terms = [source_name, source.feedWebsiteHost] %}
 {% else %}
-    {% set search_terms = [source_name] | merge(source.publishers | column('username')) %}
+    {% set search_terms = [source_name] | merge(source.publishers | map(publisher => publisher.name)) %}
 {% endif %}
 
 <article
@@ -55,12 +55,17 @@
                     </span>
                 {% else %}
                     {{ t('By') }}
-                    {%- for user in source.publishers -%}
+                    {%- for publisher in source.publishers -%}
                         {% if not loop.first %}, {% endif %}
-                        <a class="username" href="{{ url('profile', { id: user.id }) }}">
-                            <img class="avatar avatar--mini" alt="" src="{{ url_avatar(user.avatar_filename) }}">
-                            {{- user.username -}}
-                        </a>
+                        {% if publisher.type == 'user' %}
+                            {% set publisher_user = publisher.user %}
+                            <a class="username" href="{{ url('profile', { id: publisher_user.id }) }}">
+                                <img class="avatar avatar--mini" alt="" src="{{ url_avatar(publisher_user.avatar_filename) }}">
+                                {{- publisher.name -}}
+                            </a>
+                        {% else %}
+                            <span class="username">{{- publisher.name -}}</span>
+                        {% endif %}
                     {%- endfor -%}
                 {% endif %}
             </p>

@@ -56,6 +56,7 @@ class Explore extends BaseController
         $user = auth\CurrentUser::get();
 
         models\link_lists\Preloader::for($collections)
+            ->publishers()
             ->countLinksFor($user);
 
         return Response::ok('explore/show.html.twig', [

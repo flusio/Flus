@@ -3,6 +3,7 @@
 namespace App\controllers\api\v1;
 
 use App\models;
+use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
 use tests\factories\UserFactory;
 
@@ -16,8 +17,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $old_content = 'My note';
         $new_content = 'The note';
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -35,8 +40,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $old_content = 'My note';
         $new_content = '';
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -59,8 +68,13 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $old_content = 'My note';
         $new_content = 'The note';
+        $other_user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
         $note = NoteFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'user_id' => $other_user->id,
+            'link_id' => $link->id,
             'content' => $old_content,
         ]);
 
@@ -123,8 +137,12 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     public function testDeleteRemovesTheNote(): void
     {
         $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
+            'link_id' => $link->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/notes/{$note->id}");
@@ -136,8 +154,13 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfPermissionIsNotGiven(): void
     {
         $this->login();
+        $other_user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
         $note = NoteFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'user_id' => $other_user->id,
+            'link_id' => $link->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/notes/{$note->id}");

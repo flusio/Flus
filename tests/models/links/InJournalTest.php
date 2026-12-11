@@ -6,6 +6,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\UserFactory;
 
@@ -34,16 +35,16 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $published_at2 = \Minz\Time::ago(1, 'days');
         $link1 = LinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link2 = LinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link1], by: $this->other_user, at: $published_at1);
@@ -68,11 +69,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 0, 7);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => true,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -98,11 +99,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 0, 7);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => false,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -133,11 +134,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $delta_followed_days = $this->fake('numberBetween', 0, 7);
         $followed_at = \Minz\Time::ago($days_ago - $delta_followed_days, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -159,15 +160,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $this->freeze($now);
         $published_at1 = \Minz\Time::ago(3, 'days');
         $published_at2 = \Minz\Time::ago(1, 'days');
-        $link1 = LinkFactory::create([
+        $link1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link2 = LinkFactory::create([
+        $link2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $feed = FeedFactory::create([
             'is_public' => true,
@@ -194,11 +191,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 8, 180);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -218,11 +215,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $hours_ago = $this->fake('numberBetween', 25, 72);
         $published_at = \Minz\Time::ago($hours_ago, 'hours');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -241,11 +238,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         // The link is recent enough to be selected with any other time filter.
         $published_at = \Minz\Time::ago(1, 'hour');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -265,11 +262,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 0, 7);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => true,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -289,11 +286,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 0, 7);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => false,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -315,12 +312,12 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'url' => $url,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -346,12 +343,12 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'url' => $url,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -377,12 +374,12 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'url' => $url,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -411,11 +408,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $days_ago = $this->fake('numberBetween', 0, 7);
         $published_at = \Minz\Time::ago($days_ago, 'days');
         $link = LinkFactory::create([
-            'user_id' => $this->user->id,
+            'owner_id' => $this->user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->user, at: $published_at);
@@ -430,11 +427,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
     {
         $published_at = \Minz\Time::ago(1, 'day');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -449,11 +446,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
     {
         $published_at = \Minz\Time::ago(1, 'day');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => true, // Note the link is hidden
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -468,11 +465,11 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
     {
         $published_at = \Minz\Time::ago(1, 'day');
         $link = LinkFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $this->other_user->id,
+            'owner_id' => $this->other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $this->other_user, at: $published_at);
@@ -486,10 +483,7 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
     public function testAnyFromFollowedFeedsCanReturnTrue(): void
     {
         $published_at = \Minz\Time::ago(1, 'day');
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $feed = FeedFactory::create([
             'is_public' => true,
         ]);
@@ -504,8 +498,7 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
     public function testAnyFromFollowedFeedsCanReturnFalse(): void
     {
         $published_at = \Minz\Time::ago(1, 'day');
-        $link = LinkFactory::create([
-            'user_id' => null,
+        $link = FeedLinkFactory::create([
             'is_hidden' => true,
         ]);
         $feed = FeedFactory::create([

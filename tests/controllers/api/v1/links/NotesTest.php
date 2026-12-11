@@ -16,7 +16,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $note = NoteFactory::create([
             'user_id' => $user->id,
@@ -35,7 +35,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         NoteFactory::create([
             'user_id' => $user->id,
@@ -55,7 +55,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => true,
         ]);
         NoteFactory::create([
@@ -75,7 +75,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         NoteFactory::create([
             'user_id' => $user->id,
@@ -94,7 +94,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = 'My note';
 
@@ -115,7 +115,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = '';
 
@@ -136,7 +136,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
         $content = 'My note';
 
@@ -171,7 +171,7 @@ class NotesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $content = 'My note';
 

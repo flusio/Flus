@@ -44,4 +44,10 @@ class UserFactory extends Database\Factory
             'locale' => 'en_GB',
         ];
     }
+
+    protected static function afterCreate(object $model): void
+    {
+        // Make sure that the users have their owner.
+        $model->owner();
+    }
 }

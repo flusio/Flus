@@ -21,7 +21,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -41,7 +41,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->resetOpenInvitation();
         $previous_token = $stream->open_invitation_token;
@@ -60,7 +60,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -76,9 +76,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateFailsIfUserDoesNotOwnTheStream(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'open_invitation_token' => null,
         ]);
         $stream->shareWith($user);
@@ -99,7 +99,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => null,
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -118,7 +118,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -137,7 +137,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->resetOpenInvitation();
 
@@ -155,7 +155,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->resetOpenInvitation();
         $stream->shareWith($other_user);
@@ -172,9 +172,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfUserDoesNotOwnTheStream(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $stream->shareWith($user);
         $stream->resetOpenInvitation();
@@ -192,7 +192,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->resetOpenInvitation();
 

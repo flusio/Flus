@@ -27,7 +27,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('text', 50);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
             'name' => $collection_name,
         ]);
@@ -35,7 +35,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('text', 50);
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
 
@@ -52,7 +52,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -68,7 +68,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
             // At least one link per day.
             'publication_frequency_per_year' => 400,
@@ -89,7 +89,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
             // At least three links per day.
             'publication_frequency_per_year' => 3 * 365,
@@ -108,7 +108,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
             'publication_frequency_per_year' => 0,
         ]);
@@ -125,7 +125,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -139,7 +139,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $user->follow($collection);
@@ -153,7 +153,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -168,7 +168,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $follow = $user->follow($collection);
@@ -231,12 +231,12 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/follow/edit", [
@@ -254,11 +254,11 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->addSource($collection);
 
@@ -276,12 +276,12 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
-        $kept_stream = StreamFactory::create(['user_id' => $user->id]);
-        $detached_stream = StreamFactory::create(['user_id' => $user->id]);
-        $attached_stream = StreamFactory::create(['user_id' => $user->id]);
+        $kept_stream = StreamFactory::create(['owner_id' => $user->owner()->id]);
+        $detached_stream = StreamFactory::create(['owner_id' => $user->owner()->id]);
+        $attached_stream = StreamFactory::create(['owner_id' => $user->owner()->id]);
         $kept_stream->addSource($collection);
         $detached_stream->addSource($collection);
 
@@ -302,7 +302,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -325,12 +325,12 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My stream',
         ]);
 
@@ -350,12 +350,12 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My stream',
         ]);
 
@@ -376,7 +376,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -396,7 +396,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $follow = $user->follow($collection);
@@ -420,12 +420,12 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
         $stream = StreamFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/follow/edit", [
@@ -464,7 +464,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $follow = $user->follow($collection);
@@ -485,7 +485,7 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $follow = $user->follow($collection);
@@ -504,9 +504,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testCreateMakesUserFollowingAndRedirects(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -528,9 +528,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testCreateWorksIfSourceIsShared(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         CollectionShareFactory::create([
@@ -552,9 +552,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
 
     public function testCreateRedirectsIfNotConnected(): void
     {
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -569,9 +569,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testCreateFailsIfSourceDoesNotExist(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -586,9 +586,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testCreateFailsIfUserHasNoAccess(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
 
@@ -603,9 +603,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testCreateFailsIfCsrfIsInvalid(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -622,9 +622,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteMakesUserUnfollowingAndRedirects(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -640,9 +640,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteWorksIfSourceIsShared(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $user->follow($collection);
@@ -664,9 +664,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
         // This can happen if a user follow a collection, but its owner change
         // the visibility.
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $user->follow($collection);
@@ -682,9 +682,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -700,9 +700,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfSourceDoesNotExist(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -718,9 +718,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfCsrfIsInvalid(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($collection);
@@ -738,13 +738,13 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedMakesUserUnfollowingTheSourcesAndRedirects(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source_1 = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $source_2 = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source_1);
@@ -763,14 +763,14 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedRemovesTheSourcesFromTheStreams(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $stream->addSource($source);
 
@@ -788,13 +788,13 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedDoesNotUnfollowUnselectedSources(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $selected_source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $other_source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($selected_source);
@@ -813,9 +813,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedIgnoresNotFollowedSources(): void
     {
         $this->login();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -832,9 +832,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $other_user = UserFactory::create();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $other_user->follow($source);
@@ -851,9 +851,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedIgnoresUnknownSourceIds(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -870,9 +870,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedDoesNothingIfSourceIdsIsEmpty(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -888,9 +888,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -907,9 +907,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteSelectedFailsIfCsrfIsInvalid(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -928,13 +928,13 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterChangesTheTimeFilterAndRedirects(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source_1 = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $source_2 = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source_1);
@@ -954,13 +954,13 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterDoesNotChangeUnselectedSources(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $selected_source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $other_source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($selected_source);
@@ -981,9 +981,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $other_user = UserFactory::create();
-        $owner = UserFactory::create();
+        $user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $other_user->follow($source);
@@ -1001,9 +1001,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterDoesNothingIfSourceIdsIsEmpty(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -1020,9 +1020,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterFailsIfTimeFilterIsInvalid(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -1042,9 +1042,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterFailsIfTimeFilterIsMissing(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -1063,9 +1063,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);
@@ -1083,9 +1083,9 @@ class FollowsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateSelectedTimeFilterFailsIfCsrfIsInvalid(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $user->follow($source);

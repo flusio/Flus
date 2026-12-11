@@ -451,13 +451,13 @@ trait InLists
             AND lc.collection_id = :collection_id
 
             AND l.url_hash = :url_hash
-            AND l.user_id IS DISTINCT FROM :user_id
+            AND l.owner_id != :owner_id
         SQL;
 
         $database = Database::get();
         $statement = $database->prepare($sql);
         $statement->execute([
-            ':user_id' => $user->id,
+            ':owner_id' => $user->owner()->id,
             ':collection_id' => $collection->id,
             ':url_hash' => $url_hash,
         ]);

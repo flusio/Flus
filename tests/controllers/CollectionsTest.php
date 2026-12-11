@@ -208,7 +208,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/edit");
@@ -222,7 +222,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -240,7 +240,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/edit");
@@ -262,7 +262,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/edit");
@@ -275,7 +275,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -302,7 +302,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $old_public = false;
         $new_public = true;
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
             'is_public' => $old_public,
@@ -333,7 +333,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $old_topic = TopicFactory::create();
         $new_topic = TopicFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         CollectionToTopicFactory::create([
             'collection_id' => $collection->id,
@@ -362,7 +362,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_name = $this->fakeUnique('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $old_name,
         ]);
         CollectionShareFactory::create([
@@ -393,7 +393,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_description = $this->fakeUnique('sentence');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
         ]);
@@ -422,7 +422,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_description = $this->fakeUnique('sentence');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
         ]);
@@ -452,7 +452,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_description = $this->fakeUnique('sentence');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
         ]);
@@ -481,7 +481,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_description = $this->fakeUnique('sentence');
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
         ]);
@@ -509,7 +509,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $new_public = 1;
         $old_topic = TopicFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         CollectionToTopicFactory::create([
             'collection_id' => $collection->id,
@@ -561,7 +561,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_description = $this->fakeUnique('sentence');
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $old_name,
             'description' => $old_description,
         ]);
@@ -587,7 +587,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_name = $this->fakeUnique('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $old_name,
         ]);
         CollectionShareFactory::create([
@@ -610,7 +610,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [
@@ -625,7 +625,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [
@@ -640,7 +640,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', '/collections/unknown/delete', [
@@ -656,7 +656,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [
@@ -672,7 +672,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -691,7 +691,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [

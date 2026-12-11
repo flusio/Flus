@@ -24,7 +24,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('text', 50);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $collection_name,
         ]);
 
@@ -44,7 +44,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
             'username' => $username,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -60,7 +60,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('text', 50);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $collection_name,
         ]);
         $collection->shareWith($user, 'write');
@@ -76,7 +76,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
@@ -89,7 +89,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', '/collections/not-an-id/shares');
@@ -102,7 +102,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
@@ -115,7 +115,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
 
@@ -129,7 +129,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'read');
 
@@ -147,7 +147,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'write');
         $other_user_invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
@@ -170,7 +170,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'write');
         $collection_share = $collection->shareWith($yet_another_user, 'write');
@@ -190,7 +190,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'read');
 
@@ -208,7 +208,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'read');
 
@@ -225,7 +225,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/shares/not-an-id", [
@@ -241,10 +241,10 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $other_collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection_share = $other_collection->shareWith($user, 'read');
 
@@ -263,7 +263,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection_share = $collection->shareWith($yet_another_user, 'read');
@@ -282,7 +282,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($user, 'read');
 
@@ -300,7 +300,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'read');
 
@@ -321,7 +321,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection_share = $collection->shareWith($other_user, 'read');
 
@@ -341,7 +341,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -362,7 +362,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'write');
         $other_user_invitation = InvitationFactory::invite($other_user, 'alix@example.org', to: $collection);
@@ -384,7 +384,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->shareWith($user, 'write');
@@ -404,7 +404,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -422,7 +422,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -441,7 +441,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->shareWith($yet_another_user, 'read');
@@ -461,7 +461,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $yet_another_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->shareWith($user, 'read');
@@ -481,7 +481,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -501,7 +501,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->shareWith($other_user, 'read');
 
@@ -523,7 +523,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $name,
             'is_public' => false,
         ]);
@@ -544,7 +544,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'write');
         $user_invitation = InvitationFactory::invite($user, 'alix@example.org', to: $collection);
@@ -564,7 +564,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $collection->shareWith($user, 'read');
@@ -582,7 +582,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
 
@@ -599,7 +599,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
 
@@ -616,7 +616,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
 
@@ -631,7 +631,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/leave", [
@@ -646,7 +646,7 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
 

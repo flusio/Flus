@@ -21,7 +21,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -41,7 +41,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
         $previous_token = $collection->open_invitation_token;
@@ -61,9 +61,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'open_invitation_token' => null,
         ]);
         $collection->shareWith($user, 'write');
@@ -81,7 +81,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -97,9 +97,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testUpdateFailsIfCollectionIsSharedWithReadAccess(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'open_invitation_token' => null,
         ]);
         $collection->shareWith($user, 'read');
@@ -120,7 +120,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => null,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -139,7 +139,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'open_invitation_token' => null,
         ]);
 
@@ -158,7 +158,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 
@@ -176,7 +176,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
         $collection->shareWith($other_user, 'read');
@@ -193,9 +193,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     public function testDeleteFailsIfCollectionIsSharedWithReadAccess(): void
     {
         $user = $this->login();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->shareWith($user, 'read');
         $collection->resetOpenInvitation();
@@ -213,7 +213,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->resetOpenInvitation();
 

@@ -25,7 +25,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('text', 50);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $collection_name,
         ]);
 
@@ -43,7 +43,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('text', 50);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => $collection_name,
         ]);
         CollectionShareFactory::create([
@@ -63,7 +63,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/image");
@@ -75,7 +75,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', '/collections/not-an-id/image');
@@ -88,7 +88,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/image");
@@ -101,7 +101,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         CollectionShareFactory::create([
             'collection_id' => $collection->id,
@@ -120,7 +120,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -143,7 +143,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -170,7 +170,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'image_filename' => null,
         ]);
         CollectionShareFactory::create([
@@ -200,7 +200,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -225,7 +225,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -251,7 +251,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -277,7 +277,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'image_filename' => null,
         ]);
         CollectionShareFactory::create([
@@ -307,7 +307,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -332,7 +332,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
 
@@ -353,7 +353,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -380,7 +380,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -409,7 +409,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [
@@ -437,7 +437,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $tmp_filepath = $this->tmpCopyFile($image_filepath);
         $user = $this->login();
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'image_filename' => null,
         ]);
         $file = [

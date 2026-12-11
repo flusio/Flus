@@ -29,7 +29,7 @@ class OpmlTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */

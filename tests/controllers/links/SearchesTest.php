@@ -43,7 +43,7 @@ class SearchesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $default_title = $this->fakeUnique('sentence');
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
             'title' => $existing_title,
         ]);
@@ -72,7 +72,7 @@ class SearchesTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
             'url_feeds' => [$feed_url],
         ]);

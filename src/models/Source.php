@@ -60,9 +60,9 @@ abstract class Source extends LinkList
     }
 
     /**
-     * Return the list of users with write access.
+     * Return the owners publishing in the source.
      *
-     * @return User[]
+     * @return Owner[]
      */
     public function publishers(): array
     {

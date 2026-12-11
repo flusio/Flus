@@ -26,7 +26,7 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
             'username' => 'Alix Hambourg',
         ]);
         $private_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private stream',
             'is_public' => false,
         ]);
@@ -63,17 +63,17 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $context_user = UserFactory::create();
         $public_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Public stream',
             'is_public' => true,
         ]);
         $shared_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Shared stream',
             'is_public' => false,
         ]);
         $private_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private stream',
             'is_public' => false,
         ]);
@@ -120,12 +120,12 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $opml_generator = new OpmlGenerator();
         $user = UserFactory::create();
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Public stream',
             'is_public' => true,
         ]);
         StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private stream',
             'is_public' => false,
         ]);
@@ -148,7 +148,7 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $context_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $source = FeedFactory::create([
@@ -197,12 +197,12 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
             'username' => 'Alix Hambourg',
         ]);
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Public collection',
             'is_public' => true,
         ]);
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private collection',
             'is_public' => false,
         ]);
@@ -220,12 +220,12 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $context_user = UserFactory::create();
         $shared_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Shared collection',
             'is_public' => false,
         ]);
         CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private collection',
             'is_public' => false,
         ]);
@@ -244,7 +244,7 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $opml_generator = new OpmlGenerator();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'My stream',
             'is_public' => true,
         ]);
@@ -253,7 +253,7 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
             'is_public' => true,
         ]);
         $private_source = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private source',
             'is_public' => false,
         ]);
@@ -278,10 +278,10 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $opml_generator = new OpmlGenerator();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $private_source = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'name' => 'Private source',
             'is_public' => false,
         ]);
@@ -300,7 +300,7 @@ class OpmlGeneratorTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $context_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $source = FeedFactory::create([

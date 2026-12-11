@@ -23,7 +23,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
 
@@ -40,7 +40,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
 
@@ -55,7 +55,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
 
@@ -71,7 +71,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
         ]);
 
@@ -91,7 +91,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_reading_time = 9999;
         $old_illustration = 'old.png';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
@@ -126,7 +126,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_reading_time = 9999;
         $old_illustration = 'old.png';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
@@ -156,7 +156,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $this->mockHttpWithResponse($url, <<<TEXT
@@ -192,7 +192,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_reading_time = 9999;
         $old_illustration = 'old.png';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
             'title' => $old_title,
             'reading_time' => $old_reading_time,
@@ -222,7 +222,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_url = $this->fakeUnique('url');
         $new_url = 'https://flus.fr/carnet/index.html';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
         $user->markAsReadLater($link);
@@ -250,7 +250,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_url = $this->fakeUnique('url');
         $new_url = 'https://flus.fr/carnet/index.html';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
         $user->markAsRead($link);
@@ -278,11 +278,11 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_url = $this->fakeUnique('url');
         $new_url = 'https://flus.fr/carnet/index.html';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
         $other_link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $new_url,
         ]);
         $user->markAsReadLater($link);
@@ -307,7 +307,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
@@ -329,7 +329,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
 
@@ -352,7 +352,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
 
@@ -376,7 +376,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $old_url,
         ]);
 
@@ -399,7 +399,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
 
@@ -423,7 +423,7 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $old_url = $this->fakeUnique('url');
         $new_url = 'ftp://example.com';
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
 
@@ -448,11 +448,11 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $new_url = $this->fakeUnique('url');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $old_url,
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $new_url,
         ]);
 

@@ -4,6 +4,7 @@ namespace App\models;
 
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
+use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
@@ -171,14 +172,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -203,10 +198,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $other_date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, null, new \Minz\Request('GET', '/stream', [
@@ -265,23 +257,14 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         ]);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $source->addLinks([$link_1], by: null, at: $date_1);
         $source->addLinks([$link_2], by: null, at: $date_2);
         $source->addLinks([$link_3], by: null, at: $date_3);
@@ -313,23 +296,14 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         ]);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $source->addLinks([$link_1], by: null, at: $date_1);
         $source->addLinks([$link_2], by: null, at: $date_2);
         $source->addLinks([$link_3], by: null, at: $date_3);
@@ -365,7 +339,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'is_public' => true,
@@ -373,14 +347,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -409,25 +377,19 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_3 = LinkFactory::create([
+        $link_3 = FeedLinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2, $link_3], by: null, at: $date);
         $stream->addSource($source);
@@ -457,25 +419,19 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_3 = LinkFactory::create([
+        $link_3 = FeedLinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2, $link_3], by: null, at: $date);
         $stream->addSource($source);
@@ -505,25 +461,19 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_3 = LinkFactory::create([
+        $link_3 = FeedLinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2, $link_3], by: null, at: $date);
         $stream->addSource($source);
@@ -553,20 +503,16 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -587,19 +533,13 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
         $user->markAsDismissed($link_1);
@@ -621,20 +561,16 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -657,22 +593,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'Why streams are better than foos?',
             'url' => 'https://example.com/article',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'Another subject',
             'url' => 'https://example.com/other',
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -693,22 +625,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'Why streams are better than foos?',
             'url' => 'https://example.com/article',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'Another subject',
             'url' => 'https://example.org/article',
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -730,22 +658,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $other_date = $date->modify('-1 day');
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
         // The creation dates are inverted compared to the publication dates,
         // to check that the search doesn't apply to the former.
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'created_at' => $other_date,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'created_at' => $date,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1], by: null, at: $date);
         $source->addLinks([$link_2], by: null, at: $other_date);
@@ -769,15 +693,12 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $other_date = $date->modify('-1 day');
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $other_date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, $user, new \Minz\Request('GET', '/stream', [
@@ -797,22 +718,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 404,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'fetched_at' => \Minz\Time::now(),
             'fetched_code' => 200,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -833,7 +750,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'name' => 'arXiv computer science',
@@ -843,14 +760,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'name' => 'Open access journal',
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -872,7 +783,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'name' => 'arXiv computer science',
@@ -882,14 +793,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'name' => 'Open access journal',
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -911,7 +816,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'name' => 'arXiv computer science',
@@ -924,14 +829,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $follow = $user->follow($source_2);
         $follow->name = 'My favourite reports';
         $follow->save();
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -953,7 +852,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'name' => 'arXiv computer science',
@@ -963,14 +862,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'name' => 'Open access journal',
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
         $stream->addSource($source_1);
@@ -992,15 +885,12 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, $user, new \Minz\Request('GET', '/stream', [
@@ -1024,22 +914,22 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = CollectionFactory::create([
             'is_public' => false,
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_2 = CollectionFactory::create([
             'is_public' => false,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: $user, at: $date);
@@ -1072,22 +962,22 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = CollectionFactory::create([
             'is_public' => false,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $source_2 = CollectionFactory::create([
             'is_public' => false,
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: $other_user, at: $date);
@@ -1120,17 +1010,17 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         ]);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
             'is_public' => true,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => true,
         ]);
         $source->addLinks([$link_1, $link_2], by: $source->user(), at: $date);
@@ -1160,7 +1050,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         ]);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = CollectionFactory::create([
             'is_public' => true,
@@ -1169,11 +1059,11 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'is_public' => false,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $source_1->user_id,
+            'owner_id' => $source_1->owner_id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $source_2->user_id,
+            'owner_id' => $source_2->owner_id,
             'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: $source_1->user(), at: $date);
@@ -1205,13 +1095,13 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         ]);
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
             'is_public' => false,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => false,
         ]);
         $source->addLinks([$link], by: $source->user(), at: $date);
@@ -1228,19 +1118,13 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
         $user->markAsRead($link_1);
@@ -1261,25 +1145,19 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_3 = LinkFactory::create([
+        $link_3 = FeedLinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2, $link_3], by: null, at: $date);
         $stream->addSource($source);
@@ -1315,20 +1193,16 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -1355,22 +1229,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'Why streams are better than foos?',
             'url' => 'https://example.com/article',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'Another subject',
             'url' => 'https://example.com/other',
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -1392,7 +1262,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'is_public' => true,
@@ -1400,15 +1270,11 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $date);
@@ -1433,10 +1299,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, null, new \Minz\Request('GET', '/stream', [
@@ -1463,14 +1326,8 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source_2 = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1], by: null, at: $date);
         $source_2->addLinks([$link_2], by: null, at: $other_date);
         $stream->addSource($source_1);
@@ -1493,10 +1350,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $other_date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, null, new \Minz\Request('GET', '/stream', [
@@ -1523,18 +1377,9 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'is_public' => true,
             'name' => 'Feed B',
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $source_1->addLinks([$link_1, $link_2], by: null, at: $date);
         $source_2->addLinks([$link_3], by: null, at: $date);
         $stream->addSource($source_1);
@@ -1557,7 +1402,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = FeedFactory::create([
             'is_public' => true,
@@ -1565,12 +1410,9 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source_2 = CollectionFactory::create([
             'is_public' => false,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
         $link_2 = LinkFactory::create([
-            'user_id' => $source_2->user_id,
+            'owner_id' => $source_2->owner_id,
             'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: null, at: $date);
@@ -1593,23 +1435,14 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date_2 = $date_1->modify('-1 day');
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $source->addLinks([$link_1], by: null, at: $date_1);
         $source->addLinks([$link_2, $link_3], by: null, at: $date_2);
         $stream->addSource($source);
@@ -1631,22 +1464,18 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
+        $link_1 = FeedLinkFactory::create([
             'title' => 'Why streams are better than foos?',
             'url' => 'https://example.com/article',
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
+        $link_2 = FeedLinkFactory::create([
             'title' => 'Another subject',
             'url' => 'https://example.com/other',
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -1667,20 +1496,16 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2], by: null, at: $date);
         $stream->addSource($source);
@@ -1701,25 +1526,19 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
+        $link_1 = FeedLinkFactory::create([
             'url' => 'https://example.com/1',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_2 = LinkFactory::create([
+        $link_2 = FeedLinkFactory::create([
             'url' => 'https://example.com/2',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
-        $link_3 = LinkFactory::create([
+        $link_3 = FeedLinkFactory::create([
             'url' => 'https://example.com/3',
-            'user_id' => null,
-            'is_hidden' => false,
         ]);
         $source->addLinks([$link_1, $link_2, $link_3], by: null, at: $date);
         $stream->addSource($source);
@@ -1740,10 +1559,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link = FeedLinkFactory::create();
         $source->addLinks([$link], by: null, at: $date);
         $stream->addSource($source);
         $stream_view = StreamView::buildFromRequest($stream, null, new \Minz\Request('GET', '/stream', [
@@ -1761,23 +1577,14 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date_2 = $date_1->modify('-1 day');
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_1 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_2 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
-        $link_3 = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
-        ]);
+        $link_1 = FeedLinkFactory::create();
+        $link_2 = FeedLinkFactory::create();
+        $link_3 = FeedLinkFactory::create();
         $source->addLinks([$link_1], by: null, at: $date_1);
         $source->addLinks([$link_2, $link_3], by: null, at: $date_2);
         $stream->addSource($source);
@@ -1806,10 +1613,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             $source = FeedFactory::create([
                 'is_public' => true,
             ]);
-            $link = LinkFactory::create([
-                'user_id' => null,
-                'is_hidden' => false,
-            ]);
+            $link = FeedLinkFactory::create();
             $source->addLinks([$link], by: null, at: $date);
             $stream->addSource($source);
             $stream_view = StreamView::buildFromRequest($stream, null, new \Minz\Request('GET', '/stream', [
@@ -1831,17 +1635,17 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source = CollectionFactory::create([
             'is_public' => true,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $source->user_id,
+            'owner_id' => $source->owner_id,
             'is_hidden' => true,
         ]);
         $source->addLinks([$link_1, $link_2], by: $source->user(), at: $date);
@@ -1860,7 +1664,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $date = $this->fakeDateInPeriod();
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $source_1 = CollectionFactory::create([
             'is_public' => true,
@@ -1869,11 +1673,11 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
             'is_public' => false,
         ]);
         $link_1 = LinkFactory::create([
-            'user_id' => $source_1->user_id,
+            'owner_id' => $source_1->owner_id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $source_2->user_id,
+            'owner_id' => $source_2->owner_id,
             'is_hidden' => false,
         ]);
         $source_1->addLinks([$link_1], by: $source_1->user(), at: $date);
@@ -1897,14 +1701,10 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_created_before = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link_created_before = FeedLinkFactory::create([
             'created_at' => \Minz\Time::ago(1, 'hour'),
         ]);
-        $link_created_after = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link_created_after = FeedLinkFactory::create([
             'created_at' => \Minz\Time::fromNow(1, 'hour'),
         ]);
         $source->addLinks([$link_created_before, $link_created_after], by: null, at: $published_at);
@@ -1926,14 +1726,10 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $source = FeedFactory::create([
             'is_public' => true,
         ]);
-        $link_created_before = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link_created_before = FeedLinkFactory::create([
             'created_at' => \Minz\Time::ago(1, 'hour'),
         ]);
-        $link_created_after = LinkFactory::create([
-            'user_id' => null,
-            'is_hidden' => false,
+        $link_created_after = FeedLinkFactory::create([
             'created_at' => \Minz\Time::fromNow(1, 'hour'),
         ]);
         $source->addLinks([$link_created_before, $link_created_after], by: null, at: $published_at);
@@ -1951,7 +1747,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $request = new \Minz\Request('GET', '/stream', []);
 
@@ -1966,7 +1762,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -1997,7 +1793,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2024,7 +1820,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2055,7 +1851,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $removed_source = FeedFactory::create([
             'is_public' => true,
@@ -2085,7 +1881,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2113,7 +1909,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2136,7 +1932,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2172,10 +1968,10 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $other_stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $other_stream->id,
@@ -2199,7 +1995,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2220,7 +2016,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $request = new \Minz\Request('GET', '/stream', []);
 
@@ -2238,7 +2034,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $default_view = ViewFactory::create([
             'stream_id' => $stream->id,
@@ -2271,7 +2067,7 @@ class StreamViewTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $request = new \Minz\Request('GET', '/stream', [
             'at' => \Minz\Time::relative('-3 days midnight')->format('Y-m-d'),

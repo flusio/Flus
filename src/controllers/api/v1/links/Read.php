@@ -44,6 +44,12 @@ class Read extends BaseController
             ]);
         }
 
+        $link = $user->obtainLink($link);
+
+        if (!$link->isPersisted()) {
+            $link->save();
+        }
+
         $user->markAsRead($link);
 
         return Response::json(200, []);

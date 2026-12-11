@@ -39,7 +39,7 @@ trait HasFollows
     public function follows(): array
     {
         return $this->memoize('follows', function (): array {
-            $follows = Follow::listBy(['user_id' => $this->id]);
+            $follows = Follow::listBy(['owner_id' => $this->owner()->id]);
             return array_column($follows, null, 'collection_id');
         });
     }
@@ -67,7 +67,7 @@ trait HasFollows
     public function unfollow(Source $source): void
     {
         Follow::deleteBy([
-            'user_id' => $this->id,
+            'owner_id' => $this->owner()->id,
             'collection_id' => $source->id,
         ]);
 
@@ -86,7 +86,7 @@ trait HasFollows
         }
 
         Follow::deleteBy([
-            'user_id' => $this->id,
+            'owner_id' => $this->owner()->id,
             'collection_id' => array_column($sources, 'id'),
         ]);
 

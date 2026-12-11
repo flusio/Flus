@@ -14,7 +14,7 @@ class LaterTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->assertFalse($user->hasReadLater($link));
@@ -29,7 +29,7 @@ class LaterTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $this->assertFalse($user->hasReadLater($link));
@@ -59,7 +59,7 @@ class LaterTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->assertFalse($user->hasReadLater($link));

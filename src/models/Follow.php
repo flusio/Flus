@@ -61,14 +61,20 @@ class Follow
         $this->setOwner($user->owner());
     }
 
-    public static function findOrCreate(User $user, Source $source): self
+    public static function findOrCreate(Owner $owner, Source $source): self
     {
+        if ($owner instanceof SystemOwner) {
+            throw new \LogicException('The system owner cannot follow sources.');
+        }
+
+        $user_id = $owner instanceof UserOwner ? $owner->user_id : null;
+
         return self::findOrCreateBy([
-            'user_id' => $user->id,
+            'owner_id' => $owner->id,
             'collection_id' => $source->id,
         ], [
             'time_filter' => 'normal',
-            'owner_id' => $user->owner()->id,
+            'user_id' => $user_id,
         ]);
     }
 
@@ -89,7 +95,7 @@ class Follow
         }
 
         $follows = self::listBy([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'collection_id' => array_column($sources, 'id'),
         ]);
 
@@ -121,13 +127,13 @@ class Follow
         $sql = <<<SQL
             UPDATE followed_collections
             SET time_filter = ?
-            WHERE user_id = ?
+            WHERE owner_id = ?
             AND collection_id IN ({$ids_as_question_marks})
         SQL;
 
         $database = Database::get();
         $statement = $database->prepare($sql);
-        $statement->execute([$time_filter, $user->id, ...$source_ids]);
+        $statement->execute([$time_filter, $user->owner()->id, ...$source_ids]);
     }
 
     /**

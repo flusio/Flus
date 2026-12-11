@@ -14,11 +14,11 @@ class HasLinksTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $url = 'https://example.org/report';
         $link1 = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
 
@@ -35,15 +35,15 @@ class HasLinksTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $url = 'https://example.org/report';
         $owned_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $link1 = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
         $link2 = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
 
@@ -58,11 +58,11 @@ class HasLinksTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $url = 'https://example.org/report';
         $owned_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
 
@@ -79,7 +79,7 @@ class HasLinksTest extends \PHPUnit\Framework\TestCase
         // be lowercased).
         $url = 'HTTPS://example.org/report';
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
 

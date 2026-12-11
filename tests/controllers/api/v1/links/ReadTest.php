@@ -14,7 +14,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->assertFalse($user->hasRead($link));
@@ -29,7 +29,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $this->assertFalse($user->hasRead($link));
@@ -59,7 +59,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
 
         $this->assertFalse($user->hasRead($link));
@@ -77,7 +77,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link);
 
@@ -93,7 +93,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $this->login();
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
         ]);
 
         $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/read");
@@ -120,7 +120,7 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $user->markAsRead($link);
 

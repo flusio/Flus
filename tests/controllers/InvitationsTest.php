@@ -28,25 +28,25 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $stream_name,
         ]);
         /** @var string */
         $other_collection_name = $this->fake('words', 3, true);
         $other_collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $other_collection_name,
         ]);
         /** @var string */
         $expired_collection_name = $this->fake('words', 3, true);
         $expired_collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $expired_collection_name,
         ]);
         InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
@@ -87,7 +87,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
@@ -121,7 +121,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
@@ -144,7 +144,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $stream_name = $this->fake('words', 3, true);
         $stream = StreamFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $stream_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $stream);
@@ -162,7 +162,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -180,7 +180,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
@@ -201,7 +201,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         \App\Configuration::$application['registrations_opened'] = false;
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -234,7 +234,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection, expired: true);
@@ -255,7 +255,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         /** @var string */
         $collection_name = $this->fake('words', 3, true);
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
             'name' => $collection_name,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
@@ -280,7 +280,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $stream = StreamFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $stream);
 
@@ -300,7 +300,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
         $collection->shareWith($user, 'write');
@@ -324,7 +324,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -345,7 +345,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -365,7 +365,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -385,7 +385,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection, expired: true);
 
@@ -404,7 +404,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -426,7 +426,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -447,7 +447,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -467,7 +467,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 
@@ -486,7 +486,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $inviter = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $inviter->id,
+            'owner_id' => $inviter->owner()->id,
         ]);
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
 

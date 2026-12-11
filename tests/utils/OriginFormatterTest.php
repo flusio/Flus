@@ -122,31 +122,31 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
     public function testOwnerFromOriginWithCollectionUrl(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => true,
         ]);
         $formatter = new OriginFormatter($user);
         $origin = \Minz\Url::absoluteFor('source', ['id' => $collection->id]);
 
-        $collection_owner = $formatter->userFromOrigin($origin);
+        $collection_owner = $formatter->ownerFromOrigin($origin);
 
-        $this->assertSame($owner->id, $collection_owner?->id);
+        $this->assertSame($other_user->owner()->id, $collection_owner?->id);
     }
 
     public function testOwnerFromOriginWithInaccessibleCollectionUrl(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
         ]);
         $formatter = new OriginFormatter($user);
         $origin = \Minz\Url::absoluteFor('source', ['id' => $collection->id]);
 
-        $collection_owner = $formatter->userFromOrigin($origin);
+        $collection_owner = $formatter->ownerFromOrigin($origin);
 
         $this->assertNull($collection_owner);
     }
@@ -159,7 +159,7 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
         $formatter = new OriginFormatter($user);
         $origin = \Minz\Url::absoluteFor('profile', ['id' => $other_user->id]);
 
-        $collection_owner = $formatter->userFromOrigin($origin);
+        $collection_owner = $formatter->ownerFromOrigin($origin);
 
         $this->assertNull($collection_owner);
     }
@@ -170,7 +170,7 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
         $formatter = new OriginFormatter($user);
         $origin = 'The Internet';
 
-        $collection_owner = $formatter->userFromOrigin($origin);
+        $collection_owner = $formatter->ownerFromOrigin($origin);
 
         $this->assertNull($collection_owner);
     }
@@ -206,9 +206,9 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
     public function testPreloadOriginsLoadsTheLabelsAndTheOwners(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create(['username' => 'Alix']);
+        $other_user = UserFactory::create(['username' => 'Alix']);
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => 'My collection',
             'is_public' => true,
         ]);
@@ -223,10 +223,10 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
         // Without the preloading, the label would fall back to the host and
         // the owner would be null.
         $collection->remove();
-        $owner->remove();
+        $other_user->remove();
 
         $this->assertSame('My collection', $formatter->labelFromOrigin($origin));
-        $this->assertSame('Alix', $formatter->userFromOrigin($origin)?->username);
+        $this->assertSame('Alix', $formatter->ownerFromOrigin($origin)?->name());
     }
 
     public function testPreloadOriginsLoadsTheOtherKindsOfOrigins(): void
@@ -264,9 +264,9 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
     public function testPreloadOriginsIgnoresInaccessibleOrigins(): void
     {
         $user = UserFactory::create();
-        $owner = UserFactory::create();
+        $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
-            'user_id' => $owner->id,
+            'owner_id' => $other_user->owner()->id,
             'name' => 'My collection',
             'is_public' => false,
         ]);
@@ -279,7 +279,7 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
         // The collection is not preloaded, so the label falls back to the host
         // even though the collection still exists.
         $this->assertSame('test.flus.io', $formatter->labelFromOrigin($origin));
-        $this->assertNull($formatter->userFromOrigin($origin));
+        $this->assertNull($formatter->ownerFromOrigin($origin));
     }
 
     public function testInstanceReturnsTheSameFormatterForTheSameUser(): void

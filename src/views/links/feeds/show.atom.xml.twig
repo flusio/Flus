@@ -23,15 +23,15 @@
     {% endif %}
 
     {% for note in notes %}
-        {% set user = note.user %}
+        {% set username = note.user.username ?? t('Deleted account') %}
         <entry>
-            <title>{{ t('Notes by %s', [user.username]) }}</title>
+            <title>{{ t('Notes by %s', [username]) }}</title>
             <id>{{ note.tagUri }}</id>
 
             <link href="{{ url_full('link', { id: link.id }) }}#note-{{ note.id }}" rel="alternate" type="text/html" />
 
             <author>
-                <name>{{ user.username }}</name>
+                <name>{{ username }}</name>
             </author>
 
             <published>{{ note.created_at.format(constant('DATE_ATOM')) }}</published>

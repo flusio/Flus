@@ -102,6 +102,7 @@ class Links extends BaseController
                 ->countLinksFor($user);
 
             models\link_lists\Preloader::for($shared_collections)
+                ->publishers()
                 ->countLinksFor($user);
 
             return Response::ok('links/index.html.twig', [

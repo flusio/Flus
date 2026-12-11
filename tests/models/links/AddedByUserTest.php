@@ -54,7 +54,7 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         // be lowercased).
         $url = 'HTTPS://example.org/report';
         $link = LinkFactory::create([
-            'user_id' => UserFactory::create()->id,
+            'owner_id' => UserFactory::create()->owner()->id,
             'url' => $url,
         ]);
 
@@ -71,7 +71,7 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         /** @var \DateTimeImmutable */
         $published_at = $this->fake('dateTime');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => $published_at,
         ]);
 
@@ -88,11 +88,11 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         /** @var \DateTimeImmutable */
         $published_at = $this->fake('dateTime');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $collection->addLinks([$link], by: $user, at: $published_at);
@@ -109,27 +109,27 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $unshared_link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => true,
         ]);
         $unshared_link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $shared_link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $private_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => false,
         ]);
         $public_collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $public_collection->addLinks([$unshared_link_2], by: $user);
@@ -148,15 +148,15 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(3, 'days'),
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(2, 'days'),
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(1, 'days'),
         ]);
 
@@ -173,15 +173,15 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
     {
         $user = UserFactory::create();
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(3, 'days'),
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(2, 'days'),
         ]);
         LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'created_at' => \Minz\Time::ago(1, 'days'),
         ]);
 
@@ -200,15 +200,15 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $today = \Minz\Time::relative('today');
         $yesterday = \Minz\Time::relative('today -1 day');
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $public_collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $public_collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $public_collection_1->addLinks([$link], by: $user, at: $today);
@@ -230,23 +230,23 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $two_days_ago = \Minz\Time::relative('today -2 days');
         $three_days_ago = \Minz\Time::relative('today -3 days');
         $link_1 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link_2 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $link_3 = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_hidden' => false,
         ]);
         $public_collection_1 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $public_collection_2 = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'is_public' => true,
         ]);
         $public_collection_2->addLinks([$link_1], by: $user, at: $three_days_ago);
@@ -269,12 +269,12 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $url = 'https://flus.fr';
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $other_user = UserFactory::create();
         $other_link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
         ]);
         NoteFactory::create([
@@ -282,7 +282,7 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
             'link_id' => $other_link->id,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->addLinks([$other_link], by: $other_user);
 
@@ -297,12 +297,12 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $url = 'https://flus.fr';
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $other_user = UserFactory::create();
         $other_link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
         ]);
         NoteFactory::create([
@@ -310,7 +310,7 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
             'link_id' => $other_link->id,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
         ]);
         $collection->addLinks([$other_link], by: $other_user);
         CollectionShareFactory::create([
@@ -329,12 +329,12 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $url = 'https://flus.fr';
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $other_user = UserFactory::create();
         $other_link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
         ]);
         NoteFactory::create([
@@ -352,16 +352,16 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $url = 'https://flus.fr';
         $user = UserFactory::create();
         $link = LinkFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
             'url' => $url,
         ]);
         $other_user = UserFactory::create();
         $other_link = LinkFactory::create([
-            'user_id' => $other_user->id,
+            'owner_id' => $other_user->owner()->id,
             'url' => $url,
         ]);
         $collection = CollectionFactory::create([
-            'user_id' => $user->id,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->addLinks([$other_link], by: $other_user);
 
