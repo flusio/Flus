@@ -13,8 +13,8 @@ use Minz\Database;
 trait Prunable
 {
     /**
-     * Delete links that are attached to no users and no collections older than
-     * the given date.
+     * Delete the links of the system owner which are in no collections and
+     * older than the given date.
      */
     public static function deleteDetachedOlderThan(\DateTimeImmutable $date): bool
     {
@@ -27,7 +27,7 @@ trait Prunable
             ON l.id = lc.link_id
 
             WHERE links.id = l.id
-            AND l.user_id IS NULL
+            AND l.owner_id = 'system'
             AND l.created_at < :date
             AND lc.link_id IS NULL;
         SQL;
