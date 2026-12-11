@@ -2,6 +2,7 @@
 
 namespace App\models;
 
+use App\models\database\FindOrInsert;
 use Minz\Database;
 
 /**
@@ -13,6 +14,7 @@ use Minz\Database;
  */
 class Journal extends LinkList
 {
+    use FindOrInsert;
     use link_lists\CreatedByUser;
 
     public function __construct(User $user)
@@ -126,5 +128,19 @@ class Journal extends LinkList
             $statement = $database->prepare($sql);
             $statement->execute([$this->id, ...$chunk_url_hashes]);
         }
+    }
+
+    /**
+     * Return the journal of the given user and create it if it doesn't exist
+     * yet.
+     *
+     * You should never call it directly: use the `User::journal()` method instead.
+     */
+    public static function findOrCreateFor(User $user): self
+    {
+        return self::findOrInsert(
+            ['owner_id' => $user->owner()->id],
+            new self($user),
+        );
     }
 }

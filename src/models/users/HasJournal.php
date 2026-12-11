@@ -17,16 +17,7 @@ trait HasJournal
      */
     public function journal(): Journal
     {
-        $journal = Journal::findBy([
-            'user_id' => $this->id,
-        ]);
-
-        if (!$journal) {
-            $journal = new Journal($this);
-            $journal->save();
-        }
-
-        return $journal;
+        return Journal::findOrCreateFor($this);
     }
 
     /**
