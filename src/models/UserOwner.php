@@ -30,6 +30,11 @@ class UserOwner extends Owner
         return $this->memoize('user', fn(): User => User::require($this->user_id));
     }
 
+    public function locale(): string
+    {
+        return $this->user()->locale;
+    }
+
     /**
      * Set the user corresponding to the owner.
      */

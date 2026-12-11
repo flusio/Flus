@@ -167,8 +167,8 @@ CREATE TABLE collections (
     is_public BOOLEAN NOT NULL DEFAULT false,
     image_filename TEXT,
     image_fetched_at TIMESTAMPTZ,
-    user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
-    owner_id TEXT,
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES owners ON DELETE CASCADE ON UPDATE CASCADE,
     group_id TEXT REFERENCES groups ON DELETE SET NULL ON UPDATE CASCADE,
     publication_frequency_per_year INTEGER NOT NULL DEFAULT 0,
 
@@ -181,10 +181,13 @@ CREATE TABLE collections (
     feed_fetched_next_at TIMESTAMPTZ,
     feed_fetched_error TEXT,
 
-    open_invitation_token TEXT
+    open_invitation_token TEXT,
+
+    CONSTRAINT collections_owner_id_system_check CHECK (owner_id <> 'system' OR user_id IS NULL)
 );
 
 CREATE INDEX idx_collections_user_id ON collections(user_id);
+CREATE INDEX idx_collections_owner_id ON collections(owner_id);
 CREATE INDEX idx_collections_feed_fetched_next_at ON collections(feed_fetched_next_at);
 CREATE INDEX idx_collections_feed_url ON collections USING hash (feed_url);
 CREATE INDEX idx_collections_image_filename_pattern ON collections(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
@@ -221,12 +224,16 @@ CREATE TABLE links (
     search_index TSVECTOR GENERATED ALWAYS AS (to_tsvector('french', title || ' ' || url)) STORED,
     url_hash TEXT GENERATED ALWAYS AS (encode(digest(url, 'sha256'), 'hex')) STORED,
 
-    user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
-    owner_id TEXT,
-    source_id TEXT REFERENCES collections ON DELETE SET NULL ON UPDATE CASCADE
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES owners ON DELETE CASCADE ON UPDATE CASCADE,
+    source_id TEXT REFERENCES collections ON DELETE SET NULL ON UPDATE CASCADE,
+
+    CONSTRAINT links_owner_id_system_check CHECK (owner_id <> 'system' OR user_id IS NULL)
 );
 
 CREATE INDEX idx_links_user_id_url_hash ON links USING btree(user_id, url_hash);
+CREATE UNIQUE INDEX idx_links_owner_id_url_hash ON links(owner_id, url_hash) WHERE owner_id <> 'system';
+CREATE INDEX idx_links_user_id ON links(user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX idx_links_url_hash ON links USING hash(url_hash);
 CREATE INDEX idx_links_feed_entry_id ON links USING hash(feed_entry_id);
 CREATE INDEX idx_links_url ON links USING gin (url gin_trgm_ops);
@@ -273,12 +280,16 @@ CREATE TABLE followed_collections (
     time_filter TEXT NOT NULL DEFAULT 'normal',
     name TEXT NOT NULL DEFAULT '',
     image_filename TEXT,
-    user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
-    owner_id TEXT,
-    collection_id TEXT REFERENCES collections ON DELETE CASCADE ON UPDATE CASCADE
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES owners ON DELETE CASCADE ON UPDATE CASCADE,
+    collection_id TEXT REFERENCES collections ON DELETE CASCADE ON UPDATE CASCADE,
+
+    CONSTRAINT followed_collections_owner_id_system_check CHECK (owner_id <> 'system')
 );
 
 CREATE UNIQUE INDEX idx_followed_collections ON followed_collections(user_id, collection_id);
+CREATE UNIQUE INDEX idx_followed_collections_owner_id_collection_id ON followed_collections(owner_id, collection_id);
+CREATE INDEX idx_followed_collections_user_id ON followed_collections(user_id);
 CREATE INDEX idx_followed_collections_image_filename_pattern ON followed_collections(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
 
 CREATE TABLE streams (
@@ -291,13 +302,16 @@ CREATE TABLE streams (
     display_unread_in_sidenav BOOLEAN NOT NULL DEFAULT true,
     image_filename TEXT,
 
-    user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
-    owner_id TEXT,
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES owners ON DELETE CASCADE ON UPDATE CASCADE,
 
-    open_invitation_token TEXT
+    open_invitation_token TEXT,
+
+    CONSTRAINT streams_owner_id_system_check CHECK (owner_id <> 'system')
 );
 
 CREATE INDEX idx_streams_user_id ON streams(user_id);
+CREATE INDEX idx_streams_owner_id ON streams(owner_id);
 CREATE INDEX idx_streams_image_filename_pattern ON streams(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
 CREATE UNIQUE INDEX idx_streams_open_invitation_token ON streams(open_invitation_token) WHERE open_invitation_token IS NOT NULL;
 
@@ -319,7 +333,7 @@ CREATE TABLE views (
     parameters JSON NOT NULL,
     is_default BOOLEAN NOT NULL DEFAULT false,
 
-    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
     stream_id TEXT REFERENCES streams ON DELETE CASCADE ON UPDATE CASCADE
 );
 
@@ -382,12 +396,13 @@ CREATE TABLE notes (
     featured_at TIMESTAMPTZ,
     content TEXT NOT NULL,
     link_id TEXT REFERENCES links ON DELETE CASCADE ON UPDATE CASCADE,
-    user_id TEXT REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE,
+    user_id TEXT REFERENCES users ON DELETE SET NULL ON UPDATE CASCADE,
 
     search_index TSVECTOR GENERATED ALWAYS AS (to_tsvector('french', content)) STORED
 );
 
 CREATE INDEX idx_notes_link_id ON notes(link_id);
+CREATE INDEX idx_notes_user_id ON notes(user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX idx_notes_search ON notes USING GIN (search_index);
 
 CREATE TABLE topics (

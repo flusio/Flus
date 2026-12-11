@@ -26,6 +26,14 @@ class Journal extends LinkList
     }
 
     /**
+     * Return the user of the journal.
+     */
+    public function user(): User
+    {
+        return $this->memoize('user', fn(): User => User::require((string) $this->user_id));
+    }
+
+    /**
      * Return the localized name of the journal.
      */
     public function name(): string

@@ -31,7 +31,7 @@ class Follow
     public \DateTimeImmutable $created_at;
 
     #[Database\Column]
-    public string $user_id;
+    public ?string $user_id = null;
 
     #[Database\Column]
     public string $collection_id;

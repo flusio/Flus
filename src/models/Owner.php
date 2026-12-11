@@ -33,6 +33,11 @@ abstract class Owner
     public string $type;
 
     /**
+     * Return the locale in which the contents of the owner are published.
+     */
+    abstract public function locale(): string;
+
+    /**
      * Return the owner matching the criteria, or insert the given one if
      * it doesn't exist yet.
      *

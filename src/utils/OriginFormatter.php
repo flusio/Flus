@@ -164,7 +164,7 @@ class OriginFormatter
                 $model = null;
             }
 
-            if ($model instanceof models\Collection) {
+            if ($model instanceof models\Collection && $model->user_id !== null) {
                 $collections_by_user_ids[$model->user_id][] = $model;
             }
 

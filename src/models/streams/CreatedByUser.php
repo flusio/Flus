@@ -14,14 +14,20 @@ use Minz\Database;
 trait CreatedByUser
 {
     #[Database\Column]
-    public string $user_id;
+    public ?string $user_id = null;
 
     /**
-     * Return the user who created the stream.
+     * Return the user who created the stream, if their account still exists.
      */
-    public function user(): User
+    public function user(): ?User
     {
-        return $this->memoize('user', fn(): User => User::require($this->user_id));
+        return $this->memoize('user', function (): ?User {
+            if ($this->user_id === null) {
+                return null;
+            }
+
+            return User::require($this->user_id);
+        });
     }
 
     /**

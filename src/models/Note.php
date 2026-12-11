@@ -40,7 +40,7 @@ class Note
     public string $link_id;
 
     #[Database\Column]
-    public string $user_id;
+    public ?string $user_id = null;
 
     #[Database\Column(computed: true)]
     public string $search_index;
@@ -53,11 +53,17 @@ class Note
     }
 
     /**
-     * Return the author of the note
+     * Return the author of the note, if their account still exists.
      */
-    public function user(): User
+    public function user(): ?User
     {
-        return $this->memoize('user', fn(): User => User::require($this->user_id));
+        return $this->memoize('user', function (): ?User {
+            if ($this->user_id === null) {
+                return null;
+            }
+
+            return User::require($this->user_id);
+        });
     }
 
     /**

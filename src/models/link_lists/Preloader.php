@@ -66,7 +66,8 @@ class Preloader
 
         $writer_ids_by_collections = CollectionShare::listWriterIdsByCollections($collections);
 
-        $user_ids = array_column($collections, 'user_id');
+        // The user of a collection is null if they deleted their account.
+        $user_ids = array_filter(array_column($collections, 'user_id'));
 
         foreach ($writer_ids_by_collections as $writer_ids) {
             $user_ids = array_merge($user_ids, $writer_ids);
@@ -83,9 +84,12 @@ class Preloader
         }
 
         foreach ($collections as $collection) {
-            $collection_user = $users_by_ids[$collection->user_id];
+            $collection_user = null;
 
-            $collection->preloadUser($collection_user);
+            if ($collection->user_id !== null) {
+                $collection_user = $users_by_ids[$collection->user_id];
+                $collection->preloadUser($collection_user);
+            }
 
             $writers = [];
 
@@ -97,7 +101,9 @@ class Preloader
 
             $writers = Sorter::localeSort($writers, 'username');
 
-            array_unshift($writers, $collection_user);
+            if ($collection_user) {
+                array_unshift($writers, $collection_user);
+            }
 
             $collection->preloadPublishers($writers);
         }

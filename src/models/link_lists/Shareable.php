@@ -38,7 +38,9 @@ trait Shareable
                 }
             }
 
-            array_unshift($publishers, $collection_user);
+            if ($collection_user) {
+                array_unshift($publishers, $collection_user);
+            }
 
             return $publishers;
         });

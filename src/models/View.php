@@ -90,9 +90,6 @@ class View
     public bool $is_default = false;
 
     #[Database\Column]
-    #[Validable\Presence(
-        message: new Translatable('The user is required.'),
-    )]
     public ?string $user_id = null;
 
     #[Database\Column]

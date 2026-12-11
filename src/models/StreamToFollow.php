@@ -47,7 +47,7 @@ class StreamToFollow
         SQL;
 
         $parameters = [
-            'user_id' => $stream->user()->id,
+            'user_id' => $stream->user_id,
             'source_id' => $source->id,
             'stream_id' => $stream->id,
         ];
@@ -66,7 +66,13 @@ class StreamToFollow
 
     public static function findOrCreate(Stream $stream, Source $source): self
     {
-        $follow = Follow::findOrCreate($stream->user(), $source);
+        $user = $stream->user();
+
+        if (!$user) {
+            throw new \LogicException('The source cannot be followed without the user of the stream.');
+        }
+
+        $follow = Follow::findOrCreate($user, $source);
 
         return self::findOrCreateBy([
             'stream_id' => $stream->id,

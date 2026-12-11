@@ -8,6 +8,7 @@ use tests\factories\CollectionFactory;
 use tests\factories\GroupFactory;
 use tests\factories\LinkFactory;
 use tests\factories\TopicFactory;
+use tests\factories\UserFactory;
 
 class ExploreTest extends \PHPUnit\Framework\TestCase
 {
@@ -22,16 +23,18 @@ class ExploreTest extends \PHPUnit\Framework\TestCase
         $topic = TopicFactory::create([
             'label' => $topic_label,
         ]);
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
             'name' => $collection_name,
             'is_public' => true,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->setTopics([$topic]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
             'is_hidden' => false,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link->addCollection($collection, by: $collection->user());
+        $link->addCollection($collection, by: $user);
 
         $response = $this->appRun('GET', "/explore?topic={$topic->id}");
 
@@ -67,16 +70,18 @@ class ExploreTest extends \PHPUnit\Framework\TestCase
         $topic = TopicFactory::create([
             'label' => $topic_label,
         ]);
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
             'name' => $collection_name,
             'is_public' => true,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->setTopics([$topic]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
             'is_hidden' => true,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link->addCollection($collection, by: $collection->user());
+        $link->addCollection($collection, by: $user);
 
         $response = $this->appRun('GET', "/explore?topic={$topic->id}");
 
@@ -91,16 +96,18 @@ class ExploreTest extends \PHPUnit\Framework\TestCase
         $topic = TopicFactory::create([
             'label' => $topic_label,
         ]);
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
             'name' => $collection_name,
             'is_public' => false,
+            'owner_id' => $user->owner()->id,
         ]);
         $collection->setTopics([$topic]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
             'is_hidden' => false,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link->addCollection($collection, by: $collection->user());
+        $link->addCollection($collection, by: $user);
 
         $response = $this->appRun('GET', "/explore?topic={$topic->id}");
 
@@ -111,15 +118,17 @@ class ExploreTest extends \PHPUnit\Framework\TestCase
     public function testShowRendersPlaceholderIfNotTopics(): void
     {
         $collection_name = 'My collection';
+        $user = UserFactory::create();
         $collection = CollectionFactory::create([
             'name' => $collection_name,
             'is_public' => true,
+            'owner_id' => $user->owner()->id,
         ]);
         $link = LinkFactory::create([
-            'user_id' => $collection->user_id,
             'is_hidden' => false,
+            'owner_id' => $user->owner()->id,
         ]);
-        $link->addCollection($collection, by: $collection->user());
+        $link->addCollection($collection, by: $user);
 
         $response = $this->appRun('GET', '/explore');
 

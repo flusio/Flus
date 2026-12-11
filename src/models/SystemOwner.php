@@ -2,6 +2,8 @@
 
 namespace App\models;
 
+use App\utils;
+
 /**
  * The owner of the feeds and of their links.
  *
@@ -19,6 +21,11 @@ class SystemOwner extends Owner
     {
         $this->id = self::ID;
         $this->type = 'system';
+    }
+
+    public function locale(): string
+    {
+        return utils\Locale::DEFAULT_LOCALE;
     }
 
     /**

@@ -14,23 +14,15 @@ use Minz\Database;
  */
 trait Ownable
 {
-    /**
-     * owner_id is nullable as long as the existing contents are not filled by
-     * the migration command.
-     */
     #[Database\Column]
-    public ?string $owner_id = null;
+    public string $owner_id;
 
     /**
-     * Return the owner of the content, if any.
+     * Return the owner of the content.
      */
-    public function owner(): ?Owner
+    public function owner(): Owner
     {
-        return $this->memoize('owner', function (): ?Owner {
-            if (!$this->owner_id) {
-                return null;
-            }
-
+        return $this->memoize('owner', function (): Owner {
             if ($this->owner_id === SystemOwner::ID) {
                 return SystemOwner::get();
             }

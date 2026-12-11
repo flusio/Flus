@@ -16,6 +16,18 @@ It can take a long time, but Flus remains usable meanwhile.
 Otherwise, the migrations do the same work during the update, and block Flus until they end.
 If you already ran this command until its end, there is nothing more to do.
 
+#### Stop the job worker during the update
+
+Please stop the job worker(s) before applying the migrations, and start it (them) again once they end:
+
+```console
+flus# systemctl stop flus-worker
+flus# # update Flus and apply the migrations
+flus# systemctl start flus-worker
+```
+
+This is to make sure that the jobs don’t run the new code of Flus while the database is not fully migrated.
+
 #### Supported versions
 
 PHP 8.4+ and PostgreSQL 15 (or more) are now required to run Flus.
