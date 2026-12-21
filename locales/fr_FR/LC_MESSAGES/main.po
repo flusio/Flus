@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-21 18:25+0100\n"
-"PO-Revision-Date: 2026-12-21 18:26+0100\n"
+"POT-Creation-Date: 2026-12-21 19:13+0100\n"
+"PO-Revision-Date: 2026-12-21 19:14+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -99,7 +99,7 @@ msgstr "L’organisation et ses données sont désormais supprimées."
 msgid "The stream has been deleted."
 msgstr "Le fil a été supprimé."
 
-#: controllers/Support.php:101
+#: controllers/Support.php:105
 msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
@@ -1322,7 +1322,7 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:237 views/links/show.html.twig:241
 #: views/notes/_note_header.html.twig:73 views/notes/_note_header.html.twig:79
 #: views/open_invitations/_section.html.twig:42
-#: views/organisations/show.html.twig:51 views/profiles/layout.html.twig:88
+#: views/organisations/show.html.twig:64 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:204
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
@@ -1752,7 +1752,7 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:294 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:59
+#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:72
 #: views/sources/show.html.twig:266 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
@@ -3105,15 +3105,28 @@ msgstr "Quel est le nom de l’organisation ?"
 msgid "Organisation logo"
 msgstr "Logo de l’organisation"
 
-#: views/organisations/show.html.twig:24
+#: views/organisations/show.html.twig:19
+msgid "This organisation no longer has an admin."
+msgstr "Cette organisation n’a plus d’administrateur."
+
+#: views/organisations/show.html.twig:22
+#, php-format
+msgid "The organisation “%s” no longer has an admin"
+msgstr "L’organisation « %s » n’a plus d’administrateur"
+
+#: views/organisations/show.html.twig:23
+msgid "Contact support"
+msgstr "Contacter le support"
+
+#: views/organisations/show.html.twig:37
 msgid "Change the logo"
 msgstr "Changer le logo"
 
-#: views/organisations/show.html.twig:44
+#: views/organisations/show.html.twig:57
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:69
+#: views/organisations/show.html.twig:82
 msgid "The streams of the organisation will be listed here."
 msgstr "Les fils de l’organisation seront listés ici."
 

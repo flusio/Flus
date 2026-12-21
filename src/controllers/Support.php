@@ -19,17 +19,21 @@ class Support extends BaseController
     /**
      * Show the support form.
      *
+     * @request_param string subject
+     *     An optional subject to prefill the form with.
+     *
      * @response 200
      *     On success.
      *
      * @throws auth\MissingCurrentUserError
      *     If the user is not connected.
      */
-    public function show(): Response
+    public function show(Request $request): Response
     {
         auth\CurrentUser::require();
 
         $form = new forms\Support();
+        $form->subject = trim($request->parameters->getString('subject', ''));
 
         return Response::ok('support/show.html.twig', [
             'form' => $form,

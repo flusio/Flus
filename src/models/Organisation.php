@@ -120,6 +120,17 @@ class Organisation
     }
 
     /**
+     * Return whether the organisation has no admin.
+     */
+    public function isWithoutAdmin(): bool
+    {
+        return !TeamMembership::existsBy([
+            'team_id' => $this->defaultTeam()->id,
+            'role' => 'admin',
+        ]);
+    }
+
+    /**
      * Return the number of collections owned by the organisation.
      */
     public function countCollections(): int

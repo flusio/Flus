@@ -34,6 +34,18 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Flus Corp');
     }
 
+    public function testShowWarnsTheMembersIfTheOrganisationHasNoAdmin(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member');
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'This organisation no longer has an admin.');
+    }
+
     public function testShowRedirectsIfNotConnected(): void
     {
         $organisation = OrganisationFactory::create();
