@@ -41,6 +41,11 @@ class Organisation
     public function __construct(string $name)
     {
         $this->id = \Minz\Random::timebased();
+        $this->setName($name);
+    }
+
+    public function setName(string $name): void
+    {
         $this->name = trim($name);
     }
 

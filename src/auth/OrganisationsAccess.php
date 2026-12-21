@@ -14,4 +14,9 @@ class OrganisationsAccess
     {
         return $user && $organisation->hasMember($user);
     }
+
+    public static function canUpdate(?models\User $user, models\Organisation $organisation): bool
+    {
+        return $user && $organisation->hasAdmin($user);
+    }
 }

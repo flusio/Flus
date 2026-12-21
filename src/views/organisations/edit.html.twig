@@ -1,0 +1,47 @@
+{% extends 'layouts/modal.html.twig' %}
+
+{% block title %}{{ t('Organisation settings') }}{% endblock %}
+
+{% block body %}
+    <form method="post" action="{{ url('update organisation', { id: organisation.id }) }}" class="flow">
+        {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+        <div class="form-group">
+            <label for="name">
+                {{ t('What’s the name of the organisation?') }}
+                <span class="label__help">
+                    {{ t('(max. %d characters)', [form.organisation_name_max_length]) }}
+                </span>
+            </label>
+
+            {% if form.isInvalid('name') %}
+                <p id="name-error" class="form-group__error">
+                    {{ t('Error:') }}
+                    {{ form.error('name') }}
+                </p>
+            {% endif %}
+
+            <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                value="{{ form.name }}"
+                autofocus
+                maxlength="{{ form.organisation_name_max_length }}"
+                {% if form.isInvalid('name') %}
+                    aria-errormessage="name-error"
+                    aria-invalid="true"
+                {% endif %}
+            />
+        </div>
+
+        <div class="text--center">
+            <button type="submit" class="button--primary button--big">
+                {{ t('Save changes') }}
+            </button>
+        </div>
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
+    </form>
+{% endblock %}

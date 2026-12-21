@@ -13,6 +13,21 @@
 
         <h1>{{ organisation.name }}</h1>
 
+        {% if can(app.user, 'update', organisation) %}
+            <div>
+                <button
+                    data-controller="modal-opener"
+                    data-action="modal-opener#fetch"
+                    data-modal-opener-selector-value="{{ url('edit organisation', { id: organisation.id }) }}"
+                    aria-haspopup="dialog"
+                    aria-controls="modal"
+                >
+                    {{ icon('cog') }}
+                    {{ t('Settings') }}
+                </button>
+            </div>
+        {% endif %}
+
         <p class="text--secondary">
             {{ t('The streams of the organisation will be listed here.') }}
         </p>
