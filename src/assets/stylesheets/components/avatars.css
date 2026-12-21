@@ -11,10 +11,27 @@
 
 .avatar--mini {
     width: 1.3rem;
+
+    border-radius: 50%;
 }
 
 .avatar--max {
     width: 9rem;
+}
+
+.avatar--initial {
+    display: inline-flex;
+    aspect-ratio: 1 / 1;
+
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+    line-height: 1;
+}
+
+.avatar--initial.avatar--mini {
+    font-size: var(--font-size-small);
 }
 
 .avatar-icon {

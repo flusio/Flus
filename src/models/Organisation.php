@@ -45,6 +45,15 @@ class Organisation
     }
 
     /**
+     * Return the first letter of the name, displayed when the organisation
+     * has no logo.
+     */
+    public function nameInitial(): string
+    {
+        return mb_strtoupper(mb_substr($this->name, 0, 1));
+    }
+
+    /**
      * Save the organisation with its default team, and make the given user
      * its admin.
      */
