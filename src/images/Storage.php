@@ -6,14 +6,14 @@ use App\http;
 use App\utils;
 
 /**
- * Store the images (covers and avatars) on the disk.
+ * Store the images (covers, avatars and logos) on the disk.
  *
  * The images are resized (400x400px by default) and saved as Webp. They are
  * named after a hash (of their URL if fetched, or of their content if
  * uploaded) so a file never changes once it is saved and can be shared
  * between records.
  *
- * @phpstan-type MediaType 'covers'|'avatars'
+ * @phpstan-type MediaType 'covers'|'avatars'|'logos'
  * @phpstan-type ImageSize array{positive-int, positive-int}
  *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>

@@ -1,3 +1,13 @@
-{% set mini = mini ?? false %}
+{#
+ # The logo of an organisation, or the initial of its name if it has none or
+ # if its file is missing.
+ #
+ # `size` is either `mini` or `max`. It is empty by default.
+ #}
+{% set size = size ?? '' %}
 
-<span class="avatar avatar--initial {{ mini ? 'avatar--mini' : '' }}" aria-hidden="true">{{ organisation.nameInitial }}</span>
+{% if media_exists('logos', organisation.image_filename) %}
+    <img class="avatar {{ size ? "avatar--#{size}" : '' }}" src="{{ url_media('logos', organisation.image_filename) }}" alt="">
+{% else %}
+    <span class="avatar avatar--initial {{ size ? "avatar--#{size}" : '' }}" aria-hidden="true">{{ organisation.nameInitial }}</span>
+{% endif %}

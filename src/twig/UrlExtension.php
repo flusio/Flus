@@ -30,6 +30,17 @@ class UrlExtension
     }
 
     /**
+     * Return whether the file of a media exists on the disk.
+     *
+     * @param MediaType $type
+     */
+    #[AsTwigFunction('media_exists')]
+    public static function mediaExists(string $type, ?string $filename): bool
+    {
+        return $filename && file_exists(\App\images\Storage::filepath($type, $filename));
+    }
+
+    /**
      * @param MediaType $type
      */
     #[AsTwigFunction('url_media')]

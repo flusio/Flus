@@ -132,7 +132,7 @@
                         href="{{ url('organisation', { id: user_organisation.id }) }}"
                         {{ organisation and organisation.id === user_organisation.id ? 'aria-current="true"' : '' }}
                     >
-                        {{- include('organisations/_logo.html.twig', { organisation: user_organisation, mini: true }) -}}
+                        {{- include('organisations/_logo.html.twig', { organisation: user_organisation, size: 'mini' }) -}}
                         {{- user_organisation.name -}}
                     </a>
                 {% endfor %}

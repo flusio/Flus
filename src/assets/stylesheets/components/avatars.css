@@ -34,6 +34,10 @@
     font-size: var(--font-size-small);
 }
 
+.avatar--initial.avatar--max {
+    font-size: 4rem;
+}
+
 .avatar-icon {
     display: inline-flex;
 

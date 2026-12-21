@@ -9,7 +9,21 @@
 
 {% block body %}
     <div class="flow flow--large text--center">
-        {{ include('organisations/_logo.html.twig') }}
+        {% if can(app.user, 'update', organisation) %}
+            <button
+                class="button--edit-image"
+                data-controller="modal-opener"
+                data-action="modal-opener#fetch"
+                data-modal-opener-selector-value="{{ url('edit image organisation', { id: organisation.id }) }}"
+                aria-haspopup="dialog"
+                aria-controls="modal"
+                title="{{ t('Change the logo') }}"
+            >
+                {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+            </button>
+        {% else %}
+            {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+        {% endif %}
 
         <h1>{{ organisation.name }}</h1>
 

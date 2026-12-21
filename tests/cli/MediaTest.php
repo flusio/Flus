@@ -6,6 +6,7 @@ use App\images;
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -227,6 +228,63 @@ class MediaTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 200);
         $this->assertResponseEquals($response, 'No files deleted.');
         $this->assertTrue(file_exists($avatar_filepath));
+    }
+
+    public function testCleanDeletesUnusedLogos(): void
+    {
+        $logo_filename = $this->createMediaFile('logos');
+        $logo_filepath = images\Storage::filepath('logos', $logo_filename);
+        $subdir_name = substr($logo_filename, 0, 3);
+
+        $response = $this->appRun('CLI', '/media/clean');
+
+        $this->assertInstanceOf(\Generator::class, $response);
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, 'Scanning the logos directory...');
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, '1 sub-directories found.');
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, "Removing files under logos/{$subdir_name}/... (0%)");
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, "Deleted file {$logo_filename}");
+        $response->next();
+        $response->next();
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, '1 files deleted.');
+        $this->assertFalse(file_exists($logo_filepath));
+    }
+
+    public function testCleanKeepsLogosUsedByOrganisations(): void
+    {
+        $logo_filename = $this->createMediaFile('logos');
+        $logo_filepath = images\Storage::filepath('logos', $logo_filename);
+        $subdir_name = substr($logo_filename, 0, 3);
+        OrganisationFactory::create([
+            'image_filename' => $logo_filename,
+        ]);
+
+        $response = $this->appRun('CLI', '/media/clean');
+
+        $this->assertInstanceOf(\Generator::class, $response);
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, 'Scanning the logos directory...');
+        $response->next();
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, "Removing files under logos/{$subdir_name}/... (0%)");
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, "Nothing to delete under logos/{$subdir_name}/.");
+        $response->next();
+        $response->next();
+        $response->next();
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseEquals($response, 'No files deleted.');
+        $this->assertTrue(file_exists($logo_filepath));
     }
 
     /**
