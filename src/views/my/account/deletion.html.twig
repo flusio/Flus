@@ -28,6 +28,53 @@
         <form method="post" action="{{ url('delete account') }}" class="flow">
             {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
+            {% set organisations = app.user.dependentOrganisations %}
+
+            {% if organisations %}
+                <div class="panel panel--grey panel--rounded flow">
+                    <p>
+                        {{ t('Deleting your account will affect your organisations:') }}
+                    </p>
+
+                    <ul class="flow flow--smaller">
+                        {% for organisation in organisations %}
+                            <li>
+                                {% if organisation.countMembers == 1 %}
+                                    {{ t('%s will soon be deleted with all its data, as you’re its only member.', [organisation.name]) }}
+                                {% else %}
+                                    {{ t('%s will be left without admin, and its members will have to contact the support to get a new one.', [organisation.name]) }}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if form.isInvalid('confirm_organisations') %}
+                        <p id="confirm-organisations-error" class="form-group__error">
+                            {{ t('Error:') }}
+                            {{ form.error('confirm_organisations') }}
+                        </p>
+                    {% endif %}
+
+                    <div>
+                        <input
+                            type="checkbox"
+                            id="confirm-organisations"
+                            name="confirm_organisations"
+                            required
+                            {{ form.confirm_organisations ? 'checked' : '' }}
+                            {% if form.isInvalid('confirm_organisations') %}
+                                aria-errormessage="confirm-organisations-error"
+                                aria-invalid="true"
+                            {% endif %}
+                        >
+
+                        <label for="confirm-organisations">
+                            {{ t('I understand what will happen to my organisations') }}
+                        </label>
+                    </div>
+                </div>
+            {% endif %}
+
             <div class="form-group">
                 <label for="password">
                     {{ t('Your password') }}
