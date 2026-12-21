@@ -250,4 +250,26 @@ class Organisation
 
         return self::fromDatabaseRows($statement->fetchAll());
     }
+
+    /**
+     * Delete the organisations which have no members anymore.
+     */
+    public static function deleteWithoutMember(): bool
+    {
+        $sql = <<<SQL
+            DELETE FROM organisations o
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM teams t, team_memberships tm
+
+                WHERE t.organisation_id = o.id
+                AND t.type = 'default'
+                AND tm.team_id = t.id
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        return $statement->execute();
+    }
 }
