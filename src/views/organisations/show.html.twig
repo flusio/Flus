@@ -1,0 +1,18 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% block title %}{{ organisation.name }}{% endblock %}
+{% block canonical %}{{ url_full('organisation', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation' }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="flow flow--large text--center">
+        <h1>{{ organisation.name }}</h1>
+
+        <p class="text--secondary">
+            {{ t('The streams of the organisation will be listed here.') }}
+        </p>
+    </div>
+{% endblock %}

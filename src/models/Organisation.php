@@ -15,6 +15,7 @@ use Minz\Validable;
 class Organisation
 {
     use Database\Recordable;
+    use Database\Resource;
     use Validable;
     use media\HasImage;
     use utils\Memoizer;
@@ -57,9 +58,7 @@ class Organisation
 
             $default_team = new Team($this);
             $default_team->save();
-
-            $membership = new TeamMembership($default_team, $admin, 'admin');
-            $membership->save();
+            $default_team->addMember($admin, 'admin');
 
             $database->commit();
         } catch (\Throwable $exception) {
@@ -77,6 +76,16 @@ class Organisation
             'organisation_id' => $this->id,
             'type' => 'default',
         ]));
+    }
+
+    /**
+     * Make the given user a member of the organisation.
+     *
+     * @param value-of<TeamMembership::VALID_ROLES> $role
+     */
+    public function addMember(User $user, string $role): void
+    {
+        $this->defaultTeam()->addMember($user, $role);
     }
 
     /**

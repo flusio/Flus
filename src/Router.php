@@ -389,6 +389,9 @@ class Router
             'disable stream open invitation',
         );
 
+        // Organisations
+        $router->addRoute('GET', '/organisations/:id', 'Organisations#show', 'organisation');
+
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');
         $router->addRoute('GET', '/discovery', 'Explore#discovery', 'discovery');

@@ -59,6 +59,18 @@ class Team
     }
 
     /**
+     * Make the given user a member of the team.
+     *
+     * @param value-of<TeamMembership::VALID_ROLES> $role
+     */
+    public function addMember(User $user, string $role): void
+    {
+        $membership = new TeamMembership($this, $user, $role);
+        $membership->save();
+        $this->memoizeValue(['membership', $user], $membership);
+    }
+
+    /**
      * Return the membership of the given user, if they are a member of the team.
      */
     public function membership(User $user): ?TeamMembership
