@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-21 12:10+0100\n"
-"PO-Revision-Date: 2026-12-21 12:11+0100\n"
+"POT-Creation-Date: 2026-12-21 18:25+0100\n"
+"PO-Revision-Date: 2026-12-21 18:26+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -90,6 +90,10 @@ msgstr "La demande d’autorisation est invalide, veuillez réessayer."
 #: controllers/my/Security.php:89
 msgid "Your changes have been successfully saved."
 msgstr "Vos changements ont été sauvegardés avec succès."
+
+#: controllers/Organisations.php:185
+msgid "The organisation and its data are now deleted."
+msgstr "L’organisation et ses données sont désormais supprimées."
 
 #: controllers/Streams.php:211
 msgid "The stream has been deleted."
@@ -826,12 +830,13 @@ msgstr "(max. %d caractères)"
 #: views/my/profile/edit.html.twig:51
 #: views/my/security/confirmation.html.twig:40
 #: views/my/security/show.html.twig:31 views/my/security/show.html.twig:59
-#: views/notes/_note_field.html.twig:19 views/organisations/edit.html.twig:19
-#: views/passwords/edit.html.twig:31 views/passwords/forgot.html.twig:43
-#: views/registrations/new.html.twig:52 views/registrations/new.html.twig:80
-#: views/registrations/new.html.twig:114 views/registrations/new.html.twig:152
-#: views/sessions/new.html.twig:32 views/sessions/new.html.twig:67
-#: views/sources/follows/edit.html.twig:21
+#: views/notes/_note_field.html.twig:19
+#: views/organisations/deletion.html.twig:50
+#: views/organisations/edit.html.twig:19 views/passwords/edit.html.twig:31
+#: views/passwords/forgot.html.twig:43 views/registrations/new.html.twig:52
+#: views/registrations/new.html.twig:80 views/registrations/new.html.twig:114
+#: views/registrations/new.html.twig:152 views/sessions/new.html.twig:32
+#: views/sessions/new.html.twig:67 views/sources/follows/edit.html.twig:21
 #: views/sources/follows/edit.html.twig:75
 #: views/sources/follows/edit.html.twig:166
 #: views/sources/follows/edit.html.twig:210 views/streams/_form.html.twig:20
@@ -1317,10 +1322,11 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:237 views/links/show.html.twig:241
 #: views/notes/_note_header.html.twig:73 views/notes/_note_header.html.twig:79
 #: views/open_invitations/_section.html.twig:42
-#: views/profiles/layout.html.twig:88 views/sources/index.html.twig:48
-#: views/sources/show.html.twig:204 views/streams/_timeline.html.twig:38
-#: views/streams/_timeline.html.twig:93 views/streams/_timeline.html.twig:137
-#: views/streams/show.html.twig:155 views/streams/sources/index.html.twig:44
+#: views/organisations/show.html.twig:51 views/profiles/layout.html.twig:88
+#: views/sources/index.html.twig:48 views/sources/show.html.twig:204
+#: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
+#: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
+#: views/streams/sources/index.html.twig:44
 msgid "Actions"
 msgstr "Actions"
 
@@ -1746,8 +1752,8 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:294 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:129 views/sources/show.html.twig:266
-#: views/streams/show.html.twig:189
+#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:59
+#: views/sources/show.html.twig:266 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2204,7 +2210,7 @@ msgstr "(ouvre une nouvelle fenêtre)"
 msgid "No collections"
 msgstr "Aucune collection"
 
-#: views/links/show.html.twig:217
+#: views/links/show.html.twig:217 views/organisations/deletion.html.twig:31
 #, php-format
 msgid "%d collection"
 msgid_plural "%d collections"
@@ -2464,13 +2470,16 @@ msgstr ""
 "Vous êtes sur le point de supprimer votre compte : vos données seront alors "
 "perdues. Cette action ne peut pas être annulée !"
 
-#: views/my/account/deletion.html.twig:33 views/registrations/new.html.twig:106
+#: views/my/account/deletion.html.twig:33
+#: views/organisations/deletion.html.twig:45
+#: views/registrations/new.html.twig:106
 msgid "Your password"
 msgstr "Votre mot de passe"
 
 #: views/my/account/deletion.html.twig:63
 #: views/my/security/confirmation.html.twig:65
-#: views/my/security/show.html.twig:84 views/passwords/edit.html.twig:56
+#: views/my/security/show.html.twig:84
+#: views/organisations/deletion.html.twig:75 views/passwords/edit.html.twig:56
 #: views/registrations/new.html.twig:140 views/sessions/new.html.twig:95
 msgid ""
 "Show password as plain text. Note: this will visually expose your password."
@@ -2479,6 +2488,7 @@ msgstr ""
 "mot de passe visuellement."
 
 #: views/my/account/deletion.html.twig:71
+#: views/organisations/deletion.html.twig:83
 msgid "You must type your password so we can confirm your identity."
 msgstr ""
 "Vous devez saisir votre mot de passe afin que nous puissions confirmer votre "
@@ -3047,6 +3057,42 @@ msgstr "Vous avez déjà accès."
 msgid "Continue to the stream"
 msgstr "Continuer vers le fil"
 
+#: views/organisations/deletion.html.twig:3
+#: views/organisations/deletion.html.twig:11
+#: views/organisations/deletion.html.twig:19
+msgid "Organisation deletion"
+msgstr "Suppression de l’organisation"
+
+#: views/organisations/deletion.html.twig:23
+#, php-format
+msgid "You’re about to delete the organisation %s. This can’t be canceled!"
+msgstr ""
+"Vous êtes sur le point de supprimer l’organisation %s. Cette action ne peut "
+"pas être annulée !"
+
+#: views/organisations/deletion.html.twig:27
+msgid "All its data will be lost:"
+msgstr "Toutes ses données seront perdues :"
+
+#: views/organisations/deletion.html.twig:32
+#, php-format
+msgid "%d link, with its notes"
+msgid_plural "%d links, with their notes"
+msgstr[0] "%d lien, avec ses notes"
+msgstr[1] "%d liens, avec leurs notes"
+
+#: views/organisations/deletion.html.twig:36
+msgid ""
+"Its members will lose access to the organisation, but their accounts and "
+"personal data will be kept."
+msgstr ""
+"Ses membres perdront l’accès à l’organisation, mais leurs comptes et leurs "
+"données personnelles seront conservées."
+
+#: views/organisations/deletion.html.twig:90
+msgid "Delete the organisation"
+msgstr "Supprimer l’organisation"
+
 #: views/organisations/edit.html.twig:3
 msgid "Organisation settings"
 msgstr "Paramètres de l’organisation"
@@ -3059,15 +3105,15 @@ msgstr "Quel est le nom de l’organisation ?"
 msgid "Organisation logo"
 msgstr "Logo de l’organisation"
 
-#: views/organisations/show.html.twig:20
+#: views/organisations/show.html.twig:24
 msgid "Change the logo"
 msgstr "Changer le logo"
 
-#: views/organisations/show.html.twig:40
+#: views/organisations/show.html.twig:44
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:46
+#: views/organisations/show.html.twig:69
 msgid "The streams of the organisation will be listed here."
 msgstr "Les fils de l’organisation seront listés ici."
 

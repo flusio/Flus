@@ -19,4 +19,9 @@ class OrganisationsAccess
     {
         return $user && $organisation->hasAdmin($user);
     }
+
+    public static function canDelete(?models\User $user, models\Organisation $organisation): bool
+    {
+        return $user && $organisation->hasAdmin($user);
+    }
 }

@@ -1,0 +1,97 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% block title %}{{ t('Organisation deletion') }}{% endblock %}
+{% block canonical %}{{ url_full('organisation deletion', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation deletion' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: t('Organisation deletion') }) }}
+{% endblock %}
+
+{% block body %}
+    {% set number_collections = organisation.countCollections %}
+    {% set number_links = organisation.countLinks %}
+
+    <div class="wrapper wrapper--small wrapper--center flow flow--large">
+        <h1 class="text--center">{{ t('Organisation deletion') }}</h1>
+
+        <div class="flow">
+            <p>
+                <strong>{{ t('You’re about to delete the organisation %s. This can’t be canceled!', [organisation.name]) }}</strong>
+            </p>
+
+            <p>
+                {{ t('All its data will be lost:') }}
+            </p>
+
+            <ul>
+                <li>{{ t('%d collection', '%d collections', number_collections, [number_collections]) }}</li>
+                <li>{{ t('%d link, with its notes', '%d links, with their notes', number_links, [number_links]) }}</li>
+            </ul>
+
+            <p>
+                {{ t('Its members will lose access to the organisation, but their accounts and personal data will be kept.') }}
+            </p>
+        </div>
+
+        <form method="post" action="{{ url('delete organisation', { id: organisation.id }) }}" class="flow">
+            {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+            <div class="form-group">
+                <label for="password">
+                    {{ t('Your password') }}
+                </label>
+
+                {% if form.isInvalid('password') %}
+                    <p id="password-error" class="form-group__error">
+                        {{ t('Error:') }}
+                        {{ form.error('password') }}
+                    </p>
+                {% endif %}
+
+                <div class="cols cols--always cols--gap-smaller" data-controller="input-password">
+                    <input
+                        id="password"
+                        class="col--extend"
+                        name="password"
+                        type="password"
+                        required
+                        data-input-password-target="input"
+                        aria-describedby="password-caption"
+                        {% if form.isInvalid('password') %}
+                            aria-errormessage="password-error"
+                            aria-invalid="true"
+                        {% endif %}
+                    >
+
+                    <button
+                        type="button"
+                        class="no-mobile js-only"
+                        data-action="input-password#toggle"
+                        data-input-password-target="button"
+                        aria-label="{{ t('Show password as plain text. Note: this will visually expose your password.') }}"
+                    >
+                        {{ icon('eye') }}
+                        {{ t('Show') }}
+                    </button>
+                </div>
+
+                <p id="password-caption" class="form-group__caption">
+                    {{ t('You must type your password so we can confirm your identity.') }}
+                </p>
+            </div>
+
+            <div class="text--center">
+                <button type="submit" class="button--danger button--big">
+                    {{ icon('trash') }}
+                    {{ t('Delete the organisation') }}
+                </button>
+            </div>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}" />
+        </form>
+    </div>
+{% endblock %}

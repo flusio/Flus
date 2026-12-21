@@ -113,4 +113,77 @@ class Organisations extends BaseController
 
         return Response::found(utils\RequestHelper::from($request));
     }
+
+    /**
+     * Show the form to delete an organisation.
+     *
+     * @request_param string id
+     *
+     * @response 200
+     *     On success.
+     *
+     * @throws auth\MissingCurrentUserError
+     *     If the user is not connected.
+     * @throws \Minz\Errors\MissingRecordError
+     *     If the organisation doesn't exist.
+     * @throws auth\AccessDeniedError
+     *     If the user is not an admin of the organisation.
+     */
+    public function deletion(Request $request): Response
+    {
+        $user = auth\CurrentUser::require();
+        $organisation = models\Organisation::requireFromRequest($request);
+
+        auth\Access::require($user, 'delete', $organisation);
+
+        return Response::ok('organisations/deletion.html.twig', [
+            'organisation' => $organisation,
+            'form' => new forms\organisations\DeleteOrganisation(),
+        ]);
+    }
+
+    /**
+     * Delete an organisation and all its data.
+     *
+     * @request_param string id
+     * @request_param string password
+     * @request_param string csrf_token
+     *
+     * @response 400
+     *     If at least one of the parameters is invalid.
+     * @response 302 /
+     *     On success.
+     *
+     * @throws auth\MissingCurrentUserError
+     *     If the user is not connected.
+     * @throws \Minz\Errors\MissingRecordError
+     *     If the organisation doesn't exist.
+     * @throws auth\AccessDeniedError
+     *     If the user is not an admin of the organisation.
+     */
+    public function delete(Request $request): Response
+    {
+        $user = auth\CurrentUser::require();
+        $organisation = models\Organisation::requireFromRequest($request);
+
+        auth\Access::require($user, 'delete', $organisation);
+
+        $form = new forms\organisations\DeleteOrganisation(options: [
+            'user' => $user,
+        ]);
+        $form->handleRequest($request);
+
+        if (!$form->validate()) {
+            return Response::badRequest('organisations/deletion.html.twig', [
+                'organisation' => $organisation,
+                'form' => $form,
+            ]);
+        }
+
+        $organisation->remove();
+
+        utils\Notification::success(_('The organisation and its data are now deleted.'));
+
+        return Response::redirect('home');
+    }
 }

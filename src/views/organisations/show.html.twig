@@ -7,6 +7,10 @@
     {{ include('layouts/_header.html.twig', { page: 'organisation' }) }}
 {% endblock %}
 
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: organisation.name, reset: true }) }}
+{% endblock %}
+
 {% block body %}
     <div class="flow flow--large text--center">
         {% if can(app.user, 'update', organisation) %}
@@ -28,7 +32,7 @@
         <h1>{{ organisation.name }}</h1>
 
         {% if can(app.user, 'update', organisation) %}
-            <div>
+            <div class="stack stack--center stack--gap-small">
                 <button
                     data-controller="modal-opener"
                     data-action="modal-opener#fetch"
@@ -39,6 +43,25 @@
                     {{ icon('cog') }}
                     {{ t('Settings') }}
                 </button>
+
+                {% if can(app.user, 'delete', organisation) %}
+                    {% embed 'components/popup.html.twig' %}
+                        {% block opener %}
+                            {{ icon('menu') }}
+                            {{ t('Actions') }}
+                        {% endblock %}
+
+                        {% block items %}
+                            {% import _self as item %}
+
+                            {{ item.link(
+                                url: url('organisation deletion', { id: organisation.id }),
+                                label: t('Delete'),
+                                icon: 'trash',
+                            ) }}
+                        {% endblock %}
+                    {% endembed %}
+                {% endif %}
             </div>
         {% endif %}
 

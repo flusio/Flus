@@ -119,6 +119,53 @@ class Organisation
     }
 
     /**
+     * Return the number of collections owned by the organisation.
+     */
+    public function countCollections(): int
+    {
+        $sql = <<<SQL
+            SELECT COUNT(*)
+            FROM collections c, owners o, teams t
+
+            WHERE c.owner_id = o.id
+            AND c.type = 'collection'
+            AND o.team_id = t.id
+            AND t.organisation_id = :organisation_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':organisation_id' => $this->id,
+        ]);
+
+        return intval($statement->fetchColumn());
+    }
+
+    /**
+     * Return the number of links owned by the organisation.
+     */
+    public function countLinks(): int
+    {
+        $sql = <<<SQL
+            SELECT COUNT(*)
+            FROM links l, owners o, teams t
+
+            WHERE l.owner_id = o.id
+            AND o.team_id = t.id
+            AND t.organisation_id = :organisation_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':organisation_id' => $this->id,
+        ]);
+
+        return intval($statement->fetchColumn());
+    }
+
+    /**
      * Return the organisations the given user is a member of.
      *
      * @return self[]

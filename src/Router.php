@@ -393,6 +393,8 @@ class Router
         $router->addRoute('GET', '/organisations/:id', 'Organisations#show', 'organisation');
         $router->addRoute('GET', '/organisations/:id/edit', 'Organisations#edit', 'edit organisation');
         $router->addRoute('POST', '/organisations/:id/edit', 'Organisations#update', 'update organisation');
+        $router->addRoute('GET', '/organisations/:id/deletion', 'Organisations#deletion', 'organisation deletion');
+        $router->addRoute('POST', '/organisations/:id/deletion', 'Organisations#delete', 'delete organisation');
         $router->addRoute('GET', '/organisations/:id/image', 'organisations/Images#edit', 'edit image organisation');
         $router->addRoute(
             'POST',

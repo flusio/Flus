@@ -3,7 +3,12 @@
 namespace App\controllers;
 
 use App\forms;
+use App\models;
+use App\utils;
+use tests\factories\CollectionFactory;
+use tests\factories\LinkFactory;
 use tests\factories\OrganisationFactory;
+use tests\factories\UserFactory;
 
 class OrganisationsTest extends \PHPUnit\Framework\TestCase
 {
@@ -11,6 +16,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\ResponseAsserts;
+    use \tests\FakerHelper;
     use \tests\LoginHelper;
 
     public function testShowRendersCorrectly(): void
@@ -153,5 +159,221 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'The name is required');
         $organisation = $organisation->reload();
         $this->assertSame('Old name', $organisation->name);
+    }
+
+    public function testDeletionRendersCorrectly(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->addMember($user, 'admin');
+        $owner = $organisation->defaultTeam()->owner();
+        CollectionFactory::create([
+            'owner_id' => $owner->id,
+            'user_id' => $user->id,
+        ]);
+        LinkFactory::create([
+            'owner_id' => $owner->id,
+        ]);
+        LinkFactory::create([
+            'owner_id' => $owner->id,
+        ]);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/deletion");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseTemplateName($response, 'organisations/deletion.html.twig');
+        $this->assertResponseContains($response, 'You’re about to delete the organisation Flus Corp.');
+        $this->assertResponseContains($response, '1 collection');
+        $this->assertResponseContains($response, '2 links, with their notes');
+    }
+
+    public function testDeletionFailsIfUserIsNotAdminOfTheOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member');
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/deletion");
+
+        $this->assertResponseCode($response, 403);
+    }
+
+    public function testDeleteRemovesTheOrganisationWithItsDataAndRedirects(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $owner->id,
+            'user_id' => $user->id,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $owner->id,
+        ]);
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('The organisation and its data are now deleted.', $success);
+        $this->assertFalse(models\Organisation::exists($organisation->id));
+        $this->assertFalse(models\Collection::exists($collection->id));
+        $this->assertFalse(models\Link::exists($link->id));
+    }
+
+    public function testDeleteKeepsTheAccountsAndThePersonalDataOfTheMembers(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $other_user = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $organisation->addMember($other_user, 'member');
+        $personal_collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
+        $personal_link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+        ]);
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $this->assertFalse(models\Organisation::exists($organisation->id));
+        $this->assertTrue(models\User::exists($user->id));
+        $this->assertTrue(models\User::exists($other_user->id));
+        $this->assertTrue(models\Collection::exists($personal_collection->id));
+        $this->assertTrue(models\Link::exists($personal_link->id));
+    }
+
+    public function testDeleteRedirectsIfNotConnected(): void
+    {
+        $organisation = OrganisationFactory::create();
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $this->fake('password'),
+        ]);
+
+        $redirect_to = urlencode("/organisations/{$organisation->id}/deletion");
+        $this->assertResponseCode($response, 302, "/login?redirect_to={$redirect_to}");
+        $this->assertTrue(models\Organisation::exists($organisation->id));
+    }
+
+    public function testDeleteFailsIfUserIsNotAdminOfTheOrganisation(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Organisation::exists($organisation->id));
+    }
+
+    public function testDeleteFailsIfUserIsNotMemberOfTheOrganisation(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Organisation::exists($organisation->id));
+    }
+
+    public function testDeleteFailsIfPasswordIsIncorrect(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => 'not the password',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'The password is incorrect.');
+        $this->assertTrue(models\Organisation::exists($organisation->id));
+    }
+
+    public function testDeleteFailsIfCsrfIsInvalid(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => 'not the token',
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'A security verification failed');
+        $this->assertTrue(models\Organisation::exists($organisation->id));
+    }
+
+    public function testDeleteFailsIfTryingToDeleteWithTheDemoAccount(): void
+    {
+        \App\Configuration::$application['demo'] = true;
+
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'email' => models\User::DEMO_EMAIL,
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        \App\Configuration::$application['demo'] = false;
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'Sorry but you cannot do that in the demo 😉');
+        $this->assertTrue(models\Organisation::exists($organisation->id));
     }
 }
