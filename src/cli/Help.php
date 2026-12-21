@@ -73,6 +73,10 @@ class Help
         $usage .= "  organisations create     Create an organisation\n";
         $usage .= "      --name=TEXT          where TEXT is a {$organisation_name_max_length}-chars max string\n";
         $usage .= "      --admin=ID           where ID is the id of the user to make admin of the organisation\n";
+        $usage .= "  organisations members add  Add a user to an organisation, or promote a member to admin\n";
+        $usage .= "      --organisation=ID    where ID is the id of the organisation\n";
+        $usage .= "      --user=ID            where ID is the id of the user\n";
+        $usage .= "      [--admin]            Make the user an admin of the organisation\n";
         $usage .= "\n";
         $usage .= "  system                   Show information about the system\n";
         $usage .= "  system secret            Generate a secure key to be used as APP_SECRET_KEY\n";

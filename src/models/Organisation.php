@@ -115,7 +115,8 @@ class Organisation
      */
     public function hasAdmin(User $user): bool
     {
-        return $this->defaultTeam()->membership($user)?->role === 'admin';
+        $membership = $this->defaultTeam()->membership($user);
+        return $membership && $membership->isAdmin();
     }
 
     /**

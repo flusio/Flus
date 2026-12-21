@@ -40,4 +40,21 @@ class TeamMembership
         $this->user_id = $user->id;
         $this->role = $role;
     }
+
+    /**
+     * Return whether the member is an admin of the team.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Make the member an admin of the team.
+     */
+    public function promoteToAdmin(): void
+    {
+        $this->role = 'admin';
+        $this->save();
+    }
 }

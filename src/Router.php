@@ -486,6 +486,7 @@ class Router
         $router->addRoute('CLI', '/users/validate', 'Users#validate');
 
         $router->addRoute('CLI', '/organisations/create', 'Organisations#create');
+        $router->addRoute('CLI', '/organisations/members/add', 'organisations/Members#add');
 
         $router->addRoute('CLI', '/features', 'FeatureFlags#index');
         $router->addRoute('CLI', '/features/flags', 'FeatureFlags#flags');
