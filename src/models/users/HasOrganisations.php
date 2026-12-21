@@ -28,4 +28,21 @@ trait HasOrganisations
             return utils\Sorter::localeSort($organisations, 'name');
         });
     }
+
+    /**
+     * Return the organisations depending on the user (i.e. those of which
+     * they are the only admin or the only member), sorted by name.
+     *
+     * @see Organisation::listDependingOn
+     *
+     * @return Organisation[]
+     */
+    public function dependentOrganisations(): array
+    {
+        return $this->memoize('dependent_organisations', function (): array {
+            $organisations = Organisation::listDependingOn($this);
+
+            return utils\Sorter::localeSort($organisations, 'name');
+        });
+    }
 }

@@ -68,6 +68,8 @@ class Account extends BaseController
      * Delete the current user.
      *
      * @request_param string password
+     * @request_param bool confirm_organisations
+     *     Required if some organisations depend on the user.
      * @request_param string csrf_token
      *
      * @response 400

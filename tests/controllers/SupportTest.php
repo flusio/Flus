@@ -28,6 +28,18 @@ class SupportTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseTemplateName($response, 'support/show.html.twig');
     }
 
+    public function testShowPrefillsTheSubject(): void
+    {
+        $this->login();
+
+        $response = $this->appRun('GET', '/support', [
+            'subject' => 'My organisation needs an admin',
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'My organisation needs an admin');
+    }
+
     public function testShowRendersSuccessParagraphIfMessageSent(): void
     {
         $this->login();

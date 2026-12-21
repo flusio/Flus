@@ -120,6 +120,27 @@ class Organisation
     }
 
     /**
+     * Return whether the organisation has no admin.
+     */
+    public function isWithoutAdmin(): bool
+    {
+        return !TeamMembership::existsBy([
+            'team_id' => $this->defaultTeam()->id,
+            'role' => 'admin',
+        ]);
+    }
+
+    /**
+     * Return the number of members of the organisation.
+     */
+    public function countMembers(): int
+    {
+        return TeamMembership::countBy([
+            'team_id' => $this->defaultTeam()->id,
+        ]);
+    }
+
+    /**
      * Return the number of collections owned by the organisation.
      */
     public function countCollections(): int
@@ -190,5 +211,65 @@ class Organisation
         ]);
 
         return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Return the organisations depending on the given user, i.e. those of
+     * which they are the only admin or the only member.
+     *
+     * @return self[]
+     */
+    public static function listDependingOn(User $user): array
+    {
+        $sql = <<<SQL
+            SELECT o.*
+            FROM organisations o, teams t, team_memberships tm
+
+            WHERE t.organisation_id = o.id
+            AND t.type = 'default'
+            AND tm.team_id = t.id
+            AND tm.user_id = :user_id
+
+            -- No other member can take over: another admin if the user is an
+            -- admin, any other member otherwise.
+            AND NOT EXISTS (
+                SELECT 1
+                FROM team_memberships other_tm
+
+                WHERE other_tm.team_id = t.id
+                AND other_tm.user_id <> tm.user_id
+                AND (other_tm.role = 'admin' OR tm.role <> 'admin')
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $user->id,
+        ]);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
+     * Delete the organisations which have no members anymore.
+     */
+    public static function deleteWithoutMember(): bool
+    {
+        $sql = <<<SQL
+            DELETE FROM organisations o
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM teams t, team_memberships tm
+
+                WHERE t.organisation_id = o.id
+                AND t.type = 'default'
+                AND tm.team_id = t.id
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        return $statement->execute();
     }
 }

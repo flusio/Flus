@@ -13,6 +13,19 @@
 
 {% block body %}
     <div class="flow flow--large text--center">
+        {% if organisation.isWithoutAdmin %}
+            <div class="panel panel--danger panel--rounded stack stack--center stack--gap">
+                <p class="text--bold">
+                    {{ t('This organisation no longer has an admin.') }}
+                </p>
+
+                <a class="button button--animated" href="{{ url('support', { subject: t('The organisation “%s” no longer has an admin', [organisation.name]) }) }}">
+                    {{ t('Contact support') }}
+                    {{ icon('arrow-right') }}
+                </a>
+            </div>
+        {% endif %}
+
         {% if can(app.user, 'update', organisation) %}
             <button
                 class="button--edit-image"

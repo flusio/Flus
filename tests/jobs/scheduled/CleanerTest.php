@@ -406,6 +406,51 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue(models\User::exists($user->id));
     }
 
+    public function testPerformDeletesOrganisationsLeftWithoutMember(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $user = UserFactory::create([
+            'last_activity_at' => \Minz\Time::ago(12, 'months'),
+            'deletion_notified_at' => \Minz\Time::ago(1, 'month'),
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\User::exists($user->id));
+        $this->assertFalse(models\Organisation::exists($organisation->id));
+    }
+
+    public function testPerformKeepsOrganisationsLeftWithoutAdminButWithMembers(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $inactive_user = UserFactory::create([
+            'last_activity_at' => \Minz\Time::ago(12, 'months'),
+            'deletion_notified_at' => \Minz\Time::ago(1, 'month'),
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $active_user = UserFactory::create([
+            'last_activity_at' => \Minz\Time::now(),
+            'deletion_notified_at' => null,
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($inactive_user, 'admin');
+        $organisation->addMember($active_user, 'member');
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\User::exists($inactive_user->id));
+        $organisation = models\Organisation::find($organisation->id);
+        $this->assertNotNull($organisation);
+        $this->assertTrue($organisation->isWithoutAdmin());
+        $this->assertTrue($organisation->hasMember($active_user));
+    }
+
     public function testPerformDeletesOldEnoughUnfollowedFeeds(): void
     {
         /** @var \DateTimeImmutable */

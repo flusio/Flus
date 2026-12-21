@@ -7,6 +7,9 @@ use App\forms;
 use App\images;
 use App\models;
 use App\utils;
+use tests\factories\CollectionFactory;
+use tests\factories\OrganisationFactory;
+use tests\factories\UserFactory;
 
 class AccountTest extends \PHPUnit\Framework\TestCase
 {
@@ -198,6 +201,33 @@ class AccountTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseTemplateName($response, 'my/account/deletion.html.twig');
     }
 
+    public function testDeletionWarnsAboutTheOrganisationsDependingOnTheUser(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $organisation_as_only_member = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation_as_only_member->addMember($user, 'admin');
+        $organisation_as_last_admin = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation_as_last_admin->addMember($user, 'admin');
+        $organisation_as_last_admin->addMember($other_user, 'member');
+        $organisation_with_other_admin = OrganisationFactory::create([
+            'name' => 'Example Org',
+        ]);
+        $organisation_with_other_admin->addMember($user, 'admin');
+        $organisation_with_other_admin->addMember($other_user, 'admin');
+
+        $response = $this->appRun('GET', '/my/account/deletion');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Flus Corp will soon be deleted with all its data');
+        $this->assertResponseContains($response, 'Acme Corp will be left without admin');
+        $this->assertResponseNotContains($response, 'Example Org');
+    }
+
     public function testDeletionRedirectsToLoginIfUserNotConnected(): void
     {
         $response = $this->appRun('GET', '/my/account/deletion');
@@ -309,6 +339,27 @@ class AccountTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 400);
         $this->assertResponseContains($response, 'A security verification failed');
+        $this->assertTrue(models\User::exists($user->id));
+    }
+
+    public function testDeleteFailsIfTheOrganisationsAreNotConfirmed(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', '/my/account/deletion', [
+            'csrf_token' => $this->csrfToken(forms\users\DeleteAccount::class),
+            'password' => $password,
+            'confirm_organisations' => false,
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'You must confirm what will happen to your organisations.');
         $this->assertTrue(models\User::exists($user->id));
     }
 

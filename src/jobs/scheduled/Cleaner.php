@@ -51,6 +51,9 @@ class Cleaner extends \Minz\Job
             notified_since: \Minz\Time::ago(1, 'month'),
             except_subscribed: \App\Configuration::areSubscriptionsEnabled(),
         );
+        // Must be called after the deletion of the users, as it can leave
+        // organisations without members.
+        models\Organisation::deleteWithoutMember();
 
         models\Feed::deleteUnfollowedOlderThan(\Minz\Time::ago(7, 'days'));
 
