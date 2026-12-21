@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-21 19:13+0100\n"
-"PO-Revision-Date: 2026-12-21 19:14+0100\n"
+"POT-Creation-Date: 2026-12-21 20:05+0100\n"
+"PO-Revision-Date: 2026-12-21 20:05+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -120,7 +120,7 @@ msgstr "Invitation envoyée à nouveau à %s."
 msgid "You left the collection “%s”."
 msgstr "Vous avez quitté la collection « %s »."
 
-#: controllers/my/Account.php:110
+#: controllers/my/Account.php:112
 msgid "Your account and your data are now deleted."
 msgstr "Votre compte et vos données sont désormais supprimées."
 
@@ -346,6 +346,10 @@ msgstr ""
 #: forms/users/AccountValidation.php:38
 msgid "The token has expired or has been invalidated."
 msgstr "Le token a expiré ou a été invalidé."
+
+#: forms/users/DeleteAccount.php:32
+msgid "You must confirm what will happen to your organisations."
+msgstr "Vous devez confirmer ce qui arrivera à vos organisations."
 
 #: forms/users/Preferences.php:56
 msgid "Raleway (default)"
@@ -822,7 +826,8 @@ msgstr "(max. %d caractères)"
 #: views/links/mastodon_threads/new.html.twig:17 views/links/new.html.twig:27
 #: views/links/repairing/new.html.twig:30
 #: views/links/searches/show.html.twig:39 views/mastodon/show.html.twig:62
-#: views/mastodon/show.html.twig:131 views/my/account/deletion.html.twig:38
+#: views/mastodon/show.html.twig:131 views/my/account/deletion.html.twig:53
+#: views/my/account/deletion.html.twig:85
 #: views/my/preferences/edit.html.twig:35
 #: views/my/preferences/edit.html.twig:66
 #: views/my/preferences/edit.html.twig:97
@@ -2470,13 +2475,37 @@ msgstr ""
 "Vous êtes sur le point de supprimer votre compte : vos données seront alors "
 "perdues. Cette action ne peut pas être annulée !"
 
-#: views/my/account/deletion.html.twig:33
+#: views/my/account/deletion.html.twig:36
+msgid "Deleting your account will affect your organisations:"
+msgstr "La suppression de votre compte affectera vos organisations :"
+
+#: views/my/account/deletion.html.twig:43
+#, php-format
+msgid "%s will soon be deleted with all its data, as you’re its only member."
+msgstr ""
+"%s sera bientôt supprimée avec toutes ses données, puisque vous en êtes le "
+"ou la seule membre."
+
+#: views/my/account/deletion.html.twig:45
+#, php-format
+msgid ""
+"%s will be left without admin, and its members will have to contact the "
+"support to get a new one."
+msgstr ""
+"%s restera sans admin, et ses membres devront contacter le support pour en "
+"obtenir un nouveau."
+
+#: views/my/account/deletion.html.twig:72
+msgid "I understand what will happen to my organisations"
+msgstr "Je comprends ce qui arrivera à mes organisations"
+
+#: views/my/account/deletion.html.twig:80
 #: views/organisations/deletion.html.twig:45
 #: views/registrations/new.html.twig:106
 msgid "Your password"
 msgstr "Votre mot de passe"
 
-#: views/my/account/deletion.html.twig:63
+#: views/my/account/deletion.html.twig:110
 #: views/my/security/confirmation.html.twig:65
 #: views/my/security/show.html.twig:84
 #: views/organisations/deletion.html.twig:75 views/passwords/edit.html.twig:56
@@ -2487,14 +2516,14 @@ msgstr ""
 "Afficher le mot de passe sous forme de texte. Attention, cela exposera votre "
 "mot de passe visuellement."
 
-#: views/my/account/deletion.html.twig:71
+#: views/my/account/deletion.html.twig:118
 #: views/organisations/deletion.html.twig:83
 msgid "You must type your password so we can confirm your identity."
 msgstr ""
 "Vous devez saisir votre mot de passe afin que nous puissions confirmer votre "
 "identité."
 
-#: views/my/account/deletion.html.twig:77
+#: views/my/account/deletion.html.twig:124
 msgid "Delete your account"
 msgstr "Supprimer votre compte"
 
