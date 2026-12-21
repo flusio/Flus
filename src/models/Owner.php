@@ -7,7 +7,7 @@ use App\utils;
 use Minz\Database;
 
 /**
- * The owner of contents. An owner is either a user, or the system.
+ * The owner of contents. An owner is either a user, a team, or the system.
  *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
@@ -15,6 +15,7 @@ use Minz\Database;
 #[Database\Table(name: 'owners')]
 #[Database\Inheritance(column: 'type', classes: [
     'system' => SystemOwner::class,
+    'team' => TeamOwner::class,
     'user' => UserOwner::class,
 ])]
 abstract class Owner

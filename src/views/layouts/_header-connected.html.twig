@@ -1,5 +1,6 @@
 {% set tab = tab ?? '' %}
 {% set display_validation_banner = display_validation_banner ?? true %}
+{% set organisation = organisation ?? null %}
 
 <noscript>
     <p class="layout__banner layout__banner--alert">
@@ -28,9 +29,19 @@
 {% endif %}
 
 <header class="layout__header cols cols--always cols--gap cols--center">
-    <div class="col--extend"></div>
+    <div class="col--extend header__start">
+        {% if organisation %}
+            <a class="header__organisation" href="{{ url('organisation', { id: organisation.id }) }}">
+                {{ include('organisations/_logo.html.twig') }}
 
-    {% if not app.user.isBlocked %}
+                <span class="sr-mobile">
+                    {{ organisation.name }}
+                </span>
+            </a>
+        {% endif %}
+    </div>
+
+    {% if not app.user.isBlocked and not organisation %}
         <div class="text--center">
             <a
                 class="header__link {{ tab === 'reading' ? 'header__link--active' : '' }}"
@@ -100,7 +111,34 @@
         {% block items %}
             {% import _self as item %}
 
-            {{ item.heading(app.user.username) }}
+            {# The contexts in which the user can browse: their personal space, then their organisations. #}
+            {% if app.user.isBlocked %}
+                {{ item.heading(app.user.username) }}
+            {% else %}
+                <a
+                    class="popup__item header__context"
+                    role="menuitem"
+                    href="{{ url('profile', { id: app.user.id }) }}"
+                    {{ not organisation ? 'aria-current="true"' : '' }}
+                >
+                    <img class="avatar avatar--mini" src="{{ url_avatar(app.user.avatar_filename) }}" alt="">
+                    {{- app.user.username -}}
+                </a>
+
+                {% for user_organisation in app.user.organisations %}
+                    <a
+                        class="popup__item header__context"
+                        role="menuitem"
+                        href="{{ url('organisation', { id: user_organisation.id }) }}"
+                        {{ organisation and organisation.id === user_organisation.id ? 'aria-current="true"' : '' }}
+                    >
+                        {{- include('organisations/_logo.html.twig', { organisation: user_organisation, size: 'mini' }) -}}
+                        {{- user_organisation.name -}}
+                    </a>
+                {% endfor %}
+
+                {{ item.separator() }}
+            {% endif %}
 
             {% if app.user.isEmailValidated() and app.user.countReceivedInvitations() > 0 %}
                 {{ item.link(
@@ -111,15 +149,6 @@
                 ) }}
 
                 {{ item.separator() }}
-            {% endif %}
-
-            {% if not app.user.isBlocked %}
-                {{ item.link(
-                    url: url('profile', { id: app.user.id }),
-                    label: t('Profile'),
-                    icon: 'avatar',
-                    current: page === 'profile',
-                ) }}
             {% endif %}
 
             {{ item.link(

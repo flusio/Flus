@@ -1,0 +1,49 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% block title %}{{ organisation.name }}{% endblock %}
+{% block canonical %}{{ url_full('organisation', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation' }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="flow flow--large text--center">
+        {% if can(app.user, 'update', organisation) %}
+            <button
+                class="button--edit-image"
+                data-controller="modal-opener"
+                data-action="modal-opener#fetch"
+                data-modal-opener-selector-value="{{ url('edit image organisation', { id: organisation.id }) }}"
+                aria-haspopup="dialog"
+                aria-controls="modal"
+                title="{{ t('Change the logo') }}"
+            >
+                {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+            </button>
+        {% else %}
+            {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+        {% endif %}
+
+        <h1>{{ organisation.name }}</h1>
+
+        {% if can(app.user, 'update', organisation) %}
+            <div>
+                <button
+                    data-controller="modal-opener"
+                    data-action="modal-opener#fetch"
+                    data-modal-opener-selector-value="{{ url('edit organisation', { id: organisation.id }) }}"
+                    aria-haspopup="dialog"
+                    aria-controls="modal"
+                >
+                    {{ icon('cog') }}
+                    {{ t('Settings') }}
+                </button>
+            </div>
+        {% endif %}
+
+        <p class="text--secondary">
+            {{ t('The streams of the organisation will be listed here.') }}
+        </p>
+    </div>
+{% endblock %}

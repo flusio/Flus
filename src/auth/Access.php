@@ -39,6 +39,8 @@ class Access
             $access_class = InvitationsAccess::class;
         } elseif ($subject instanceof models\Importation) {
             $access_class = ImportationsAccess::class;
+        } elseif ($subject instanceof models\Organisation) {
+            $access_class = OrganisationsAccess::class;
         } elseif ($subject instanceof models\Session) {
             $access_class = SessionsAccess::class;
         } elseif ($subject instanceof models\Stream) {

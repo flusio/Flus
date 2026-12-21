@@ -18,7 +18,7 @@ class Media
 {
     /**
      * Clean the media files which are unused (i.e. by links, sources,
-     * streams, follows or users).
+     * streams, follows, users or organisations).
      *
      * Responses are yield because it can take a very long time to perform.
      *
@@ -39,6 +39,10 @@ class Media
 
         $count_deleted += yield from $this->cleanType('avatars', fn(string $prefix): array => (
             models\User::listAvatarFilenamesStartingWith($prefix)
+        ));
+
+        $count_deleted += yield from $this->cleanType('logos', fn(string $prefix): array => (
+            models\Organisation::listImageFilenamesStartingWith($prefix)
         ));
 
         if ($count_deleted > 0) {

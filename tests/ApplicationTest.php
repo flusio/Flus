@@ -2,6 +2,7 @@
 
 namespace App;
 
+use tests\factories\OrganisationFactory;
 use tests\factories\SessionFactory;
 use tests\factories\TokenFactory;
 use tests\factories\UserFactory;
@@ -212,6 +213,23 @@ class ApplicationTest extends \PHPUnit\Framework\TestCase
         \App\Configuration::$application['subscriptions_enabled'] = false;
 
         $this->assertResponseCode($response, 302, '/my/account');
+    }
+
+    public function testRunListsTheOrganisationsOfTheUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->addMember($user, 'member');
+        $request = new \Minz\Request('GET', '/journal');
+
+        $application = new Application();
+        $response = $application->run($request);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Flus Corp');
+        $this->assertResponseContains($response, "/organisations/{$organisation->id}");
     }
 
     public function testHeaders(): void

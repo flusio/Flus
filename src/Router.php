@@ -389,6 +389,18 @@ class Router
             'disable stream open invitation',
         );
 
+        // Organisations
+        $router->addRoute('GET', '/organisations/:id', 'Organisations#show', 'organisation');
+        $router->addRoute('GET', '/organisations/:id/edit', 'Organisations#edit', 'edit organisation');
+        $router->addRoute('POST', '/organisations/:id/edit', 'Organisations#update', 'update organisation');
+        $router->addRoute('GET', '/organisations/:id/image', 'organisations/Images#edit', 'edit image organisation');
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/image',
+            'organisations/Images#update',
+            'update image organisation',
+        );
+
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');
         $router->addRoute('GET', '/discovery', 'Explore#discovery', 'discovery');
@@ -470,6 +482,8 @@ class Router
         $router->addRoute('CLI', '/users/create', 'Users#create');
         $router->addRoute('CLI', '/users/export', 'Users#export');
         $router->addRoute('CLI', '/users/validate', 'Users#validate');
+
+        $router->addRoute('CLI', '/organisations/create', 'Organisations#create');
 
         $router->addRoute('CLI', '/features', 'FeatureFlags#index');
         $router->addRoute('CLI', '/features/flags', 'FeatureFlags#flags');

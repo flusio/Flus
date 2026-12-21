@@ -19,6 +19,7 @@ class Help
     public function show(): Response
     {
         $topic_label_max_size = models\Topic::LABEL_MAX_SIZE;
+        $organisation_name_max_length = models\Organisation::NAME_MAX_LENGTH;
 
         $usage = "Usage: php cli COMMAND [--OPTION=VALUE]...\n";
         $usage .= "\n";
@@ -68,6 +69,10 @@ class Help
         $usage .= "      [--steps=INT]        The number of migrations to rollback\n";
         $usage .= "  migrations create        Create a new migration\n";
         $usage .= "      --name=TEXT          The name of the migration (only chars from A to Z and numbers)\n";
+        $usage .= "\n";
+        $usage .= "  organisations create     Create an organisation\n";
+        $usage .= "      --name=TEXT          where TEXT is a {$organisation_name_max_length}-chars max string\n";
+        $usage .= "      --admin=ID           where ID is the id of the user to make admin of the organisation\n";
         $usage .= "\n";
         $usage .= "  system                   Show information about the system\n";
         $usage .= "  system secret            Generate a secure key to be used as APP_SECRET_KEY\n";

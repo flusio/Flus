@@ -84,6 +84,43 @@
     --button-border-color: currentcolor;
 }
 
+/* Same height as a .header__link (line, padding and borders), so the header
+ * keeps its height when there are no tabs. */
+.header__start {
+    display: flex;
+    min-height: calc(1.5em + 2 * var(--space-small) + 2 * var(--space-smaller));
+
+    align-items: center;
+}
+
+.header__organisation {
+    display: inline-flex;
+    padding: var(--space-smaller);
+
+    align-items: center;
+    gap: var(--space-small);
+
+    color: var(--color-gable);
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease-in-out;
+}
+
+@media (min-width: 800px) {
+    .header__organisation {
+        padding-right: var(--space-small);
+    }
+}
+
+.header__organisation:hover {
+    background-color: rgb(0 0 0 / 5%);
+}
+
+.header__organisation .avatar {
+    width: 2rem;
+}
+
 .header__button[aria-current="page"] {
     --button-background-color: var(--color-topaz);
 }
@@ -100,4 +137,17 @@
     color: var(--color-gable);
 
     cursor: pointer;
+}
+
+/* An entry of the account menu to switch to the personal space or to an
+ * organisation, made of an image and a name. */
+.popup__item.header__context {
+    display: flex;
+
+    align-items: center;
+    gap: var(--space-smaller);
+}
+
+.popup__item.header__context[aria-current="true"] {
+    font-weight: 600;
 }

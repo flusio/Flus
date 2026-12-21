@@ -30,6 +30,7 @@ class User
     use users\HasJournal;
     use users\HasLinks;
     use users\HasMastodonAccount;
+    use users\HasOrganisations;
     use users\HasPreferences;
     use users\HasReadingStatuses;
     use users\HasStreams;

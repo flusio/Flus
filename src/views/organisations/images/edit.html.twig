@@ -1,0 +1,17 @@
+{% extends 'layouts/modal.html.twig' %}
+
+{% block title %}{{ t('Organisation logo') }}{% endblock %}
+
+{% block body %}
+    <div class="wrapper wrapper--small wrapper--center flow flow--large">
+        <div class="text--center">
+            {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+        </div>
+
+        {{ include('components/image_upload.html.twig', {
+            form: form,
+            action: url('update image organisation', { id: organisation.id }),
+            field: 'image',
+        }) }}
+    </div>
+{% endblock %}
