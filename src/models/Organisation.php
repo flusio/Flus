@@ -1,0 +1,123 @@
+<?php
+
+namespace App\models;
+
+use App\utils;
+use Minz\Database;
+use Minz\Translatable;
+use Minz\Validable;
+
+/**
+ * @author  Marien Fressinaud <dev@marienfressinaud.fr>
+ * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
+ */
+#[Database\Table(name: 'organisations')]
+class Organisation
+{
+    use Database\Recordable;
+    use Validable;
+    use media\HasImage;
+    use utils\Memoizer;
+
+    public const NAME_MAX_LENGTH = 100;
+
+    #[Database\Column]
+    public string $id;
+
+    #[Database\Column]
+    public \DateTimeImmutable $created_at;
+
+    #[Database\Column]
+    #[Validable\Presence(
+        message: new Translatable('The name is required.'),
+    )]
+    #[Validable\Length(
+        max: self::NAME_MAX_LENGTH,
+        message: new Translatable('The name must be less than {max} characters.'),
+    )]
+    public string $name;
+
+    public function __construct(string $name)
+    {
+        $this->id = \Minz\Random::timebased();
+        $this->name = trim($name);
+    }
+
+    /**
+     * Save the organisation with its default team, and make the given user
+     * its admin.
+     */
+    public function saveWithAdmin(User $admin): void
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->save();
+
+            $default_team = new Team($this);
+            $default_team->save();
+
+            $membership = new TeamMembership($default_team, $admin, 'admin');
+            $membership->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * Return the team gathering all the members of the organisation.
+     */
+    public function defaultTeam(): Team
+    {
+        return $this->memoize('default_team', fn(): Team => Team::requireBy([
+            'organisation_id' => $this->id,
+            'type' => 'default',
+        ]));
+    }
+
+    /**
+     * Return whether the given user is a member of the organisation.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $this->defaultTeam()->membership($user) !== null;
+    }
+
+    /**
+     * Return whether the given user is an admin of the organisation.
+     */
+    public function hasAdmin(User $user): bool
+    {
+        return $this->defaultTeam()->membership($user)?->role === 'admin';
+    }
+
+    /**
+     * Return the organisations the given user is a member of.
+     *
+     * @return self[]
+     */
+    public static function listByMember(User $user): array
+    {
+        $sql = <<<SQL
+            SELECT o.*
+            FROM organisations o, teams t, team_memberships tm
+
+            WHERE t.organisation_id = o.id
+            AND t.type = 'default'
+            AND tm.team_id = t.id
+            AND tm.user_id = :user_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $user->id,
+        ]);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
+}

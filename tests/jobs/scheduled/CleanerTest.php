@@ -11,6 +11,7 @@ use tests\factories\FetchErrorFactory;
 use tests\factories\FetchLogFactory;
 use tests\factories\LinkFactory;
 use tests\factories\MastodonAccountFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\SessionFactory;
 use tests\factories\TokenFactory;
 use tests\factories\UserFactory;
@@ -740,6 +741,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         LinkFactory::create([
             'owner_id' => $user->owner()->id,
         ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
 
         $cleaner_job->perform();
 
@@ -755,6 +758,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(models\User::DEMO_EMAIL, $demo_user->email);
         $this->assertTrue($demo_user->verifyPassword(models\User::DEMO_PASSWORD));
         $this->assertFalse(models\Collection::exists($collection->id));
+        $this->assertSame(0, models\Organisation::count());
         $journal = models\Journal::findBy([
             'user_id' => $demo_user->id,
         ]);
