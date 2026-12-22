@@ -12,7 +12,8 @@ use Minz\Response;
 use Minz\Template\TwigExtension;
 
 /**
- * Handle the invitations sent by email to access a collection or a stream.
+ * Handle the invitations sent by email to access a collection, a stream, or
+ * to join an organisation.
  *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
@@ -85,6 +86,7 @@ class Invitations extends BaseController
      *     If the CSRF token is invalid.
      * @response 302 /collections/:id
      * @response 302 /streams/:id
+     * @response 302 /organisations/:id
      * @flash notification.success
      *     On success.
      *
@@ -116,14 +118,26 @@ class Invitations extends BaseController
 
         $resource = $invitation->resource();
 
-        utils\Notification::success(TwigExtension::translate(
-            'You now have access to “%s”.',
-            [$resource->name()],
-        ));
+        if ($resource instanceof models\Organisation) {
+            utils\Notification::success(TwigExtension::translate(
+                'You are now a member of “%s”.',
+                [$resource->name],
+            ));
 
-        if ($resource instanceof models\Collection) {
+            return Response::redirect('organisation', ['id' => $resource->id]);
+        } elseif ($resource instanceof models\Collection) {
+            utils\Notification::success(TwigExtension::translate(
+                'You now have access to “%s”.',
+                [$resource->name()],
+            ));
+
             return Response::redirect('source', ['id' => $resource->id]);
         } else {
+            utils\Notification::success(TwigExtension::translate(
+                'You now have access to “%s”.',
+                [$resource->name()],
+            ));
+
             return Response::redirect('stream', ['id' => $resource->id]);
         }
     }

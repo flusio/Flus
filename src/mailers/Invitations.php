@@ -24,7 +24,8 @@ class Invitations extends Mailer
     }
 
     /**
-     * Send an invitation to access a collection or a stream.
+     * Send an invitation to access a collection or a stream, or to join an
+     * organisation.
      */
     public function sendInvitationEmail(int $invitation_id): ?Mailer\Email
     {
@@ -57,7 +58,7 @@ class Invitations extends Mailer
             [
                 'logo_cid' => $this->logo_cid,
                 'inviter_username' => $inviter->username,
-                'is_collection' => $invitation->isResourceType('collection'),
+                'resource_type' => $invitation->resourceType(),
                 'token' => $invitation->token,
                 'expired_at' => $invitation->expiredAt(),
             ]

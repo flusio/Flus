@@ -2,6 +2,7 @@
 
 namespace App\controllers\organisations;
 
+use tests\factories\InvitationFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
@@ -34,6 +35,37 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Alix Hambourg');
         $this->assertResponseContains($response, 'Charlie Gature');
         $this->assertResponseContains($response, 'Admin');
+    }
+
+    public function testIndexListsThePendingInvitationsToTheAdmins(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'charlie@example.org');
+        $this->assertResponseContains($response, 'Pending invitation');
+        $this->assertResponseContains($response, 'Invite people');
+    }
+
+    public function testIndexDoesNotListThePendingInvitationsToTheMembers(): void
+    {
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin');
+        $organisation->addMember($user, 'member');
+        InvitationFactory::invite($admin, 'charlie@example.org', to: $organisation);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseNotContains($response, 'charlie@example.org');
+        $this->assertResponseNotContains($response, 'Invite people');
     }
 
     public function testIndexRedirectsIfNotConnected(): void

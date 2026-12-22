@@ -149,6 +149,22 @@ class Organisation
     }
 
     /**
+     * Return the valid invitations to join the organisation, sorted by email.
+     *
+     * @return Invitation[]
+     */
+    public function invitations(): array
+    {
+        return $this->memoize('invitations', function (): array {
+            $invitations = Invitation::listValidByResource($this);
+
+            invitations\Preloader::for($invitations)->tokens();
+
+            return $invitations;
+        });
+    }
+
+    /**
      * Return whether the organisation has no admin.
      */
     public function isWithoutAdmin(): bool

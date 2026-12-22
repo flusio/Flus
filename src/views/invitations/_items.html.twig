@@ -30,9 +30,12 @@
         {% if invitation.isResourceType('collection') %}
             {% set resend_url = url('resend collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
             {% set cancel_url = url('cancel collection invitation', { id: invitation.collection_id, invitation_id: invitation.id }) %}
-        {% else %}
+        {% elseif invitation.isResourceType('stream') %}
             {% set resend_url = url('resend stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
             {% set cancel_url = url('cancel stream invitation', { id: invitation.stream_id, invitation_id: invitation.id }) %}
+        {% else %}
+            {% set resend_url = url('resend organisation invitation', { id: invitation.organisation_id, invitation_id: invitation.id }) %}
+            {% set cancel_url = url('cancel organisation invitation', { id: invitation.organisation_id, invitation_id: invitation.id }) %}
         {% endif %}
 
         {% embed 'components/popup.html.twig' with {

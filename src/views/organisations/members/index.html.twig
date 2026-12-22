@@ -5,6 +5,11 @@
 {% block title %}{{ title }}{% endblock %}
 {% block canonical %}{{ url_full('organisation members', { id: organisation.id }) }}{% endblock %}
 
+{% block head_additional_tags %}
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+{% endblock %}
+
 {% block layout_header %}
     {{ include('layouts/_header.html.twig', { page: 'organisation members' }) }}
 {% endblock %}
@@ -37,6 +42,21 @@
                     </span>
                 </li>
             {% endfor %}
+
+            {% if can(app.user, 'update', organisation) %}
+                {{ include('invitations/_items.html.twig', { invitations: organisation.invitations }) }}
+            {% endif %}
         </ul>
+
+        {% if can(app.user, 'update', organisation) %}
+            <div class="panel flow flow--large">
+                <h2 class="text--normal">{{ t('Invite people') }}</h2>
+
+                {{ include('invitations/_form.html.twig', {
+                    url: url('invite to organisation', { id: organisation.id }),
+                    form: form,
+                }) }}
+            </div>
+        {% endif %}
     </div>
 {% endblock %}

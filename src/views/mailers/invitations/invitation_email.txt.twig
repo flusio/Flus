@@ -3,10 +3,12 @@
 {% block body %}
 {{ t('Hello,') }}
 
-{% if is_collection %}
+{% if resource_type == 'collection' %}
 {{ t('%s invites you to access a collection on %s.', [inviter_username, app.brand]) }}
-{% else %}
+{% elseif resource_type == 'stream' %}
 {{ t('%s invites you to access a stream on %s.', [inviter_username, app.brand]) }}
+{% else %}
+{{ t('%s invites you to join an organisation on %s.', [inviter_username, app.brand]) }}
 {% endif %}
 {{ t('To accept or refuse the invitation, click on the following link:') }}
 

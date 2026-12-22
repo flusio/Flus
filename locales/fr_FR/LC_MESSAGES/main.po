@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-22 10:43+0100\n"
-"PO-Revision-Date: 2026-12-22 10:43+0100\n"
+"POT-Creation-Date: 2026-12-22 11:44+0100\n"
+"PO-Revision-Date: 2026-12-22 11:45+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -64,12 +64,18 @@ msgstr "Liens wallabag"
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
 
-#: controllers/Invitations.php:120 controllers/OpenInvitations.php:89
+#: controllers/Invitations.php:123
+#, php-format
+msgid "You are now a member of “%s”."
+msgstr "Vous avez désormais membre de « %s »."
+
+#: controllers/Invitations.php:130 controllers/Invitations.php:137
+#: controllers/OpenInvitations.php:89
 #, php-format
 msgid "You now have access to “%s”."
 msgstr "Vous avez désormais accès à « %s »."
 
-#: controllers/Invitations.php:171
+#: controllers/Invitations.php:185
 msgid "The invitation has been refused."
 msgstr "L’invitation a été refusée."
 
@@ -104,12 +110,14 @@ msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
 #: controllers/collections/Invitations.php:72
+#: controllers/organisations/Invitations.php:71
 #: controllers/streams/Invitations.php:73
 #, php-format
 msgid "Invitation sent to %s."
 msgstr "Invitation envoyée à %s."
 
 #: controllers/collections/Invitations.php:128
+#: controllers/organisations/Invitations.php:127
 #: controllers/streams/Invitations.php:129
 #, php-format
 msgid "Invitation sent again to %s."
@@ -266,12 +274,12 @@ msgstr "L’URL est invalide."
 msgid "You already have configured a Mastodon account."
 msgstr "Vous avez déjà configuré un compte Mastodon."
 
-#: forms/security/AskResetPassword.php:22 models/Invitation.php:37
+#: forms/security/AskResetPassword.php:22 models/Invitation.php:38
 #: models/User.php:58
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
-#: forms/security/AskResetPassword.php:25 models/Invitation.php:40
+#: forms/security/AskResetPassword.php:25 models/Invitation.php:41
 #: models/User.php:61
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
@@ -383,7 +391,7 @@ msgstr "Clair"
 msgid "Dark"
 msgstr "Sombre"
 
-#: mailers/Invitations.php:50
+#: mailers/Invitations.php:51
 #, php-format
 msgid "%s invites you on %s"
 msgstr "%s vous invite sur %s"
@@ -888,7 +896,7 @@ msgid "What do you want to name the collection?"
 msgstr "Comment voulez-vous nommer la collection ?"
 
 #: views/collections/_selector.html.twig:54
-#: views/invitations/_items.html.twig:61 views/notes/_note_field.html.twig:56
+#: views/invitations/_items.html.twig:64 views/notes/_note_field.html.twig:56
 #: views/sources/_bulk_bar.html.twig:54
 msgid "Cancel"
 msgstr "Annuler"
@@ -998,6 +1006,7 @@ msgid "Revoke"
 msgstr "Révoquer"
 
 #: views/collections/shares/index.html.twig:111
+#: views/organisations/members/index.html.twig:53
 #: views/streams/shares/index.html.twig:72
 msgid "Invite people"
 msgstr "Inviter des personnes"
@@ -1315,12 +1324,12 @@ msgstr "La personne recevra un courriel pour accepter l’invitation."
 msgid "Pending invitation"
 msgstr "Invitation en attente"
 
-#: views/invitations/_items.html.twig:24 views/invitations/index.html.twig:42
+#: views/invitations/_items.html.twig:24 views/invitations/index.html.twig:44
 #, php-format
 msgid "Expires on %s"
 msgstr "Expire le %s"
 
-#: views/invitations/_items.html.twig:41 views/journal/index.html.twig:53
+#: views/invitations/_items.html.twig:44 views/journal/index.html.twig:53
 #: views/journal/index.html.twig:107 views/journal/index.html.twig:153
 #: views/links/_link.html.twig:225 views/links/_link.html.twig:231
 #: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
@@ -1335,15 +1344,15 @@ msgstr "Expire le %s"
 msgid "Actions"
 msgstr "Actions"
 
-#: views/invitations/_items.html.twig:46
+#: views/invitations/_items.html.twig:49
 msgid "Actions on the invitation."
 msgstr "Actions sur l’invitation."
 
-#: views/invitations/_items.html.twig:54
+#: views/invitations/_items.html.twig:57
 msgid "Resend"
 msgstr "Renvoyer"
 
-#: views/invitations/_items.html.twig:64
+#: views/invitations/_items.html.twig:67
 msgid "The link of the invitation email will no longer work. Are you sure?"
 msgstr ""
 "Le lien du courriel d’invitation ne fonctionnera plus. Êtes-vous sur·e ?"
@@ -1377,15 +1386,20 @@ msgstr "%s vous invite à accéder à la collection « %s »."
 msgid "%s invites you to access the stream “%s”."
 msgstr "%s vous invite à accéder au fil « %s »."
 
-#: views/invitations/index.html.twig:49 views/invitations/show.html.twig:47
+#: views/invitations/index.html.twig:38 views/invitations/show.html.twig:23
+#, php-format
+msgid "%s invites you to join the organisation “%s”."
+msgstr "%s vous invite à rejoindre l’organisation « %s »."
+
+#: views/invitations/index.html.twig:51 views/invitations/show.html.twig:49
 msgid "Refuse"
 msgstr "Refuser"
 
-#: views/invitations/index.html.twig:58 views/invitations/show.html.twig:55
+#: views/invitations/index.html.twig:60 views/invitations/show.html.twig:57
 msgid "Accept"
 msgstr "Accepter"
 
-#: views/invitations/index.html.twig:69
+#: views/invitations/index.html.twig:71
 msgid "No pending invitations."
 msgstr "Aucune invitation en attente."
 
@@ -1403,22 +1417,22 @@ msgstr "Cette invitation n’est plus valable."
 msgid "Invitation"
 msgstr "Invitation"
 
-#: views/invitations/show.html.twig:26
+#: views/invitations/show.html.twig:28
 #, php-format
 msgid "This invitation has been sent to %s."
 msgstr "Cette invitation a été envoyée à %s."
 
-#: views/invitations/show.html.twig:35 views/open_invitations/show.html.twig:34
+#: views/invitations/show.html.twig:37 views/open_invitations/show.html.twig:34
 msgid "Create an account"
 msgstr "Créer un compte"
 
-#: views/invitations/show.html.twig:40 views/open_invitations/show.html.twig:39
+#: views/invitations/show.html.twig:42 views/open_invitations/show.html.twig:39
 #: views/sessions/new.html.twig:3 views/sessions/new.html.twig:11
 #: views/sessions/new.html.twig:16
 msgid "Log in"
 msgstr "Connexion"
 
-#: views/invitations/show.html.twig:64
+#: views/invitations/show.html.twig:66
 #, php-format
 msgid ""
 "You are logged in with the address %s. You must log in with the address that "
@@ -1427,7 +1441,7 @@ msgstr ""
 "Vous êtes connecté·e avec l’adresse %s. Vous devez vous connecter avec "
 "l’adresse à laquelle l’invitation a été envoyée."
 
-#: views/invitations/show.html.twig:71
+#: views/invitations/show.html.twig:73
 #: views/layouts/_header-connected.html.twig:188
 msgid "Log out"
 msgstr "Se déconnecter"
@@ -2284,11 +2298,17 @@ msgstr "%s vous invite à accéder à un fil sur %s."
 
 #: views/mailers/invitations/invitation_email.html.twig:18
 #: views/mailers/invitations/invitation_email.txt.twig:11
+#, php-format
+msgid "%s invites you to join an organisation on %s."
+msgstr "%s vous invite à rejoindre une organisation sur %s."
+
+#: views/mailers/invitations/invitation_email.html.twig:20
+#: views/mailers/invitations/invitation_email.txt.twig:13
 msgid "To accept or refuse the invitation, click on the following link:"
 msgstr "Pour accepter ou refuser l’invitation, cliquez sur le lien suivant :"
 
-#: views/mailers/invitations/invitation_email.html.twig:26
-#: views/mailers/invitations/invitation_email.txt.twig:15
+#: views/mailers/invitations/invitation_email.html.twig:28
+#: views/mailers/invitations/invitation_email.txt.twig:17
 #, php-format
 msgid "This invitation expires on %s."
 msgstr "Cette invitation expire le %s."
@@ -3139,11 +3159,11 @@ msgstr "Logo de l’organisation"
 msgid "Members of %s"
 msgstr "Membres de %s"
 
-#: views/organisations/members/index.html.twig:33
+#: views/organisations/members/index.html.twig:38
 msgid "Admin"
 msgstr "Admin"
 
-#: views/organisations/members/index.html.twig:35
+#: views/organisations/members/index.html.twig:40
 msgid "Member"
 msgstr "Membre"
 

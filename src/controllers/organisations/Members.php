@@ -4,6 +4,7 @@ namespace App\controllers\organisations;
 
 use App\auth;
 use App\controllers\BaseController;
+use App\forms;
 use App\models;
 use Minz\Request;
 use Minz\Response;
@@ -36,8 +37,13 @@ class Members extends BaseController
 
         auth\Access::require($user, 'view', $organisation);
 
+        $form = new forms\invitations\Invite(
+            model: new models\Invitation($user, $organisation),
+        );
+
         return Response::ok('organisations/members/index.html.twig', [
             'organisation' => $organisation,
+            'form' => $form,
         ]);
     }
 }

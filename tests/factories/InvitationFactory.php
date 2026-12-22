@@ -7,7 +7,7 @@ use Minz\Database;
 
 /**
  * Create an invitation to a collection by default. Prefer invite() to create
- * an invitation to a specific collection or stream.
+ * an invitation to a specific collection, stream or organisation.
  *
  * @extends Database\Factory<models\Invitation>
  *
@@ -39,6 +39,8 @@ class InvitationFactory extends Database\Factory
             'collection_id' => fn() => CollectionFactory::create()->id,
 
             'stream_id' => null,
+
+            'organisation_id' => null,
         ];
     }
 
@@ -51,7 +53,7 @@ class InvitationFactory extends Database\Factory
     public static function invite(
         models\User $inviter,
         string $email,
-        models\Collection|models\Stream $to,
+        models\Collection|models\Stream|models\Organisation $to,
         bool $expired = false,
     ): models\Invitation {
         $values = [
@@ -61,9 +63,12 @@ class InvitationFactory extends Database\Factory
 
         if ($to instanceof models\Collection) {
             $values['collection_id'] = $to->id;
-        } else {
+        } elseif ($to instanceof models\Stream) {
             $values['collection_id'] = null;
             $values['stream_id'] = $to->id;
+        } else {
+            $values['collection_id'] = null;
+            $values['organisation_id'] = $to->id;
         }
 
         if ($expired) {

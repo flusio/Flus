@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\InvitationFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -155,6 +156,26 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, "invites you to access the stream “{$stream_name}”");
     }
 
+    public function testShowRendersOrganisationInvitation(): void
+    {
+        $this->login([
+            'email' => 'alix@example.org',
+        ]);
+        $inviter = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->addMember($inviter, 'admin');
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $organisation);
+
+        $response = $this->appRun('GET', "/invitations/{$invitation->token}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Charlie Gature invites you to join the organisation “Flus Corp”.');
+    }
+
     public function testShowDoesNotAllowToAcceptIfEmailDoesNotMatch(): void
     {
         $this->login([
@@ -291,6 +312,30 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, "/streams/{$stream->id}");
         $this->assertTrue($stream->sharedWith($user));
         $this->assertFalse(models\Invitation::exists($invitation->id));
+    }
+
+    public function testAcceptMakesTheUserAMemberOfTheOrganisation(): void
+    {
+        $user = $this->login([
+            'email' => 'alix@example.org',
+        ]);
+        $inviter = UserFactory::create();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->addMember($inviter, 'admin');
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $organisation);
+
+        $response = $this->appRun('POST', "/invitations/{$invitation->token}/accept", [
+            'csrf_token' => $this->csrfToken(forms\invitations\AcceptInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}");
+        $this->assertTrue($organisation->hasMember($user));
+        $this->assertFalse($organisation->hasAdmin($user));
+        $this->assertFalse(models\Invitation::exists($invitation->id));
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('You are now a member of “Flus Corp”.', $success);
     }
 
     public function testAcceptKeepsAnExistingWriteAccess(): void

@@ -4,6 +4,7 @@ namespace App\models\invitations;
 
 use App\models\Collection;
 use App\models\Invitation;
+use App\models\Organisation;
 use App\models\Stream;
 use App\models\Token;
 use App\models\User;
@@ -87,7 +88,8 @@ class Preloader
     }
 
     /**
-     * Preload the collections and the streams the invitations give access to.
+     * Preload the collections, the streams and the organisations the invitations
+     * give access to.
      */
     public function resources(): self
     {
@@ -109,12 +111,23 @@ class Preloader
             $streams_by_ids = array_column($streams, null, 'id');
         }
 
+        $organisation_ids = array_filter(array_column($this->invitations, 'organisation_id'));
+        $organisation_ids = array_values(array_unique($organisation_ids));
+        $organisations_by_ids = [];
+
+        if ($organisation_ids) {
+            $organisations = Organisation::listBy(['id' => $organisation_ids]);
+            $organisations_by_ids = array_column($organisations, null, 'id');
+        }
+
         foreach ($this->invitations as $invitation) {
-            if ($invitation->collection_id) {
-                $invitation->preloadResource($collections_by_ids[$invitation->collection_id]);
-            } elseif ($invitation->stream_id) {
-                $invitation->preloadResource($streams_by_ids[$invitation->stream_id]);
-            }
+            $resource = match ($invitation->resourceType()) {
+                'collection' => $collections_by_ids[$invitation->collection_id],
+                'stream' => $streams_by_ids[$invitation->stream_id],
+                'organisation' => $organisations_by_ids[$invitation->organisation_id],
+            };
+
+            $invitation->preloadResource($resource);
         }
 
         return $this;

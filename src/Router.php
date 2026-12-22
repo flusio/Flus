@@ -403,6 +403,24 @@ class Router
             'update image organisation',
         );
         $router->addRoute('GET', '/organisations/:id/members', 'organisations/Members#index', 'organisation members');
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/invitations',
+            'organisations/Invitations#create',
+            'invite to organisation',
+        );
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/invitations/:invitation_id/resend',
+            'organisations/Invitations#resend',
+            'resend organisation invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/invitations/:invitation_id/cancel',
+            'organisations/Invitations#cancel',
+            'cancel organisation invitation',
+        );
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');

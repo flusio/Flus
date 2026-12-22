@@ -8,7 +8,8 @@ use Minz\Translatable;
 use Minz\Validable;
 
 /**
- * An invitation sent by email to access a collection or a stream.
+ * An invitation sent by email to access a collection, a stream, or to join
+ * an organisation.
  *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
@@ -50,7 +51,10 @@ class Invitation
     #[Database\Column]
     public ?string $stream_id = null;
 
-    public function __construct(User $user, Collection|Stream $resource)
+    #[Database\Column]
+    public ?string $organisation_id = null;
+
+    public function __construct(User $user, Collection|Stream|Organisation $resource)
     {
         $this->setUser($user);
         $this->setResource($resource);
@@ -71,46 +75,52 @@ class Invitation
     }
 
     /**
-     * Return the collection or the stream the invitation gives access to.
+     * Return the collection, the stream or the organisation the invitation
+     * gives access to.
      */
-    public function resource(): Collection|Stream
+    public function resource(): Collection|Stream|Organisation
     {
-        return $this->memoize('resource', function (): Collection|Stream {
-            if ($this->collection_id) {
-                return Collection::require($this->collection_id);
+        return $this->memoize('resource', fn (): Collection|Stream|Organisation => (
+            match ($this->resourceType()) {
+                'collection' => Collection::require($this->collection_id ?? ''),
+                'stream' => Stream::require($this->stream_id ?? ''),
+                'organisation' => Organisation::require($this->organisation_id ?? ''),
             }
-
-            if ($this->stream_id) {
-                return Stream::require($this->stream_id);
-            }
-
-            throw new \LogicException("Invitation {$this->id} has neither collection nor stream.");
-        });
+        ));
     }
 
-    public function setResource(Collection|Stream $resource): void
+    public function setResource(Collection|Stream|Organisation $resource): void
     {
-        if ($resource instanceof Collection) {
-            $this->collection_id = $resource->id;
-        } else {
-            $this->stream_id = $resource->id;
-        }
+        $resource_column = self::resourceColumn($resource);
+        $this->$resource_column = $resource->id;
         $this->memoizeValue('resource', $resource);
+    }
+
+    /**
+     * Return the type of the resource the invitation gives access to.
+     *
+     * @return 'collection'|'stream'|'organisation'
+     */
+    public function resourceType(): string
+    {
+        if ($this->collection_id !== null) {
+            return 'collection';
+        } elseif ($this->stream_id !== null) {
+            return 'stream';
+        } else {
+            return 'organisation';
+        }
     }
 
     /**
      * Return whether the invitation gives access to a resource of the given
      * type.
      *
-     * @param 'collection'|'stream' $type
+     * @param 'collection'|'stream'|'organisation' $type
      */
     public function isResourceType(string $type): bool
     {
-        if ($type === 'collection') {
-            return $this->collection_id !== null;
-        } else {
-            return $this->stream_id !== null;
-        }
+        return $this->resourceType() === $type;
     }
 
     public function setEmail(string $email): void
@@ -189,7 +199,7 @@ class Invitation
      *
      * @see invitations\Preloader::resources
      */
-    public function preloadResource(Collection|Stream $resource): void
+    public function preloadResource(Collection|Stream|Organisation $resource): void
     {
         $this->memoizeValue('resource', $resource);
     }
@@ -251,7 +261,7 @@ class Invitation
      *
      * @return self[]
      */
-    public static function listValidByResource(Collection|Stream $resource): array
+    public static function listValidByResource(Collection|Stream|Organisation $resource): array
     {
         $resource_column = self::resourceColumn($resource);
 
@@ -335,8 +345,10 @@ class Invitation
      * Return whether a valid invitation exists for the given email and
      * resource.
      */
-    public static function existsValidByEmailAndResource(string $email, Collection|Stream $resource): bool
-    {
+    public static function existsValidByEmailAndResource(
+        string $email,
+        Collection|Stream|Organisation $resource,
+    ): bool {
         $resource_column = self::resourceColumn($resource);
 
         $sql = <<<SQL
@@ -367,7 +379,7 @@ class Invitation
      * Delete the invitations sent by the given user to access the given
      * resource, along with their tokens.
      */
-    public static function deleteByUserAndResource(User $user, Collection|Stream $resource): bool
+    public static function deleteByUserAndResource(User $user, Collection|Stream|Organisation $resource): bool
     {
         $resource_column = self::resourceColumn($resource);
 
@@ -394,14 +406,16 @@ class Invitation
      * Return the column of the invitations table referencing the given
      * resource.
      *
-     * @return 'collection_id'|'stream_id'
+     * @return 'collection_id'|'stream_id'|'organisation_id'
      */
-    private static function resourceColumn(Collection|Stream $resource): string
+    private static function resourceColumn(Collection|Stream|Organisation $resource): string
     {
         if ($resource instanceof Collection) {
             return 'collection_id';
-        } else {
+        } elseif ($resource instanceof Stream) {
             return 'stream_id';
+        } else {
+            return 'organisation_id';
         }
     }
 }

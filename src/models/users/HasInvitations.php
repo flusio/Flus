@@ -3,6 +3,7 @@
 namespace App\models\users;
 
 use App\models\Invitation;
+use App\models\Organisation;
 
 /**
  * Add methods to access the invitations sent to the email of the users.
@@ -37,7 +38,8 @@ trait HasInvitations
     }
 
     /**
-     * Give a read access to the invitation resource and delete the invitation.
+     * Give a read access to the invitation resource, or make the user a
+     * member of the organisation, and delete the invitation.
      *
      * As the invitation proves that the user owns the email address, the
      * email of the user is validated if it was not.
@@ -53,7 +55,11 @@ trait HasInvitations
 
         $resource = $invitation->resource();
 
-        if (!$resource->hasMember($this)) {
+        $has_access = $resource->hasMember($this);
+
+        if (!$has_access && $resource instanceof Organisation) {
+            $resource->addMember($this, 'member');
+        } elseif (!$has_access) {
             $resource->shareWith($this);
         }
 

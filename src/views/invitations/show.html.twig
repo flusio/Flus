@@ -17,8 +17,10 @@
         <p class="text--big">
             {% if invitation.isResourceType('collection') %}
                 {{ t('%s invites you to access the collection “%s”.', [inviter.username, resource.name]) }}
-            {% else %}
+            {% elseif invitation.isResourceType('stream') %}
                 {{ t('%s invites you to access the stream “%s”.', [inviter.username, resource.name]) }}
+            {% else %}
+                {{ t('%s invites you to join the organisation “%s”.', [inviter.username, resource.name]) }}
             {% endif %}
         </p>
 
