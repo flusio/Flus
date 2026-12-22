@@ -1,0 +1,141 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% set member = membership.user %}
+{% set is_leaving = member.id == app.user.id %}
+{% set title = is_leaving ? t('Leaving the organisation') : t('Removing a member') %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block canonical %}{{ url_full('organisation member deletion', { id: organisation.id, user_id: member.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation member deletion' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: title }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="wrapper wrapper--small wrapper--center flow flow--large">
+        <h1 class="text--center">{{ title }}</h1>
+
+        <div class="flow">
+            {% if is_leaving %}
+                <p>
+                    <strong>{{ t('You’re about to leave the organisation %s.', [organisation.name]) }}</strong>
+                </p>
+
+                <p>
+                    {{ t('You will lose access to the organisation, but your account and personal data will be kept.') }}
+                </p>
+            {% else %}
+                <p>
+                    <strong>{{ t('You’re about to remove %s from the organisation %s.', [member.username, organisation.name]) }}</strong>
+                </p>
+
+                <p>
+                    {{ t('This person will lose access to the organisation, but their account and personal data will be kept.') }}
+                </p>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{{ url('delete organisation member', { id: organisation.id, user_id: member.id }) }}" class="flow">
+            {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+            {% if form.isConfirmationRequired %}
+                <div class="panel panel--grey panel--rounded flow">
+                    <p>
+                        {% if organisation.countMembers == 1 %}
+                            {{ t('The organisation will soon be deleted with all its data, as you’re its only member.') }}
+                        {% else %}
+                            {{ t('The organisation will be left without admin, and its members will have to contact the support to get a new one.') }}
+                        {% endif %}
+                    </p>
+
+                    {% if form.isInvalid('confirm') %}
+                        <p id="confirm-error" class="form-group__error">
+                            {{ t('Error:') }}
+                            {{ form.error('confirm') }}
+                        </p>
+                    {% endif %}
+
+                    <div>
+                        <input
+                            type="checkbox"
+                            id="confirm"
+                            name="confirm"
+                            required
+                            {{ form.confirm ? 'checked' : '' }}
+                            {% if form.isInvalid('confirm') %}
+                                aria-errormessage="confirm-error"
+                                aria-invalid="true"
+                            {% endif %}
+                        >
+
+                        <label for="confirm">
+                            {{ t('I understand what will happen to the organisation') }}
+                        </label>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if form.isPasswordRequired %}
+                <div class="form-group">
+                    <label for="password">
+                        {{ t('Your password') }}
+                    </label>
+
+                    {% if form.isInvalid('password') %}
+                        <p id="password-error" class="form-group__error">
+                            {{ t('Error:') }}
+                            {{ form.error('password') }}
+                        </p>
+                    {% endif %}
+
+                    <div class="cols cols--always cols--gap-smaller" data-controller="input-password">
+                        <input
+                            id="password"
+                            class="col--extend"
+                            name="password"
+                            type="password"
+                            required
+                            data-input-password-target="input"
+                            aria-describedby="password-caption"
+                            {% if form.isInvalid('password') %}
+                                aria-errormessage="password-error"
+                                aria-invalid="true"
+                            {% endif %}
+                        >
+
+                        <button
+                            type="button"
+                            class="no-mobile js-only"
+                            data-action="input-password#toggle"
+                            data-input-password-target="button"
+                            aria-label="{{ t('Show password as plain text. Note: this will visually expose your password.') }}"
+                        >
+                            {{ icon('eye') }}
+                            {{ t('Show') }}
+                        </button>
+                    </div>
+
+                    <p id="password-caption" class="form-group__caption">
+                        {{ t('You must type your password so we can confirm your identity.') }}
+                    </p>
+                </div>
+            {% endif %}
+
+            <div class="text--center">
+                <button type="submit" class="button--danger button--big">
+                    {% if is_leaving %}
+                        {{ t('Leave the organisation') }}
+                    {% else %}
+                        {{ t('Remove from the organisation') }}
+                    {% endif %}
+                </button>
+            </div>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}" />
+        </form>
+    </div>
+{% endblock %}

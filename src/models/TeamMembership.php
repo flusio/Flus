@@ -38,9 +38,25 @@ class TeamMembership
      */
     public function __construct(Team $team, User $user, string $role)
     {
-        $this->team_id = $team->id;
+        $this->setTeam($team);
         $this->setUser($user);
         $this->role = $role;
+    }
+
+    public function team(): Team
+    {
+        return $this->memoize('team', fn(): Team => Team::require($this->team_id));
+    }
+
+    public function setTeam(Team $team): void
+    {
+        $this->team_id = $team->id;
+        $this->memoizeValue('team', $team);
+    }
+
+    public function organisation(): Organisation
+    {
+        return $this->team()->organisation();
     }
 
     public function user(): User

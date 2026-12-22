@@ -104,6 +104,32 @@ class Organisation
     }
 
     /**
+     * Remove the given user from all the teams of the organisation.
+     */
+    public function removeMember(User $user): void
+    {
+        $sql = <<<SQL
+            DELETE FROM team_memberships
+            WHERE user_id = :user_id
+            AND team_id IN (
+                SELECT t.id
+                FROM teams t
+                WHERE t.organisation_id = :organisation_id
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $user->id,
+            ':organisation_id' => $this->id,
+        ]);
+
+        $this->unmemoize('default_team');
+        $this->unmemoize('memberships');
+    }
+
+    /**
      * Return whether the given user is a member of the organisation.
      */
     public function hasMember(User $user): bool

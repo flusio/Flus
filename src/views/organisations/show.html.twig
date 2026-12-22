@@ -61,26 +61,32 @@
                     {{ icon('cog') }}
                     {{ t('Settings') }}
                 </button>
-
-                {% if can(app.user, 'delete', organisation) %}
-                    {% embed 'components/popup.html.twig' %}
-                        {% block opener %}
-                            {{ icon('menu') }}
-                            {{ t('Actions') }}
-                        {% endblock %}
-
-                        {% block items %}
-                            {% import _self as item %}
-
-                            {{ item.link(
-                                url: url('organisation deletion', { id: organisation.id }),
-                                label: t('Delete'),
-                                icon: 'trash',
-                            ) }}
-                        {% endblock %}
-                    {% endembed %}
-                {% endif %}
             {% endif %}
+
+            {% embed 'components/popup.html.twig' %}
+                {% block opener %}
+                    {{ icon('menu') }}
+                    {{ t('Actions') }}
+                {% endblock %}
+
+                {% block items %}
+                    {% import _self as item %}
+
+                    {{ item.link(
+                        url: url('organisation member deletion', { id: organisation.id, user_id: app.user.id }),
+                        label: t('Leave'),
+                        icon: 'logout',
+                    ) }}
+
+                    {% if can(app.user, 'delete', organisation) %}
+                        {{ item.link(
+                            url: url('organisation deletion', { id: organisation.id }),
+                            label: t('Delete'),
+                            icon: 'trash',
+                        ) }}
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
         </div>
 
         <p class="text--secondary">

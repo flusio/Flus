@@ -404,6 +404,18 @@ class Router
         );
         $router->addRoute('GET', '/organisations/:id/members', 'organisations/Members#index', 'organisation members');
         $router->addRoute(
+            'GET',
+            '/organisations/:id/members/:user_id/deletion',
+            'organisations/Members#deletion',
+            'organisation member deletion',
+        );
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/members/:user_id/deletion',
+            'organisations/Members#delete',
+            'delete organisation member',
+        );
+        $router->addRoute(
             'POST',
             '/organisations/:id/invitations',
             'organisations/Invitations#create',
