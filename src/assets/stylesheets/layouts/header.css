@@ -43,6 +43,12 @@
     padding-bottom: var(--space-smaller);
 }
 
+.header__tabs {
+    align-self: flex-end;
+
+    text-align: center;
+}
+
 .layout--connected .layout__header .header__link {
     --outline-offset: -2px;
 

@@ -42,7 +42,7 @@
     </div>
 
     {% if not app.user.isBlocked and not organisation %}
-        <div class="text--center">
+        <div class="header__tabs">
             <a
                 class="header__link {{ tab === 'reading' ? 'header__link--active' : '' }}"
                 {{ page === 'reading' ? 'aria-current="page"' : '' }}
