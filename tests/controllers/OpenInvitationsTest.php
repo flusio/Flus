@@ -5,6 +5,7 @@ namespace App\controllers;
 use App\forms;
 use App\utils;
 use tests\factories\CollectionFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -61,6 +62,23 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, "Alix invites you to access the stream “{$stream_name}”.");
+    }
+
+    public function testShowRendersOrganisationInvitation(): void
+    {
+        $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->resetOpenInvitation();
+
+        $response = $this->appRun('GET', "/join/{$organisation->open_invitation_token}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'You are invited to join the organisation “Flus Corp”.');
+        $this->assertResponseContains($response, 'Join');
     }
 
     public function testShowProposesToLogInOrRegisterIfNotConnected(): void
@@ -200,6 +218,65 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($stream->sharedWith($user));
         $success = utils\Notification::popSuccess();
         $this->assertSame("You now have access to “{$stream_name}”.", $success);
+    }
+
+    public function testJoinMakesTheUserAMemberOfTheOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->resetOpenInvitation();
+
+        $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
+            'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}");
+        $organisation = $organisation->reload();
+        $this->assertTrue($organisation->hasMember($user));
+        $this->assertFalse($organisation->hasAdmin($user));
+        $success = utils\Notification::popSuccess();
+        $this->assertSame('You are now a member of “Flus Corp”.', $success);
+    }
+
+    public function testJoinFailsIfUserIsAlreadyMemberOfTheOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $organisation->resetOpenInvitation();
+
+        $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
+            'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $organisation = $organisation->reload();
+        $this->assertTrue($organisation->hasAdmin($user));
+    }
+
+    public function testJoinFailsIfTheOrganisationLinkIsDisabled(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->resetOpenInvitation();
+        $token = $organisation->open_invitation_token;
+        $organisation->disableOpenInvitation();
+
+        $response = $this->appRun('POST', "/join/{$token}", [
+            'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 404);
+        $organisation = $organisation->reload();
+        $this->assertFalse($organisation->hasMember($user));
     }
 
     public function testJoinRedirectsToLoginIfNotConnected(): void

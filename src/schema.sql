@@ -70,8 +70,11 @@ CREATE TABLE organisations (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL,
     name TEXT NOT NULL,
-    image_filename TEXT
+    image_filename TEXT,
+    open_invitation_token TEXT
 );
+
+CREATE UNIQUE INDEX idx_organisations_open_invitation_token ON organisations(open_invitation_token) WHERE open_invitation_token IS NOT NULL;
 
 CREATE TABLE teams (
     id TEXT PRIMARY KEY,

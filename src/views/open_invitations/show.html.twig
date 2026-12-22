@@ -10,8 +10,10 @@
 {% block body %}
     {% if resource_type == 'collection' %}
         {% set resource_url = url('source', { id: resource.id }) %}
-    {% else %}
+    {% elseif resource_type == 'stream' %}
         {% set resource_url = url('stream', { id: resource.id }) %}
+    {% else %}
+        {% set resource_url = url('organisation', { id: resource.id }) %}
     {% endif %}
 
     <div class="flow flow--large text--center">
@@ -20,8 +22,10 @@
         <p class="text--big">
             {% if resource_type == 'collection' %}
                 {{ t('%s invites you to access the collection “%s”.', [resource.owner.name, resource.name]) }}
-            {% else %}
+            {% elseif resource_type == 'stream' %}
                 {{ t('%s invites you to access the stream “%s”.', [resource.owner.name, resource.name]) }}
+            {% else %}
+                {{ t('You are invited to join the organisation “%s”.', [resource.name]) }}
             {% endif %}
         </p>
 
@@ -63,15 +67,21 @@
             </form>
         {% else %}
             <p class="text--bold">
-                {{ t('You already have access.') }}
+                {% if resource_type == 'organisation' %}
+                    {{ t('You are already a member.') }}
+                {% else %}
+                    {{ t('You already have access.') }}
+                {% endif %}
             </p>
 
             <p>
                 <a class="button button--primary button--big" href="{{ resource_url }}">
                     {% if resource_type == 'collection' %}
                         {{ t('Continue to the collection') }}
-                    {% else %}
+                    {% elseif resource_type == 'stream' %}
                         {{ t('Continue to the stream') }}
+                    {% else %}
+                        {{ t('Continue to the organisation') }}
                     {% endif %}
                 </a>
             </p>

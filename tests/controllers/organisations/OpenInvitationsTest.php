@@ -1,0 +1,125 @@
+<?php
+
+namespace App\controllers\organisations;
+
+use App\forms;
+use tests\factories\OrganisationFactory;
+use tests\factories\UserFactory;
+
+class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
+{
+    use \Minz\Tests\ApplicationHelper;
+    use \Minz\Tests\CsrfHelper;
+    use \Minz\Tests\InitializerHelper;
+    use \Minz\Tests\ResponseAsserts;
+    use \tests\LoginHelper;
+
+    public function testUpdateEnablesTheOpenInvitation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create([
+            'open_invitation_token' => null,
+        ]);
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $organisation = $organisation->reload();
+        $this->assertNotNull($organisation->open_invitation_token);
+        $this->assertSame(32, strlen($organisation->open_invitation_token));
+    }
+
+    public function testUpdateResetsTheOpenInvitation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $organisation->resetOpenInvitation();
+        $previous_token = $organisation->open_invitation_token;
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $organisation = $organisation->reload();
+        $this->assertNotNull($organisation->open_invitation_token);
+        $this->assertNotSame($previous_token, $organisation->open_invitation_token);
+    }
+
+    public function testUpdateFailsIfUserIsNotAdminOfTheOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create([
+            'open_invitation_token' => null,
+        ]);
+        $organisation->addMember($user, 'member');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $organisation = $organisation->reload();
+        $this->assertNull($organisation->open_invitation_token);
+    }
+
+    public function testDeleteDisablesTheOpenInvitation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $organisation->resetOpenInvitation();
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [
+            'csrf_token' => $this->csrfToken(forms\invitations\DisableOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $organisation = $organisation->reload();
+        $this->assertNull($organisation->open_invitation_token);
+    }
+
+    public function testDeleteKeepsTheMembersWhoJoined(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $organisation->resetOpenInvitation();
+        $organisation->addMember($other_user, 'member');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [
+            'csrf_token' => $this->csrfToken(forms\invitations\DisableOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $organisation = $organisation->reload();
+        $this->assertTrue($organisation->hasMember($other_user));
+    }
+
+    public function testDeleteFailsIfUserIsNotAdminOfTheOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member');
+        $organisation->resetOpenInvitation();
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [
+            'csrf_token' => $this->csrfToken(forms\invitations\DisableOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $organisation = $organisation->reload();
+        $this->assertNotNull($organisation->open_invitation_token);
+    }
+}

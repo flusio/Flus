@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-22 11:44+0100\n"
-"PO-Revision-Date: 2026-12-22 11:45+0100\n"
+"POT-Creation-Date: 2026-12-22 12:06+0100\n"
+"PO-Revision-Date: 2026-12-22 12:11+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -64,13 +64,13 @@ msgstr "Liens wallabag"
 msgid "All your links imported from wallabag."
 msgstr "Tous vos liens importés depuis wallabag."
 
-#: controllers/Invitations.php:123
+#: controllers/Invitations.php:123 controllers/OpenInvitations.php:91
 #, php-format
 msgid "You are now a member of “%s”."
-msgstr "Vous avez désormais membre de « %s »."
+msgstr "Vous êtes désormais membre de « %s »."
 
 #: controllers/Invitations.php:130 controllers/Invitations.php:137
-#: controllers/OpenInvitations.php:89
+#: controllers/OpenInvitations.php:100 controllers/OpenInvitations.php:109
 #, php-format
 msgid "You now have access to “%s”."
 msgstr "Vous avez désormais accès à « %s »."
@@ -430,11 +430,11 @@ msgid "The type is invalid."
 msgstr "Le type est invalide."
 
 #: models/Follow.php:52 models/Group.php:34 models/LinkList.php:47
-#: models/Organisation.php:37 models/Stream.php:44 models/View.php:68
+#: models/Organisation.php:38 models/Stream.php:44 models/View.php:68
 msgid "The name must be less than {max} characters."
 msgstr "Le nom ne doit pas faire plus de {max} caractères."
 
-#: models/Group.php:30 models/LinkList.php:43 models/Organisation.php:33
+#: models/Group.php:30 models/LinkList.php:43 models/Organisation.php:34
 #: models/Stream.php:40 models/View.php:65
 msgid "The name is required."
 msgstr "Le nom est obligatoire."
@@ -981,7 +981,7 @@ msgid "Sharing access to “%s”"
 msgstr "Partager l’accès de « %s »"
 
 #: views/collections/shares/index.html.twig:28
-#: views/open_invitations/show.html.twig:72
+#: views/open_invitations/show.html.twig:80
 msgid "Continue to the collection"
 msgstr "Continuer vers la collection"
 
@@ -1370,18 +1370,18 @@ msgstr ""
 "adresse courriel."
 
 #: views/invitations/index.html.twig:23 views/my/account/show.html.twig:25
-#: views/open_invitations/show.html.twig:51
+#: views/open_invitations/show.html.twig:55
 msgid "Validate your account"
 msgstr "Valider votre compte"
 
 #: views/invitations/index.html.twig:34 views/invitations/show.html.twig:19
-#: views/open_invitations/show.html.twig:22
+#: views/open_invitations/show.html.twig:24
 #, php-format
 msgid "%s invites you to access the collection “%s”."
 msgstr "%s vous invite à accéder à la collection « %s »."
 
 #: views/invitations/index.html.twig:36 views/invitations/show.html.twig:21
-#: views/open_invitations/show.html.twig:24
+#: views/open_invitations/show.html.twig:26
 #, php-format
 msgid "%s invites you to access the stream “%s”."
 msgstr "%s vous invite à accéder au fil « %s »."
@@ -1413,7 +1413,7 @@ msgstr "Cette invitation n’est plus valable."
 
 #: views/invitations/show.html.twig:3 views/invitations/show.html.twig:15
 #: views/open_invitations/show.html.twig:3
-#: views/open_invitations/show.html.twig:18
+#: views/open_invitations/show.html.twig:20
 msgid "Invitation"
 msgstr "Invitation"
 
@@ -1422,11 +1422,11 @@ msgstr "Invitation"
 msgid "This invitation has been sent to %s."
 msgstr "Cette invitation a été envoyée à %s."
 
-#: views/invitations/show.html.twig:37 views/open_invitations/show.html.twig:34
+#: views/invitations/show.html.twig:37 views/open_invitations/show.html.twig:38
 msgid "Create an account"
 msgstr "Créer un compte"
 
-#: views/invitations/show.html.twig:42 views/open_invitations/show.html.twig:39
+#: views/invitations/show.html.twig:42 views/open_invitations/show.html.twig:43
 #: views/sessions/new.html.twig:3 views/sessions/new.html.twig:11
 #: views/sessions/new.html.twig:16
 msgid "Log in"
@@ -3091,20 +3091,33 @@ msgstr ""
 msgid "Enable the invitation link"
 msgstr "Activer le lien d’invitation"
 
-#: views/open_invitations/show.html.twig:59
+#: views/open_invitations/show.html.twig:28
+#, php-format
+msgid "You are invited to join the organisation “%s”."
+msgstr "Vous êtes invité·e à rejoindre l’organisation « %s »."
+
+#: views/open_invitations/show.html.twig:63
 msgid "Join"
 msgstr "Rejoindre"
 
-#: views/open_invitations/show.html.twig:66
+#: views/open_invitations/show.html.twig:71
+msgid "You are already a member."
+msgstr "Vous êtes déjà membre."
+
+#: views/open_invitations/show.html.twig:73
 msgid "You already have access."
 msgstr "Vous avez déjà accès."
 
-#: views/open_invitations/show.html.twig:74
+#: views/open_invitations/show.html.twig:82
 #: views/streams/shares/index.html.twig:28
 #: views/streams/sources/edit.html.twig:30
 #: views/streams/sources/index.html.twig:26
 msgid "Continue to the stream"
 msgstr "Continuer vers le fil"
+
+#: views/open_invitations/show.html.twig:84
+msgid "Continue to the organisation"
+msgstr "Continuer vers l’organisation"
 
 #: views/organisations/deletion.html.twig:3
 #: views/organisations/deletion.html.twig:11
@@ -3166,6 +3179,11 @@ msgstr "Admin"
 #: views/organisations/members/index.html.twig:40
 msgid "Member"
 msgstr "Membre"
+
+#: views/organisations/members/index.html.twig:64
+msgid "Anyone with the link can become a member of the organisation."
+msgstr ""
+"Toute personne disposant du lien peut devenir membre de l’organisation."
 
 #: views/organisations/show.html.twig:19
 msgid "This organisation no longer has an admin."

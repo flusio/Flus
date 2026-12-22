@@ -56,6 +56,13 @@
                     url: url('invite to organisation', { id: organisation.id }),
                     form: form,
                 }) }}
+
+                {{ include('open_invitations/_section.html.twig', {
+                    resource: organisation,
+                    reset_url: url('reset organisation open invitation', { id: organisation.id }),
+                    disable_url: url('disable organisation open invitation', { id: organisation.id }),
+                    warning: t('Anyone with the link can become a member of the organisation.'),
+                }) }}
             </div>
         {% endif %}
     </div>

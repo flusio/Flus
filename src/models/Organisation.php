@@ -17,6 +17,7 @@ class Organisation
     use Database\Recordable;
     use Database\Resource;
     use Validable;
+    use invitations\HasOpenInvitation;
     use media\HasImage;
     use utils\Memoizer;
 

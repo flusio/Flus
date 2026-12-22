@@ -421,6 +421,18 @@ class Router
             'organisations/Invitations#cancel',
             'cancel organisation invitation',
         );
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/open-invitation',
+            'organisations/OpenInvitations#update',
+            'reset organisation open invitation',
+        );
+        $router->addRoute(
+            'POST',
+            '/organisations/:id/open-invitation/delete',
+            'organisations/OpenInvitations#delete',
+            'disable organisation open invitation',
+        );
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');

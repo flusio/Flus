@@ -13,7 +13,7 @@ use Minz\Template\TwigExtension;
 
 /**
  * Handle the open invitations, allowing anyone with the link to get a read
- * access to a resources.
+ * access to a collection or a stream, or to join an organisation.
  *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
@@ -37,14 +37,14 @@ class OpenInvitations extends BaseController
 
         return Response::ok('open_invitations/show.html.twig', [
             'resource' => $resource,
-            'resource_type' => $resource instanceof models\Collection ? 'collection' : 'stream',
+            'resource_type' => $this->resourceType($resource),
             'form' => new forms\invitations\JoinWithOpenInvitation(),
         ]);
     }
 
     /**
      * Give a read access to the resource of the open invitation to the
-     * current user.
+     * current user, or make them a member of the organisation.
      *
      * @request_param string token
      * @request_param string csrf_token
@@ -53,6 +53,7 @@ class OpenInvitations extends BaseController
      *     If the CSRF token is invalid, or if the user is not validated.
      * @response 302 /collections/:id
      * @response 302 /streams/:id
+     * @response 302 /organisations/:id
      * @flash notification.success
      *     On success.
      *
@@ -78,21 +79,37 @@ class OpenInvitations extends BaseController
         if (!$form->validate()) {
             return Response::badRequest('open_invitations/show.html.twig', [
                 'resource' => $resource,
-                'resource_type' => $resource instanceof models\Collection ? 'collection' : 'stream',
+                'resource_type' => $this->resourceType($resource),
                 'form' => $form,
             ]);
         }
 
-        $resource->shareWith($user);
+        if ($resource instanceof models\Organisation) {
+            $resource->addMember($user, 'member');
 
-        utils\Notification::success(TwigExtension::translate(
-            'You now have access to “%s”.',
-            [$resource->name()],
-        ));
+            utils\Notification::success(TwigExtension::translate(
+                'You are now a member of “%s”.',
+                [$resource->name],
+            ));
 
-        if ($resource instanceof models\Collection) {
+            return Response::redirect('organisation', ['id' => $resource->id]);
+        } elseif ($resource instanceof models\Collection) {
+            $resource->shareWith($user);
+
+            utils\Notification::success(TwigExtension::translate(
+                'You now have access to “%s”.',
+                [$resource->name()],
+            ));
+
             return Response::redirect('source', ['id' => $resource->id]);
         } else {
+            $resource->shareWith($user);
+
+            utils\Notification::success(TwigExtension::translate(
+                'You now have access to “%s”.',
+                [$resource->name()],
+            ));
+
             return Response::redirect('stream', ['id' => $resource->id]);
         }
     }
@@ -109,13 +126,13 @@ class OpenInvitations extends BaseController
     }
 
     /**
-     * Return the collection or the stream matching the token parameter of the
-     * request.
+     * Return the collection, the stream or the organisation matching the token
+     * parameter of the request.
      *
      * @throws models\InvalidInvitationError
      *     If the token doesn't match any enabled open invitation.
      */
-    private function requireResource(Request $request): models\Collection|models\Stream
+    private function requireResource(Request $request): models\Collection|models\Stream|models\Organisation
     {
         $token = $request->parameters->getString('token', '');
 
@@ -133,6 +150,25 @@ class OpenInvitations extends BaseController
             return $stream;
         }
 
+        $organisation = models\Organisation::findBy(['open_invitation_token' => $token]);
+        if ($organisation) {
+            return $organisation;
+        }
+
         throw new models\InvalidInvitationError('The open invitation is invalid.');
+    }
+
+    /**
+     * @return 'collection'|'stream'|'organisation'
+     */
+    private function resourceType(models\Collection|models\Stream|models\Organisation $resource): string
+    {
+        if ($resource instanceof models\Collection) {
+            return 'collection';
+        } elseif ($resource instanceof models\Stream) {
+            return 'stream';
+        } else {
+            return 'organisation';
+        }
     }
 }
