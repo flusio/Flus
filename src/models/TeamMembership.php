@@ -2,6 +2,7 @@
 
 namespace App\models;
 
+use App\utils;
 use Minz\Database;
 
 /**
@@ -12,6 +13,7 @@ use Minz\Database;
 class TeamMembership
 {
     use Database\Recordable;
+    use utils\Memoizer;
 
     public const VALID_ROLES = ['admin', 'member'];
 
@@ -37,8 +39,19 @@ class TeamMembership
     public function __construct(Team $team, User $user, string $role)
     {
         $this->team_id = $team->id;
-        $this->user_id = $user->id;
+        $this->setUser($user);
         $this->role = $role;
+    }
+
+    public function user(): User
+    {
+        return $this->memoize('user', fn(): User => User::require($this->user_id));
+    }
+
+    public function setUser(User $user): void
+    {
+        $this->user_id = $user->id;
+        $this->memoizeValue('user', $user);
     }
 
     /**

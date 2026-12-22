@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-21 20:05+0100\n"
-"PO-Revision-Date: 2026-12-21 20:05+0100\n"
+"POT-Creation-Date: 2026-12-22 10:43+0100\n"
+"PO-Revision-Date: 2026-12-22 10:43+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1327,7 +1327,7 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:237 views/links/show.html.twig:241
 #: views/notes/_note_header.html.twig:73 views/notes/_note_header.html.twig:79
 #: views/open_invitations/_section.html.twig:42
-#: views/organisations/show.html.twig:64 views/profiles/layout.html.twig:88
+#: views/organisations/show.html.twig:69 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:204
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
@@ -1757,7 +1757,7 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:294 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:72
+#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:77
 #: views/sources/show.html.twig:266 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
@@ -3134,6 +3134,19 @@ msgstr "Quel est le nom de l’organisation ?"
 msgid "Organisation logo"
 msgstr "Logo de l’organisation"
 
+#: views/organisations/members/index.html.twig:3
+#, php-format
+msgid "Members of %s"
+msgstr "Membres de %s"
+
+#: views/organisations/members/index.html.twig:33
+msgid "Admin"
+msgstr "Admin"
+
+#: views/organisations/members/index.html.twig:35
+msgid "Member"
+msgstr "Membre"
+
 #: views/organisations/show.html.twig:19
 msgid "This organisation no longer has an admin."
 msgstr "Cette organisation n’a plus d’administrateur."
@@ -3151,11 +3164,15 @@ msgstr "Contacter le support"
 msgid "Change the logo"
 msgstr "Changer le logo"
 
-#: views/organisations/show.html.twig:57
+#: views/organisations/show.html.twig:50
+msgid "Members"
+msgstr "Membres"
+
+#: views/organisations/show.html.twig:62
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:82
+#: views/organisations/show.html.twig:87
 msgid "The streams of the organisation will be listed here."
 msgstr "Les fils de l’organisation seront listés ici."
 

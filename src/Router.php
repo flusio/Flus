@@ -402,6 +402,7 @@ class Router
             'organisations/Images#update',
             'update image organisation',
         );
+        $router->addRoute('GET', '/organisations/:id/members', 'organisations/Members#index', 'organisation members');
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');

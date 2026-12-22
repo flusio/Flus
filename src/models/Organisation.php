@@ -120,6 +120,35 @@ class Organisation
     }
 
     /**
+     * Return the memberships of the organisation with their users, sorted by
+     * the username of the users.
+     *
+     * @return TeamMembership[]
+     */
+    public function memberships(): array
+    {
+        return $this->memoize('memberships', function (): array {
+            $memberships = TeamMembership::listBy([
+                'team_id' => $this->defaultTeam()->id,
+            ]);
+
+            $users = User::listBy([
+                'id' => array_column($memberships, 'user_id'),
+            ]);
+            $users_by_ids = array_column($users, null, 'id');
+
+            foreach ($memberships as $membership) {
+                $membership->setUser($users_by_ids[$membership->user_id]);
+            }
+
+            return utils\Sorter::localeSort(
+                $memberships,
+                fn (TeamMembership $membership): string => $membership->user()->username,
+            );
+        });
+    }
+
+    /**
      * Return whether the organisation has no admin.
      */
     public function isWithoutAdmin(): bool

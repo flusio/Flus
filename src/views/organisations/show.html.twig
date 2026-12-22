@@ -44,8 +44,13 @@
 
         <h1>{{ organisation.name }}</h1>
 
-        {% if can(app.user, 'update', organisation) %}
-            <div class="stack stack--center stack--gap-small">
+        <div class="stack stack--center stack--gap-small">
+            <a class="button" href="{{ url('organisation members', { id: organisation.id }) }}">
+                {{ icon('users') }}
+                {{ t('Members') }}
+            </a>
+
+            {% if can(app.user, 'update', organisation) %}
                 <button
                     data-controller="modal-opener"
                     data-action="modal-opener#fetch"
@@ -75,8 +80,8 @@
                         {% endblock %}
                     {% endembed %}
                 {% endif %}
-            </div>
-        {% endif %}
+            {% endif %}
+        </div>
 
         <p class="text--secondary">
             {{ t('The streams of the organisation will be listed here.') }}
