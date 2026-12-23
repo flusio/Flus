@@ -91,14 +91,20 @@ export default class extends Controller {
     }
 
     pushPathToHistory (backHistory, path) {
-        if (
-            backHistory.length === 0 ||
-            backHistory[backHistory.length - 1].path !== path
-        ) {
-            backHistory.push({
-                title: this.titleValue,
-                path: path,
-            });
+        const item = {
+            title: this.titleValue,
+            path: path,
+        };
+
+        const lastItem = backHistory[backHistory.length - 1];
+
+        // Two paths differing only by their query string (e.g. a pagination)
+        // are the same page: the item is replaced so the back button leaves
+        // the page at once.
+        if (lastItem && lastItem.path.split('?')[0] === path.split('?')[0]) {
+            backHistory[backHistory.length - 1] = item;
+        } else {
+            backHistory.push(item);
         }
     }
 
