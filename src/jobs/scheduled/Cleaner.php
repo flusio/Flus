@@ -45,12 +45,37 @@ class Cleaner extends \Minz\Job
         models\AltchaUsedChallenge::deleteExpired();
         models\SentEmail::deleteOlderThan(\Minz\Time::ago(1, 'day'));
 
-        models\User::deleteNotValidatedOlderThan(\Minz\Time::ago(1, 'month'));
-        models\User::deleteInactiveAndNotified(
-            inactive_since: \Minz\Time::ago(12, 'months'),
-            notified_since: \Minz\Time::ago(1, 'month'),
-            except_subscribed: \App\Configuration::areSubscriptionsEnabled(),
+        // The users to delete who are members of an organisation are deleted
+        // one by one, so that their removal from it is recorded in the
+        // administration logs. The others are deleted at once.
+        $not_validated_since = \Minz\Time::ago(1, 'month');
+
+        $users = models\User::listOrganisationMembersNotValidatedOlderThan($not_validated_since);
+        foreach ($users as $user) {
+            $user->remove();
+        }
+
+        models\User::deleteNotValidatedOlderThan($not_validated_since);
+
+        $inactive_since = \Minz\Time::ago(12, 'months');
+        $notified_since = \Minz\Time::ago(1, 'month');
+        $except_subscribed = \App\Configuration::areSubscriptionsEnabled();
+
+        $users = models\User::listOrganisationMembersInactiveAndNotified(
+            $inactive_since,
+            $notified_since,
+            $except_subscribed,
         );
+        foreach ($users as $user) {
+            $user->remove();
+        }
+
+        models\User::deleteInactiveAndNotified(
+            $inactive_since,
+            $notified_since,
+            $except_subscribed,
+        );
+
         // Must be called after the deletion of the users, as it can leave
         // organisations without members.
         models\Organisation::deleteWithoutMember();

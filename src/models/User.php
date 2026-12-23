@@ -16,7 +16,11 @@ use Minz\Validable;
 #[Database\Table(name: 'users')]
 class User
 {
-    use Database\Recordable;
+    // A user is removed with remove() of this class only, as it records
+    // their removal from their organisations in the administration logs.
+    use Database\Recordable {
+        remove as private removeRecord;
+    }
     use Database\Resource;
     use users\Authenticable;
     use users\Demo;
@@ -94,6 +98,31 @@ class User
         $this->email = '';
         $this->locale = utils\Locale::currentLocale();
         $this->autoload_modal = '';
+    }
+
+    /**
+     * Delete the user with all their data.
+     *
+     * They are removed from their organisations first: the memberships
+     * deleted in cascade would not be recorded in the administration logs.
+     */
+    public function remove(): bool
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->removeFromOrganisations();
+
+            $result = $this->removeRecord();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+
+        return $result;
     }
 
     public function setUsername(string $username): void

@@ -226,6 +226,31 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(models\User::exists($user->id));
     }
 
+    public function testPerformRecordsTheRemovalOfOldNotValidatedUsersFromTheirOrganisations(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $user = UserFactory::create([
+            'created_at' => \Minz\Time::ago(2, 'months'),
+            'validated_at' => null,
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\User::exists($user->id));
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $this->assertSame(['via' => 'account_deletion'], $event->metadata);
+        $this->assertSame('system', $event->actor_type);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+    }
+
     public function testPerformKeepsOldValidatedUsers(): void
     {
         /** @var \DateTimeImmutable */
@@ -279,6 +304,36 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $cleaner_job->perform();
 
         $this->assertFalse(models\User::exists($user->id));
+    }
+
+    public function testPerformRecordsTheRemovalOfInactiveAndNotifiedUsersFromTheirOrganisations(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $user = UserFactory::create([
+            'last_activity_at' => \Minz\Time::ago(12, 'months'),
+            'deletion_notified_at' => \Minz\Time::ago(1, 'month'),
+            'validated_at' => \Minz\Time::now(),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\User::exists($user->id));
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $this->assertSame(['via' => 'account_deletion'], $event->metadata);
+        $this->assertSame('system', $event->actor_type);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+        $this->assertTrue(models\OrganisationEvent::existsBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_without_admin',
+        ]));
     }
 
     public function testPerformDeletesInactiveAndNotifiedUsersWithOverdueSubscription(): void
