@@ -1,0 +1,52 @@
+.log {
+    --log-marker-size: 0.5rem;
+
+    position: relative;
+
+    padding-left: var(--space-large);
+
+    list-style: none;
+}
+
+.log::before {
+    content: " ";
+
+    position: absolute;
+    top: 0.5em;
+    bottom: 0;
+    left: calc(var(--log-marker-size) / 2 - 1px);
+
+    display: block;
+
+    border-left: 2px solid var(--color-grey-line);
+}
+
+.log__day::before,
+.log__event::before {
+    content: " ";
+
+    position: absolute;
+    left: 0;
+
+    display: block;
+    width: var(--log-marker-size);
+    height: var(--log-marker-size);
+
+    /* Center the marker on the first line of text. */
+    margin-top: calc((1lh - var(--log-marker-size)) / 2);
+
+    border-radius: 50%;
+}
+
+.log__day::before {
+    background-color: var(--color-grey-line);
+}
+
+.log__day:not(:first-child) {
+    margin-top: var(--space-large);
+}
+
+.log__event::before {
+    background-color: var(--color-base);
+    border: 2px solid var(--color-grey-line);
+}

@@ -1,0 +1,95 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% set title = t('Administration log of %s', [organisation.name]) %}
+
+{% block title %}{{ title }} · {{ d(month, 'MMMM y') }}{% endblock %}
+{% block canonical %}{{ url_full('organisation events', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation events' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: title }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="wrapper wrapper--small wrapper--center flow flow--large">
+        <h1 class="text--center">{{ title }}</h1>
+
+        <nav class="cols cols--always cols--center cols--gap-small" aria-label="{{ t('Months') }}">
+            <div class="col--extend">
+                {% if previous_month %}
+                    <a class="button button--icon-mobile" href="{{ url('organisation events', { id: organisation.id, month: previous_month.format('Y-m') }) }}">
+                        {{ icon('arrow-left') }}
+
+                        <span class="sr-mobile">
+                            {{ d(previous_month, 'MMM y') }}
+                        </span>
+                    </a>
+                {% endif %}
+            </div>
+
+            <h2 class="text--center text--normal">
+                {{ d(month, 'MMMM y') }}
+            </h2>
+
+            <div class="col--extend text--right">
+                {% if next_month %}
+                    <a class="button button--icon-mobile" href="{{ url('organisation events', { id: organisation.id, month: next_month.format('Y-m') }) }}">
+                        <span class="sr-mobile">
+                            {{ d(next_month, 'MMM y') }}
+                        </span>
+
+                        {{ icon('arrow-right') }}
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        {% if events %}
+            <ol class="log flow">
+                {% for event in events %}
+                    {% set day = d(event.created_at, 'y-MM-dd') %}
+                    {% set previous_day = loop.first ? null : d(events[loop.index0 - 1].created_at, 'y-MM-dd') %}
+
+                    {% if day != previous_day %}
+                        <li class="log__day">
+                            <h3 class="text--normal text--bold">
+                                <time datetime="{{ day }}">
+                                    {{ d(event.created_at, 'EEEE d MMMM') }}
+                                </time>
+                            </h3>
+                        </li>
+                    {% endif %}
+
+                    <li class="log__event">
+                        <p class="text--break">
+                            {% if event.type == 'name_changed' %}
+                                {{ t('Name changed from “%s” to “%s”', [event.organisation_name, event.metadata.new_name]) }}
+                            {% elseif event.type == 'logo_changed' %}
+                                {{ t('Logo changed') }}
+                            {% endif %}
+                        </p>
+
+                        <p class="text--secondary text--small">
+                            <time datetime="{{ event.created_at | date_iso }}">
+                                {{ event.created_at | format_time }}
+                            </time>
+                            ·
+                            {% if event.actor %}
+                                <a href="{{ url('profile', { id: event.actor.id }) }}">{{ event.actor.username }}</a>
+                            {% else %}
+                                {{ event.actor_label }}
+                            {% endif %}
+                        </p>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="text--secondary text--center">
+                {{ t('No administration action was recorded this month.') }}
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

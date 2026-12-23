@@ -61,6 +61,11 @@
                     {{ icon('cog') }}
                     {{ t('Settings') }}
                 </button>
+
+                <a class="button" href="{{ url('organisation events', { id: organisation.id }) }}">
+                    {{ icon('scroll') }}
+                    {{ t('Administration log') }}
+                </a>
             {% endif %}
 
             {% embed 'components/popup.html.twig' %}

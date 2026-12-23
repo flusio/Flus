@@ -83,6 +83,64 @@ class Organisation
     }
 
     /**
+     * Save the name of the organisation and record the change in its
+     * administration log.
+     */
+    public function saveName(User $actor): void
+    {
+        $old_name = self::require($this->id)->name;
+
+        if ($this->name === $old_name) {
+            return;
+        }
+
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->save();
+
+            $event = new OrganisationEvent($this, 'name_changed', $actor);
+            $event->organisation_name = $old_name;
+            $event->metadata = ['new_name' => $this->name];
+            $event->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * Change the logo of the organisation and record the change in its
+     * administration log.
+     */
+    public function changeLogo(string $image_filename, User $actor): void
+    {
+        if ($image_filename === $this->image_filename) {
+            return;
+        }
+
+        $this->image_filename = $image_filename;
+
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->save();
+
+            $event = new OrganisationEvent($this, 'logo_changed', $actor);
+            $event->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
      * Return the team gathering all the members of the organisation.
      */
     public function defaultTeam(): Team

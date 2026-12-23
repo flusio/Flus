@@ -797,6 +797,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertGreaterThan(0, models\LinkList::count());
         $this->assertSame(0, models\Token::count());
         $this->assertSame(0, models\Link::count());
+        $this->assertSame(0, models\OrganisationEvent::count());
         $demo_user = models\User::take();
         $this->assertNotNull($demo_user);
         $this->assertNotSame($user->id, $demo_user->id);

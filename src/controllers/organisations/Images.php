@@ -87,8 +87,8 @@ class Images extends BaseController
         assert($image_file !== null);
 
         $image_storage = new ImageStorage();
-        $organisation->image_filename = $image_storage->storeFromFile($image_file, 'logos');
-        $organisation->save();
+        $image_filename = $image_storage->storeFromFile($image_file, 'logos');
+        $organisation->changeLogo($image_filename, $user);
 
         return Response::found(utils\RequestHelper::from($request));
     }

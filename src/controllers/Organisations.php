@@ -109,7 +109,7 @@ class Organisations extends BaseController
         }
 
         $organisation = $form->model();
-        $organisation->save();
+        $organisation->saveName($user);
 
         return Response::found(utils\RequestHelper::from($request));
     }

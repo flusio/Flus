@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-22 18:07+0100\n"
-"PO-Revision-Date: 2026-12-22 18:12+0100\n"
+"POT-Creation-Date: 2026-12-23 18:01+0100\n"
+"PO-Revision-Date: 2026-12-23 18:02+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1354,7 +1354,7 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:237 views/links/show.html.twig:241
 #: views/notes/_note_header.html.twig:73 views/notes/_note_header.html.twig:79
 #: views/open_invitations/_section.html.twig:42
-#: views/organisations/show.html.twig:69 views/profiles/layout.html.twig:88
+#: views/organisations/show.html.twig:74 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:204
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
@@ -1789,7 +1789,7 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:294 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:84
+#: views/notes/_note_header.html.twig:129 views/organisations/show.html.twig:89
 #: views/sources/show.html.twig:266 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
@@ -3185,6 +3185,28 @@ msgstr "Paramètres de l’organisation"
 msgid "What’s the name of the organisation?"
 msgstr "Quel est le nom de l’organisation ?"
 
+#: views/organisations/events/index.html.twig:3
+#, php-format
+msgid "Administration log of %s"
+msgstr "Historique d’administration de %s"
+
+#: views/organisations/events/index.html.twig:20
+msgid "Months"
+msgstr "Mois"
+
+#: views/organisations/events/index.html.twig:69
+#, php-format
+msgid "Name changed from “%s” to “%s”"
+msgstr "Nom changé de « %s » à « %s »"
+
+#: views/organisations/events/index.html.twig:71
+msgid "Logo changed"
+msgstr "Logo modifié"
+
+#: views/organisations/events/index.html.twig:91
+msgid "No administration action was recorded this month."
+msgstr "Aucune action administrative n’a été enregistrée ce mois-ci."
+
 #: views/organisations/images/edit.html.twig:3
 msgid "Organisation logo"
 msgstr "Logo de l’organisation"
@@ -3265,7 +3287,7 @@ msgid "Member"
 msgstr "Membre"
 
 #: views/organisations/members/index.html.twig:51
-#: views/organisations/show.html.twig:77
+#: views/organisations/show.html.twig:82
 msgid "Leave"
 msgstr "Quitter"
 
@@ -3304,7 +3326,11 @@ msgstr "Membres"
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:93
+#: views/organisations/show.html.twig:67
+msgid "Administration log"
+msgstr "Historique d’administration"
+
+#: views/organisations/show.html.twig:98
 msgid "The streams of the organisation will be listed here."
 msgstr "Les fils de l’organisation seront listés ici."
 

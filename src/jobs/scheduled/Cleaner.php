@@ -71,10 +71,13 @@ class Cleaner extends \Minz\Job
         );
 
         if (\App\Configuration::$application['demo']) {
-            // with these three delete, the other tables should be deleted in cascade
+            // With these three delete, most of the other tables are deleted in cascade.
             models\Token::deleteAll();
             models\User::deleteAll();
             models\Organisation::deleteAll();
+
+            // The events have no foreign key, so they are not deleted in cascade.
+            models\OrganisationEvent::deleteAll();
 
             // Initialize a default user
             $user = models\User::demoUser();

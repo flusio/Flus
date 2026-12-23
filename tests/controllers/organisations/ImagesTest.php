@@ -4,6 +4,7 @@ namespace App\controllers\organisations;
 
 use App\forms;
 use App\images;
+use App\models;
 use tests\factories\OrganisationFactory;
 
 class ImagesTest extends \PHPUnit\Framework\TestCase
@@ -65,6 +66,64 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $expected_filename = hash_file('sha256', $image_filepath) . '.webp';
         $this->assertSame($expected_filename, $organisation->image_filename);
         $this->assertTrue(file_exists(images\Storage::filepath('logos', $expected_filename)));
+    }
+
+    public function testUpdateRecordsAnEvent(): void
+    {
+        $image_filepath = \App\Configuration::$app_path . '/public/static/default-card.png';
+        $tmp_filepath = $this->tmpCopyFile($image_filepath);
+        $user = $this->login([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+            'image_filename' => null,
+        ]);
+        $organisation->addMember($user, 'admin');
+        $file = [
+            'tmp_name' => $tmp_filepath,
+            'name' => 'image.png',
+            'error' => UPLOAD_ERR_OK,
+        ];
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/image", [
+            'csrf_token' => $this->csrfToken(forms\organisations\EditOrganisationImage::class),
+            'image' => $file,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/image");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+        ]);
+        $this->assertSame('logo_changed', $event->type);
+        $this->assertSame('Flus Corp', $event->organisation_name);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+    }
+
+    public function testUpdateDoesNotRecordAnEventIfTheImageDoesNotChange(): void
+    {
+        $image_filepath = \App\Configuration::$app_path . '/public/static/default-card.png';
+        $tmp_filepath = $this->tmpCopyFile($image_filepath);
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'image_filename' => hash_file('sha256', $image_filepath) . '.webp',
+        ]);
+        $organisation->addMember($user, 'admin');
+        $file = [
+            'tmp_name' => $tmp_filepath,
+            'name' => 'image.png',
+            'error' => UPLOAD_ERR_OK,
+        ];
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/image", [
+            'csrf_token' => $this->csrfToken(forms\organisations\EditOrganisationImage::class),
+            'image' => $file,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/image");
+        $this->assertSame(0, models\OrganisationEvent::count());
     }
 
     public function testUpdateFailsIfUserIsNotAdminOfTheOrganisation(): void

@@ -117,6 +117,50 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('New name', $organisation->name);
     }
 
+    public function testUpdateRecordsAnEvent(): void
+    {
+        $user = $this->login([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Old name',
+        ]);
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
+            'name' => 'New name',
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/edit");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+        ]);
+        $this->assertSame('name_changed', $event->type);
+        $this->assertSame('Old name', $event->organisation_name);
+        $this->assertSame(['new_name' => 'New name'], $event->metadata);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+    }
+
+    public function testUpdateDoesNotRecordAnEventIfTheNameDoesNotChange(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Old name',
+        ]);
+        $organisation->addMember($user, 'admin');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
+            'name' => 'Old name',
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/edit");
+        $this->assertSame(0, models\OrganisationEvent::count());
+    }
+
     public function testUpdateFailsIfUserIsNotAdminOfTheOrganisation(): void
     {
         $user = $this->login();
