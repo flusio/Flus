@@ -58,7 +58,7 @@ trait HasInvitations
         $has_access = $resource->hasMember($this);
 
         if (!$has_access && $resource instanceof Organisation) {
-            $resource->addMember($this, 'member');
+            $resource->addMember($this, 'member', $this, $invitation);
         } elseif (!$has_access) {
             $resource->shareWith($this);
         }

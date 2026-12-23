@@ -87,10 +87,57 @@ trait HasActivity
     }
 
     /**
+     * Return the inactive users that have been notified about it and who are
+     * members of an organisation.
+     *
+     * If $except_subscribed is true, the users with an active subscription are
+     * not returned.
+     *
+     * @return self[]
+     */
+    public static function listOrganisationMembersInactiveAndNotified(
+        \DateTimeImmutable $inactive_since,
+        \DateTimeImmutable $notified_since,
+        bool $except_subscribed = false,
+    ): array {
+        $sql = <<<SQL
+            SELECT * FROM users
+            WHERE last_activity_at <= :inactive_since
+            AND deletion_notified_at <= :notified_since
+            AND EXISTS (
+                SELECT 1
+                FROM team_memberships tm
+                WHERE tm.user_id = users.id
+            )
+        SQL;
+
+        $parameters = [
+            ':inactive_since' => $inactive_since->format(Database\Column::DATETIME_FORMAT),
+            ':notified_since' => $notified_since->format(Database\Column::DATETIME_FORMAT),
+        ];
+
+        if ($except_subscribed) {
+            [$overdue_condition, $overdue_parameters] = Subscription::sqlOverdue();
+            $sql .= " AND {$overdue_condition}";
+            $parameters = array_merge($parameters, $overdue_parameters);
+        }
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute($parameters);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
      * Delete the inactive users that have been notified about it.
      *
      * If $except_subscribed is true, the users with an active subscription are
      * not deleted.
+     *
+     * The members of an organisation are not deleted: they must be removed
+     * from their organisations first, so that it is recorded in the
+     * administration logs.
      */
     public static function deleteInactiveAndNotified(
         \DateTimeImmutable $inactive_since,
@@ -101,6 +148,11 @@ trait HasActivity
             DELETE FROM users
             WHERE last_activity_at <= :inactive_since
             AND deletion_notified_at <= :notified_since
+            AND NOT EXISTS (
+                SELECT 1
+                FROM team_memberships tm
+                WHERE tm.user_id = users.id
+            )
         SQL;
 
         $parameters = [

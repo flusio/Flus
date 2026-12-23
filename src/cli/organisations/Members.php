@@ -53,7 +53,7 @@ class Members
 
         if (!$membership) {
             $role = $as_admin ? 'admin' : 'member';
-            $organisation->addMember($user, $role);
+            $organisation->addMember($user, $role, 'support');
 
             return Response::text(200, "{$user_label} has been added to {$organisation_label} as {$role}.");
         }
@@ -66,7 +66,7 @@ class Members
             return Response::text(400, "{$user_label} is already an admin of {$organisation_label}.");
         }
 
-        $membership->promoteToAdmin();
+        $organisation->appointAdmin($user, 'support');
 
         return Response::text(200, "{$user_label} has been promoted to admin of {$organisation_label}.");
     }

@@ -85,7 +85,7 @@ class OpenInvitations extends BaseController
         }
 
         if ($resource instanceof models\Organisation) {
-            $resource->addMember($user, 'member');
+            $resource->addMember($user, 'member', $user);
 
             utils\Notification::success(TwigExtension::translate(
                 'You are now a member of “%s”.',

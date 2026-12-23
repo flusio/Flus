@@ -180,7 +180,7 @@ class Organisations extends BaseController
             ]);
         }
 
-        $organisation->remove();
+        $organisation->remove($user);
 
         utils\Notification::success(_('The organisation and its data are now deleted.'));
 

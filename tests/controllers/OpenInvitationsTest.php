@@ -3,6 +3,7 @@
 namespace App\controllers;
 
 use App\forms;
+use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\OrganisationFactory;
@@ -72,7 +73,8 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
 
         $response = $this->appRun('GET', "/join/{$organisation->open_invitation_token}");
 
@@ -228,7 +230,8 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
 
         $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
@@ -242,14 +245,43 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('You are now a member of “Flus Corp”.', $success);
     }
 
+    public function testJoinRecordsAnEventIfTheUserJoinsAnOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
+
+        $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
+            'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_added',
+        ]);
+        $this->assertSame(['via' => 'open_invitation'], $event->metadata);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNull($event->invitation_id);
+    }
+
     public function testJoinFailsIfUserIsAlreadyMemberOfTheOrganisation(): void
     {
         $user = $this->login([
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->resetOpenInvitation();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->resetOpenInvitation($user);
 
         $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
@@ -266,9 +298,10 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
         $token = $organisation->open_invitation_token;
-        $organisation->disableOpenInvitation();
+        $organisation->disableOpenInvitation($admin);
 
         $response = $this->appRun('POST', "/join/{$token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),

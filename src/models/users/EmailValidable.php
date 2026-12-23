@@ -52,8 +52,40 @@ trait EmailValidable
     }
 
     /**
+     * Return the users created before the given date who never validated
+     * their email and who are members of an organisation.
+     *
+     * @return self[]
+     */
+    public static function listOrganisationMembersNotValidatedOlderThan(\DateTimeImmutable $since): array
+    {
+        $sql = <<<SQL
+            SELECT * FROM users
+            WHERE validated_at IS NULL
+            AND created_at < :since
+            AND EXISTS (
+                SELECT 1
+                FROM team_memberships tm
+                WHERE tm.user_id = users.id
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':since' => $since->format(Database\Column::DATETIME_FORMAT),
+        ]);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
+
+    /**
      * Delete the users created before the given date who never validated
      * their email.
+     *
+     * The members of an organisation are not deleted: they must be removed
+     * from their organisations first, so that it is recorded in the
+     * administration logs.
      */
     public static function deleteNotValidatedOlderThan(\DateTimeImmutable $since): bool
     {
@@ -61,6 +93,11 @@ trait EmailValidable
             DELETE FROM users
             WHERE validated_at IS NULL
             AND created_at < :since
+            AND NOT EXISTS (
+                SELECT 1
+                FROM team_memberships tm
+                WHERE tm.user_id = users.id
+            )
         SQL;
 
         $database = Database::get();

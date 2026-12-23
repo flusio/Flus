@@ -55,7 +55,7 @@ class OpenInvitations extends BaseController
             return Response::redirect('organisation members', ['id' => $organisation->id]);
         }
 
-        $organisation->resetOpenInvitation();
+        $organisation->resetOpenInvitation($user);
 
         return Response::redirect('organisation members', ['id' => $organisation->id]);
     }
@@ -94,7 +94,7 @@ class OpenInvitations extends BaseController
             return Response::redirect('organisation members', ['id' => $organisation->id]);
         }
 
-        $organisation->disableOpenInvitation();
+        $organisation->disableOpenInvitation($user);
 
         return Response::redirect('organisation members', ['id' => $organisation->id]);
     }

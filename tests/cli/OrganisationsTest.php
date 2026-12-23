@@ -47,6 +47,32 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($organisations[0]->hasAdmin($user));
     }
 
+    public function testCreateRecordsAnEvent(): void
+    {
+        $user = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+
+        $response = $this->appRun('CLI', '/organisations/create', [
+            'name' => 'Flus Corp',
+            'admin' => $user->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $organisation = $user->organisations()[0];
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_created',
+        ]);
+        $this->assertSame('Flus Corp', $event->organisation_name);
+        $this->assertSame('support', $event->actor_type);
+        $this->assertNull($event->actor_user_id);
+        $this->assertNull($event->actor_label);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+    }
+
     public function testCreateFailsIfNameIsEmpty(): void
     {
         $user = UserFactory::create();

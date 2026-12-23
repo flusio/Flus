@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-23 18:01+0100\n"
-"PO-Revision-Date: 2026-12-23 18:02+0100\n"
+"POT-Creation-Date: 2026-12-23 18:43+0100\n"
+"PO-Revision-Date: 2026-12-23 18:43+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -110,14 +110,14 @@ msgid "The message could not be sent due to a server-side problem."
 msgstr "Le message n’a pas pu être envoyé à cause d’un problème côté serveur."
 
 #: controllers/collections/Invitations.php:72
-#: controllers/organisations/Invitations.php:71
+#: controllers/organisations/Invitations.php:70
 #: controllers/streams/Invitations.php:73
 #, php-format
 msgid "Invitation sent to %s."
 msgstr "Invitation envoyée à %s."
 
 #: controllers/collections/Invitations.php:128
-#: controllers/organisations/Invitations.php:127
+#: controllers/organisations/Invitations.php:126
 #: controllers/streams/Invitations.php:129
 #, php-format
 msgid "Invitation sent again to %s."
@@ -290,12 +290,12 @@ msgid "You must confirm what will happen to the organisation."
 msgstr "Vous devez confirmer ce qui arrivera à l’organisation."
 
 #: forms/security/AskResetPassword.php:22 models/Invitation.php:38
-#: models/User.php:58
+#: models/User.php:62
 msgid "The address email is required."
 msgstr "L’adresse courriel est obligatoire."
 
 #: forms/security/AskResetPassword.php:25 models/Invitation.php:41
-#: models/User.php:61
+#: models/User.php:65
 msgid "The address email is invalid."
 msgstr "L’adresse courriel est invalide."
 
@@ -445,11 +445,11 @@ msgid "The type is invalid."
 msgstr "Le type est invalide."
 
 #: models/Follow.php:52 models/Group.php:34 models/LinkList.php:47
-#: models/Organisation.php:38 models/Stream.php:44 models/View.php:68
+#: models/Organisation.php:50 models/Stream.php:44 models/View.php:68
 msgid "The name must be less than {max} characters."
 msgstr "Le nom ne doit pas faire plus de {max} caractères."
 
-#: models/Group.php:30 models/LinkList.php:43 models/Organisation.php:34
+#: models/Group.php:30 models/LinkList.php:43 models/Organisation.php:46
 #: models/Stream.php:40 models/View.php:65
 msgid "The name is required."
 msgstr "Le nom est obligatoire."
@@ -503,19 +503,19 @@ msgstr "Le nom est obligatoire."
 msgid "The label must be less than {max} characters."
 msgstr "Le nom doit faire moins de {max} caractères."
 
-#: models/User.php:64
+#: models/User.php:68
 msgid "An account already exists with this email address."
 msgstr "Un compte existe déjà avec cette adresse courriel."
 
-#: models/User.php:70
+#: models/User.php:74
 msgid "The username is required."
 msgstr "Le nom d’utilisateur·ice est obligatoire."
 
-#: models/User.php:74
+#: models/User.php:78
 msgid "The username must be less than {max} characters."
 msgstr "Le nom d’utilisateur·ice ne doit pas faire plus de {max} caractères."
 
-#: models/User.php:78
+#: models/User.php:82
 msgid "The username cannot contain the character ‘@’."
 msgstr "Le nom d’utilisateur·ice ne doit pas contenir le caractère ‘@’."
 
@@ -3185,6 +3185,18 @@ msgstr "Paramètres de l’organisation"
 msgid "What’s the name of the organisation?"
 msgstr "Quel est le nom de l’organisation ?"
 
+#: views/organisations/events/_identity.html.twig:3
+msgid "the support"
+msgstr "le support"
+
+#: views/organisations/events/_identity.html.twig:5
+msgid "the system"
+msgstr "le système"
+
+#: views/organisations/events/_identity.html.twig:7
+msgid "an invited person"
+msgstr "une personne invitée"
+
 #: views/organisations/events/index.html.twig:3
 #, php-format
 msgid "Administration log of %s"
@@ -3197,15 +3209,71 @@ msgstr "Mois"
 #: views/organisations/events/index.html.twig:69
 #, php-format
 msgid "Name changed from “%s” to “%s”"
-msgstr "Nom changé de « %s » à « %s »"
+msgstr "Nom modifié de « %s » en « %s »"
 
 #: views/organisations/events/index.html.twig:71
 msgid "Logo changed"
 msgstr "Logo modifié"
 
+#: views/organisations/events/index.html.twig:73
+msgid "Member removed:"
+msgstr "Membre retiré :"
+
+#: views/organisations/events/index.html.twig:75
+msgid "Member removed after the deletion of their account:"
+msgstr "Membre retiré après la suppression de son compte :"
+
+#: views/organisations/events/index.html.twig:77
+msgid "Member left the organisation:"
+msgstr "Départ de l’organisation :"
+
+#: views/organisations/events/index.html.twig:79
+msgid "Organisation left without admin"
+msgstr "Organisation laissée sans admin"
+
+#: views/organisations/events/index.html.twig:81
+msgid "Organisation created with this admin:"
+msgstr "Organisation créée, avec pour admin :"
+
+#: views/organisations/events/index.html.twig:83
+msgid "Member added:"
+msgstr "Membre ajouté :"
+
+#: views/organisations/events/index.html.twig:85
+msgid "Member joined by accepting an invitation:"
+msgstr "Arrivée par invitation :"
+
+#: views/organisations/events/index.html.twig:87
+msgid "Member joined with the invitation link:"
+msgstr "Arrivée par le lien d’invitation :"
+
+#: views/organisations/events/index.html.twig:89
+msgid "Admin appointed:"
+msgstr "Admin nommé·e :"
+
 #: views/organisations/events/index.html.twig:91
+msgid "Invitation sent to:"
+msgstr "Invitation envoyée à :"
+
+#: views/organisations/events/index.html.twig:93
+msgid "Invitation sent again to:"
+msgstr "Invitation envoyée à nouveau à :"
+
+#: views/organisations/events/index.html.twig:95
+msgid "Invitation cancelled:"
+msgstr "Invitation annulée :"
+
+#: views/organisations/events/index.html.twig:97
+msgid "Invitation link generated"
+msgstr "Lien d’invitation généré"
+
+#: views/organisations/events/index.html.twig:99
+msgid "Invitation link disabled"
+msgstr "Lien d’invitation désactivé"
+
+#: views/organisations/events/index.html.twig:119
 msgid "No administration action was recorded this month."
-msgstr "Aucune action administrative n’a été enregistrée ce mois-ci."
+msgstr "Aucune action d’administration n’a été enregistrée ce mois-ci."
 
 #: views/organisations/images/edit.html.twig:3
 msgid "Organisation logo"
@@ -3303,12 +3371,12 @@ msgstr ""
 
 #: views/organisations/show.html.twig:19
 msgid "This organisation no longer has an admin."
-msgstr "Cette organisation n’a plus d’administrateur."
+msgstr "Cette organisation n’a plus d’admin."
 
 #: views/organisations/show.html.twig:22
 #, php-format
 msgid "The organisation “%s” no longer has an admin"
-msgstr "L’organisation « %s » n’a plus d’administrateur"
+msgstr "L’organisation « %s » n’a plus d’admin"
 
 #: views/organisations/show.html.twig:23
 msgid "Contact support"

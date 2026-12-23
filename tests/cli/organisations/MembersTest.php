@@ -2,6 +2,8 @@
 
 namespace App\cli\organisations;
 
+use App\models;
+use tests\factories\OrganisationEventFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
@@ -73,7 +75,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create([
             'email' => 'alix@example.org',
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('CLI', '/organisations/members/add', [
             'organisation' => $organisation->id,
@@ -88,6 +90,110 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]));
         $organisation = $organisation->reload();
         $this->assertTrue($organisation->hasAdmin($user));
+    }
+
+    public function testAddRecordsAnEventIfTheUserIsAddedAsMember(): void
+    {
+        $organisation = OrganisationFactory::create();
+        $user = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+
+        $response = $this->appRun('CLI', '/organisations/members/add', [
+            'organisation' => $organisation->id,
+            'user' => $user->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_added',
+        ]);
+        $this->assertSame(['via' => 'support'], $event->metadata);
+        $this->assertSame('support', $event->actor_type);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+    }
+
+    public function testAddRecordsTwoEventsIfTheUserIsAddedAsAdmin(): void
+    {
+        $organisation = OrganisationFactory::create();
+        $user = UserFactory::create();
+
+        $response = $this->appRun('CLI', '/organisations/members/add', [
+            'organisation' => $organisation->id,
+            'user' => $user->id,
+            'admin' => true,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $member_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_added',
+        ]);
+        $admin_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'admin_appointed',
+        ]);
+        $this->assertSame($user->id, $member_event->target_user_id);
+        $this->assertSame($user->id, $admin_event->target_user_id);
+        $this->assertSame(
+            $member_event->created_at->getTimestamp(),
+            $admin_event->created_at->getTimestamp(),
+        );
+    }
+
+    public function testAddRecordsAnEventIfAMemberIsPromotedToAdmin(): void
+    {
+        $organisation = OrganisationFactory::create();
+        $user = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+
+        $response = $this->appRun('CLI', '/organisations/members/add', [
+            'organisation' => $organisation->id,
+            'user' => $user->id,
+            'admin' => true,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'admin_appointed',
+        ]);
+        $this->assertSame('support', $event->actor_type);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+    }
+
+    public function testAddCancelsTheErasureOfTheUserInTheirPreviousEvents(): void
+    {
+        $organisation = OrganisationFactory::create();
+        $user = UserFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'member_removed',
+            actor: $user,
+            target: $user,
+            values: [
+                'metadata' => ['via' => 'self'],
+                'actor_erase_at' => \Minz\Time::fromNow(2, 'weeks'),
+                'target_erase_at' => \Minz\Time::fromNow(2, 'weeks'),
+            ],
+        );
+
+        $response = $this->appRun('CLI', '/organisations/members/add', [
+            'organisation' => $organisation->id,
+            'user' => $user->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $event = $event->reload();
+        $this->assertNull($event->actor_erase_at);
+        $this->assertNull($event->target_erase_at);
     }
 
     public function testAddFailsIfOrganisationDoesNotExist(): void
@@ -124,7 +230,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create([
             'email' => 'alix@example.org',
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('CLI', '/organisations/members/add', [
             'organisation' => $organisation->id,
@@ -146,7 +252,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create([
             'email' => 'alix@example.org',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('CLI', '/organisations/members/add', [
             'organisation' => $organisation->id,
@@ -170,7 +276,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create([
             'email' => 'alix@example.org',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('CLI', '/organisations/members/add', [
             'organisation' => $organisation->id,

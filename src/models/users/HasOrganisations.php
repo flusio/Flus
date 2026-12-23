@@ -45,4 +45,18 @@ trait HasOrganisations
             return utils\Sorter::localeSort($organisations, 'name');
         });
     }
+
+    /**
+     * Remove the user from all their organisations, as an action of the
+     * system due to the deletion of their account.
+     */
+    private function removeFromOrganisations(): void
+    {
+        foreach (Organisation::listByMember($this) as $organisation) {
+            $organisation->removeMember($this, 'system');
+        }
+
+        $this->unmemoize('organisations');
+        $this->unmemoize('dependent_organisations');
+    }
 }

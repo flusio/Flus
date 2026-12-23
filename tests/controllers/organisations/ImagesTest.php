@@ -21,7 +21,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/image");
 
@@ -34,7 +34,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/image");
 
@@ -49,7 +49,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'image_filename' => null,
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $file = [
             'tmp_name' => $tmp_filepath,
             'name' => 'image.png',
@@ -79,7 +79,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
             'name' => 'Flus Corp',
             'image_filename' => null,
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $file = [
             'tmp_name' => $tmp_filepath,
             'name' => 'image.png',
@@ -94,8 +94,8 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/image");
         $event = models\OrganisationEvent::requireBy([
             'organisation_id' => $organisation->id,
+            'type' => 'logo_changed',
         ]);
-        $this->assertSame('logo_changed', $event->type);
         $this->assertSame('Flus Corp', $event->organisation_name);
         $this->assertSame('user', $event->actor_type);
         $this->assertSame($user->id, $event->actor_user_id);
@@ -110,7 +110,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'image_filename' => hash_file('sha256', $image_filepath) . '.webp',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $file = [
             'tmp_name' => $tmp_filepath,
             'name' => 'image.png',
@@ -123,7 +123,10 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/image");
-        $this->assertSame(0, models\OrganisationEvent::count());
+        $this->assertFalse(models\OrganisationEvent::existsBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'logo_changed',
+        ]));
     }
 
     public function testUpdateFailsIfUserIsNotAdminOfTheOrganisation(): void
@@ -134,7 +137,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'image_filename' => null,
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
         $file = [
             'tmp_name' => $tmp_filepath,
             'name' => 'image.png',
@@ -159,7 +162,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'image_filename' => null,
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $file = [
             'tmp_name' => $tmp_filepath,
             'name' => 'image.png',
@@ -183,7 +186,7 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'image_filename' => null,
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/image", [
             'csrf_token' => $this->csrfToken(forms\organisations\EditOrganisationImage::class),

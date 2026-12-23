@@ -17,6 +17,7 @@ class AccountTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
     use \tests\FilesystemHelper;
     use \tests\HttpHelper;
@@ -208,17 +209,17 @@ class AccountTest extends \PHPUnit\Framework\TestCase
         $organisation_as_only_member = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation_as_only_member->addMember($user, 'admin');
+        $organisation_as_only_member->addMember($user, 'admin', 'support');
         $organisation_as_last_admin = OrganisationFactory::create([
             'name' => 'Acme Corp',
         ]);
-        $organisation_as_last_admin->addMember($user, 'admin');
-        $organisation_as_last_admin->addMember($other_user, 'member');
+        $organisation_as_last_admin->addMember($user, 'admin', 'support');
+        $organisation_as_last_admin->addMember($other_user, 'member', 'support');
         $organisation_with_other_admin = OrganisationFactory::create([
             'name' => 'Example Org',
         ]);
-        $organisation_with_other_admin->addMember($user, 'admin');
-        $organisation_with_other_admin->addMember($other_user, 'admin');
+        $organisation_with_other_admin->addMember($user, 'admin', 'support');
+        $organisation_with_other_admin->addMember($other_user, 'admin', 'support');
 
         $response = $this->appRun('GET', '/my/account/deletion');
 
@@ -253,6 +254,42 @@ class AccountTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('Your account and your data are now deleted.', $success);
         $this->assertFalse(models\User::exists($user->id));
         $this->assertNull(auth\CurrentUser::get());
+    }
+
+    public function testDeleteRecordsTheRemovalFromTheOrganisations(): void
+    {
+        $this->freeze();
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+
+        $response = $this->appRun('POST', '/my/account/deletion', [
+            'csrf_token' => $this->csrfToken(forms\users\DeleteAccount::class),
+            'password' => $password,
+            'confirm_organisations' => true,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/login');
+        $this->assertFalse(models\User::exists($user->id));
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $this->assertSame(['via' => 'account_deletion'], $event->metadata);
+        $this->assertSame('system', $event->actor_type);
+        $this->assertSame('user', $event->target_type);
+        $this->assertNull($event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+        $this->assertSame(
+            \Minz\Time::fromNow(1, 'month')->getTimestamp(),
+            $event->target_erase_at->getTimestamp(),
+        );
     }
 
     public function testDeleteRemovesTheAvatar(): void
@@ -350,7 +387,7 @@ class AccountTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', '/my/account/deletion', [
             'csrf_token' => $this->csrfToken(forms\users\DeleteAccount::class),

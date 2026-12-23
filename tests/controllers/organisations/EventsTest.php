@@ -2,6 +2,7 @@
 
 namespace App\controllers\organisations;
 
+use App\models;
 use tests\factories\OrganisationEventFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
@@ -18,18 +19,19 @@ class EventsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $actor = UserFactory::create([
             'username' => 'Alix Hambourg',
         ]);
-        OrganisationEventFactory::create([
-            'type' => 'name_changed',
-            'organisation_id' => $organisation->id,
-            'organisation_name' => 'Flus Corp',
-            'actor_user_id' => $actor->id,
-            'actor_label' => 'Alix Hambourg',
-            'metadata' => ['new_name' => 'Acme Corp'],
-        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'name_changed',
+            actor: $actor,
+            values: [
+                'organisation_name' => 'Flus Corp',
+                'metadata' => ['new_name' => 'Acme Corp'],
+            ],
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
@@ -43,16 +45,18 @@ class EventsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $actor = UserFactory::create([
             'username' => 'Alix Hambourg',
         ]);
-        OrganisationEventFactory::create([
-            'type' => 'logo_changed',
-            'organisation_id' => $organisation->id,
-            'actor_user_id' => $actor->id,
-            'actor_label' => 'Benedict Aphone',
-        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $actor,
+            values: [
+                'actor_label' => 'Benedict Aphone',
+            ],
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
@@ -65,16 +69,15 @@ class EventsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $actor = UserFactory::create([
             'username' => 'Alix Hambourg',
         ]);
-        OrganisationEventFactory::create([
-            'type' => 'logo_changed',
-            'organisation_id' => $organisation->id,
-            'actor_user_id' => $actor->id,
-            'actor_label' => 'Alix Hambourg',
-        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $actor,
+        );
         $actor->remove();
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
@@ -84,18 +87,135 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Alix Hambourg');
     }
 
+    public function testIndexRendersTheTargetOfAnEvent(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $target = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'member_removed',
+            actor: $user,
+            target: $target,
+            values: [
+                'metadata' => ['via' => 'admin'],
+            ],
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Member removed:');
+        $this->assertResponseContains($response, 'Charlie Gature');
+    }
+
+    public function testIndexRendersTheEmailOfAnInvitedPersonWithoutTheirAccount(): void
+    {
+        $user = $this->login();
+        $invited_user = UserFactory::create([
+            'email' => 'charlie@example.org',
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $invitation = new models\Invitation($user, $organisation);
+        $invitation->setEmail('charlie@example.org');
+        $organisation->sendInvitation($invitation, $user);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Invitation sent to:');
+        $this->assertResponseContains($response, 'charlie@example.org');
+        $this->assertResponseNotContains($response, 'Charlie Gature');
+        $this->assertResponseNotContains($response, "/p/{$invited_user->id}");
+    }
+
+    public function testIndexDoesNotRenderTheEmailOfAnInvitedPersonOnceErased(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'invitation_cancelled',
+            actor: $user,
+            target: 'charlie@example.org',
+            values: [
+                'target_label' => null,
+            ],
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Invitation cancelled:');
+        $this->assertResponseContains($response, 'an invited person');
+        $this->assertResponseNotContains($response, 'charlie@example.org');
+    }
+
+    public function testIndexRendersTheSupportAsActor(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $target = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'member_added',
+            actor: 'support',
+            target: $target,
+            values: [
+                'metadata' => ['via' => 'support'],
+            ],
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Member added:');
+        $this->assertResponseContains($response, 'Charlie Gature');
+        $this->assertResponseContains($response, 'the support');
+    }
+
+    public function testIndexRendersTheSystemAsActor(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'organisation_without_admin',
+            actor: 'system',
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Organisation left without admin');
+        $this->assertResponseContains($response, 'the system');
+    }
+
     public function testIndexDoesNotRenderTheEventsOfOtherOrganisations(): void
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $other_organisation = OrganisationFactory::create();
-        OrganisationEventFactory::create([
-            'type' => 'name_changed',
-            'organisation_id' => $other_organisation->id,
-            'organisation_name' => 'Flus Corp',
-            'metadata' => ['new_name' => 'Acme Corp'],
-        ]);
+        OrganisationEventFactory::record(
+            $other_organisation,
+            'name_changed',
+            actor: $user,
+            values: [
+                'organisation_name' => 'Flus Corp',
+                'metadata' => ['new_name' => 'Acme Corp'],
+            ],
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
@@ -109,19 +229,36 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        OrganisationEventFactory::create([
-            'created_at' => new \DateTimeImmutable('2026-11-30'),
-            'type' => 'logo_changed',
-            'organisation_id' => $organisation->id,
-        ]);
+        $organisation->addMember($user, 'admin', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $user,
+            values: [
+                'created_at' => new \DateTimeImmutable('2026-11-30'),
+            ],
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, 'December 2026');
-        $this->assertResponseContains($response, 'No administration action was recorded this month.');
         $this->assertResponseNotContains($response, 'Logo changed');
+    }
+
+    public function testIndexRendersAMessageIfTheMonthHasNoEvent(): void
+    {
+        $this->freeze(new \DateTimeImmutable('2026-12-23'));
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
+            'month' => '2026-11',
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'No administration action was recorded this month.');
     }
 
     public function testIndexRendersOnlyTheEventsOfTheGivenMonth(): void
@@ -129,19 +266,25 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        OrganisationEventFactory::create([
-            'created_at' => new \DateTimeImmutable('2026-11-30'),
-            'type' => 'name_changed',
-            'organisation_id' => $organisation->id,
-            'organisation_name' => 'Flus Corp',
-            'metadata' => ['new_name' => 'Acme Corp'],
-        ]);
-        OrganisationEventFactory::create([
-            'created_at' => new \DateTimeImmutable('2026-12-01'),
-            'type' => 'logo_changed',
-            'organisation_id' => $organisation->id,
-        ]);
+        $organisation->addMember($user, 'admin', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'name_changed',
+            actor: $user,
+            values: [
+                'created_at' => new \DateTimeImmutable('2026-11-30'),
+                'organisation_name' => 'Flus Corp',
+                'metadata' => ['new_name' => 'Acme Corp'],
+            ],
+        );
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $user,
+            values: [
+                'created_at' => new \DateTimeImmutable('2026-12-01'),
+            ],
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
             'month' => '2026-11',
@@ -177,11 +320,12 @@ class EventsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
-        OrganisationEventFactory::create([
-            'type' => 'logo_changed',
-            'organisation_id' => $organisation->id,
-        ]);
+        $organisation->addMember($user, 'member', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $user,
+        );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
@@ -193,7 +337,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
             'month' => 'not a month',
@@ -207,7 +351,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
             'month' => '2027-01',
@@ -221,7 +365,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
             'month' => '2025-11',

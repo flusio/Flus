@@ -221,7 +221,7 @@ class ApplicationTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
         $request = new \Minz\Request('GET', '/journal');
 
         $application = new Application();

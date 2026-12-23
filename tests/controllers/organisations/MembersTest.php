@@ -6,6 +6,7 @@ use App\forms;
 use App\models;
 use App\utils;
 use tests\factories\InvitationFactory;
+use tests\factories\OrganisationEventFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
@@ -15,6 +16,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
     use \tests\LoginHelper;
 
@@ -29,8 +31,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'member');
-        $organisation->addMember($other_user, 'admin');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
 
@@ -46,7 +48,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
@@ -64,7 +66,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
             'email' => 'charlie@example.org',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
         $recipient->refuseInvitation($invitation);
 
@@ -80,8 +82,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($admin, 'admin');
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
         InvitationFactory::invite($admin, 'charlie@example.org', to: $organisation);
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
@@ -120,8 +122,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members/{$member->id}/deletion");
 
@@ -139,8 +141,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members/{$member->id}/deletion");
 
@@ -154,9 +156,9 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
         $other_user = UserFactory::create();
-        $organisation->addMember($other_user, 'admin');
+        $organisation->addMember($other_user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members/{$user->id}/deletion");
 
@@ -171,8 +173,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($other_user, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($other_user, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members/{$user->id}/deletion");
 
@@ -187,8 +189,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/members/{$member->id}/deletion");
 
@@ -202,8 +204,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
             'username' => 'Charlie Gature',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -227,8 +229,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -247,8 +249,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($admin, 'admin');
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -271,8 +273,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $other_admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($other_admin, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($other_admin, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -293,8 +295,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -309,6 +311,191 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($organisation->hasMember($member));
     }
 
+    public function testDeleteRecordsAnEventIfAnAdminRemovesAMember(): void
+    {
+        $this->freeze();
+        $user = $this->login([
+            'username' => 'Alix Hambourg',
+        ]);
+        $member = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $this->assertSame(['via' => 'admin'], $event->metadata);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+        $this->assertNull($event->actor_erase_at);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($member->id, $event->target_user_id);
+        $this->assertSame('Charlie Gature', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+        $this->assertSame(
+            \Minz\Time::fromNow(1, 'month')->getTimestamp(),
+            $event->target_erase_at->getTimestamp(),
+        );
+    }
+
+    public function testDeleteRecordsAnEventIfAMemberLeaves(): void
+    {
+        $this->freeze();
+        $user = $this->login([
+            'username' => 'Charlie Gature',
+        ]);
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $this->assertSame(['via' => 'self'], $event->metadata);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Charlie Gature', $event->actor_label);
+        $this->assertNotNull($event->actor_erase_at);
+        $this->assertSame(
+            \Minz\Time::fromNow(1, 'month')->getTimestamp(),
+            $event->actor_erase_at->getTimestamp(),
+        );
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Charlie Gature', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+        $this->assertSame(
+            \Minz\Time::fromNow(1, 'month')->getTimestamp(),
+            $event->target_erase_at->getTimestamp(),
+        );
+    }
+
+    public function testDeleteRecordsAnEventIfTheOrganisationIsLeftWithoutAdmin(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
+            'password' => $password,
+            'confirm' => true,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $member_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_removed',
+        ]);
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_without_admin',
+        ]);
+        $this->assertSame('system', $event->actor_type);
+        $this->assertNull($event->actor_user_id);
+        $this->assertNull($event->actor_label);
+        $this->assertSame(
+            $member_event->created_at->getTimestamp(),
+            $event->created_at->getTimestamp(),
+        );
+    }
+
+    public function testDeleteDoesNotRecordAnOrganisationWithoutAdminEventIfAnAdminRemains(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $other_admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($other_admin, 'admin', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $this->assertFalse(models\OrganisationEvent::existsBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_without_admin',
+        ]));
+    }
+
+    public function testDeleteSchedulesTheErasureOfTheMemberInTheirPreviousEvents(): void
+    {
+        $this->freeze();
+        $user = $this->login();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
+        $member_event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $member,
+            values: [
+                'actor_erase_at' => null,
+            ],
+        );
+        $user_event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $user,
+            values: [
+                'actor_erase_at' => null,
+            ],
+        );
+        $other_organisation = OrganisationFactory::create();
+        $other_organisation_event = OrganisationEventFactory::record(
+            $other_organisation,
+            'logo_changed',
+            actor: $member,
+            values: [
+                'actor_erase_at' => null,
+            ],
+        );
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $member_event = $member_event->reload();
+        $this->assertNotNull($member_event->actor_erase_at);
+        $this->assertSame(
+            \Minz\Time::fromNow(1, 'month')->getTimestamp(),
+            $member_event->actor_erase_at->getTimestamp(),
+        );
+        $this->assertNull($user_event->reload()->actor_erase_at);
+        $this->assertNull($other_organisation_event->reload()->actor_erase_at);
+    }
+
     public function testDeleteFailsToRemoveAnAdminIfPasswordIsIncorrect(): void
     {
         /** @var string */
@@ -318,8 +505,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -337,8 +524,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -355,8 +542,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $admin = UserFactory::create();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($admin, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -376,8 +563,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $other_admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($other_admin, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($other_admin, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -399,8 +586,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         ]);
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -418,7 +605,7 @@ class MembersTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$user->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -437,9 +624,9 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $other_organisation = OrganisationFactory::create();
-        $other_organisation->addMember($member, 'member');
+        $other_organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteMember::class),
@@ -455,8 +642,8 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $member = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/members/{$member->id}/deletion", [
             'csrf_token' => 'not the token',
