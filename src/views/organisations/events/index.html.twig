@@ -63,12 +63,34 @@
                         </li>
                     {% endif %}
 
-                    <li class="log__event">
+                    <li class="log__event flow flow--smaller">
                         <p class="text--break">
                             {% if event.type == 'name_changed' %}
                                 {{ t('Name changed from “%s” to “%s”', [event.organisation_name, event.metadata.new_name]) }}
                             {% elseif event.type == 'logo_changed' %}
                                 {{ t('Logo changed') }}
+                            {% elseif event.type == 'member_removed' and event.metadata.via == 'admin' %}
+                                {{ t('Member removed:') }}
+                            {% elseif event.type == 'member_removed' and event.metadata.via == 'account_deletion' %}
+                                {{ t('Member removed after the deletion of their account:') }}
+                            {% elseif event.type == 'member_removed' and event.metadata.via == 'self' %}
+                                {{ t('Member left the organisation:') }}
+                            {% elseif event.type == 'organisation_without_admin' %}
+                                {{ t('Organisation left without admin') }}
+                            {% elseif event.type == 'organisation_created' %}
+                                {{ t('Organisation created with this admin:') }}
+                            {% elseif event.type == 'member_added' and event.metadata.via == 'support' %}
+                                {{ t('Member added:') }}
+                            {% elseif event.type == 'member_added' and event.metadata.via == 'invitation' %}
+                                {{ t('Member joined by accepting an invitation:') }}
+                            {% elseif event.type == 'member_added' and event.metadata.via == 'open_invitation' %}
+                                {{ t('Member joined with the invitation link:') }}
+                            {% elseif event.type == 'admin_appointed' %}
+                                {{ t('Admin appointed:') }}
+                            {% endif %}
+
+                            {% if event.target_type %}
+                                {{ include('organisations/events/_identity.html.twig', { type: event.target_type, user: event.target, label: event.target_label }) }}
                             {% endif %}
                         </p>
 
@@ -77,11 +99,7 @@
                                 {{ event.created_at | format_time }}
                             </time>
                             ·
-                            {% if event.actor %}
-                                <a href="{{ url('profile', { id: event.actor.id }) }}">{{ event.actor.username }}</a>
-                            {% else %}
-                                {{ event.actor_label }}
-                            {% endif %}
+                            {{ include('organisations/events/_identity.html.twig', { type: event.actor_type, user: event.actor, label: event.actor_label }) }}
                         </p>
                     </li>
                 {% endfor %}

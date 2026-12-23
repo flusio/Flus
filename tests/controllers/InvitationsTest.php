@@ -167,7 +167,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($inviter, 'admin');
+        $organisation->addMember($inviter, 'admin', 'support');
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $organisation);
 
         $response = $this->appRun('GET', "/invitations/{$invitation->token}");
@@ -345,7 +345,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($inviter, 'admin');
+        $organisation->addMember($inviter, 'admin', 'support');
         $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $organisation);
 
         $response = $this->appRun('POST', "/invitations/{$invitation->token}/accept", [
@@ -358,6 +358,36 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(models\Invitation::exists($invitation->id));
         $success = utils\Notification::popSuccess();
         $this->assertSame('You are now a member of “Flus Corp”.', $success);
+    }
+
+    public function testAcceptRecordsAnEventIfTheUserJoinsAnOrganisation(): void
+    {
+        $user = $this->login([
+            'email' => 'alix@example.org',
+            'username' => 'Alix Hambourg',
+        ]);
+        $inviter = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($inviter, 'admin', 'support');
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $organisation);
+
+        $response = $this->appRun('POST', "/invitations/{$invitation->token}/accept", [
+            'csrf_token' => $this->csrfToken(forms\invitations\AcceptInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'member_added',
+            'actor_user_id' => $user->id,
+        ]);
+        $this->assertSame(['via' => 'invitation'], $event->metadata);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertSame($invitation->id, $event->invitation_id);
     }
 
     public function testAcceptKeepsAnExistingWriteAccess(): void

@@ -208,17 +208,17 @@ class AccountTest extends \PHPUnit\Framework\TestCase
         $organisation_as_only_member = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation_as_only_member->addMember($user, 'admin');
+        $organisation_as_only_member->addMember($user, 'admin', 'support');
         $organisation_as_last_admin = OrganisationFactory::create([
             'name' => 'Acme Corp',
         ]);
-        $organisation_as_last_admin->addMember($user, 'admin');
-        $organisation_as_last_admin->addMember($other_user, 'member');
+        $organisation_as_last_admin->addMember($user, 'admin', 'support');
+        $organisation_as_last_admin->addMember($other_user, 'member', 'support');
         $organisation_with_other_admin = OrganisationFactory::create([
             'name' => 'Example Org',
         ]);
-        $organisation_with_other_admin->addMember($user, 'admin');
-        $organisation_with_other_admin->addMember($other_user, 'admin');
+        $organisation_with_other_admin->addMember($user, 'admin', 'support');
+        $organisation_with_other_admin->addMember($other_user, 'admin', 'support');
 
         $response = $this->appRun('GET', '/my/account/deletion');
 
@@ -350,7 +350,7 @@ class AccountTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', '/my/account/deletion', [
             'csrf_token' => $this->csrfToken(forms\users\DeleteAccount::class),

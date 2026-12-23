@@ -1,0 +1,13 @@
+{# Render the actor or the target of an event. `user` is their account if it still exists, `label` the copy of their name otherwise. #}
+{% if type == 'support' %}
+    {{- t('the support') -}}
+{% elseif type == 'system' %}
+    {{- t('the system') -}}
+{% elseif user %}
+    <a class="username" href="{{ url('profile', { id: user.id }) }}">
+        <img class="avatar avatar--mini" src="{{ url_avatar(user.avatar_filename) }}" alt="">
+        {{- user.username -}}
+    </a>
+{% else %}
+    {{- label -}}
+{% endif %}

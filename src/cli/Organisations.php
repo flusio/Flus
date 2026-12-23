@@ -42,7 +42,7 @@ class Organisations
             return Response::text(404, "User {$admin_id} doesn’t exist.");
         }
 
-        $organisation->saveWithAdmin($admin);
+        $organisation->createWithAdmin($admin, 'support');
 
         return Response::text(200, implode(' ', [
             "Organisation {$organisation->id} ({$organisation->name}) has been created",

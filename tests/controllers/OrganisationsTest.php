@@ -25,7 +25,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}");
 
@@ -38,7 +38,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}");
 
@@ -79,7 +79,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/edit");
 
@@ -92,7 +92,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/edit");
 
@@ -105,7 +105,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
@@ -125,7 +125,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
@@ -135,8 +135,8 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/edit");
         $event = models\OrganisationEvent::requireBy([
             'organisation_id' => $organisation->id,
+            'type' => 'name_changed',
         ]);
-        $this->assertSame('name_changed', $event->type);
         $this->assertSame('Old name', $event->organisation_name);
         $this->assertSame(['new_name' => 'New name'], $event->metadata);
         $this->assertSame('user', $event->actor_type);
@@ -150,7 +150,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
@@ -158,7 +158,10 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/edit");
-        $this->assertSame(0, models\OrganisationEvent::count());
+        $this->assertFalse(models\OrganisationEvent::existsBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'name_changed',
+        ]));
     }
 
     public function testUpdateFailsIfUserIsNotAdminOfTheOrganisation(): void
@@ -167,7 +170,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
@@ -185,7 +188,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => 'not the token',
@@ -204,7 +207,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Old name',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/edit", [
             'csrf_token' => $this->csrfToken(forms\organisations\Organisation::class),
@@ -223,7 +226,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $owner = $organisation->defaultTeam()->owner();
         CollectionFactory::create([
             'owner_id' => $owner->id,
@@ -249,7 +252,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/deletion");
 
@@ -264,7 +267,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $owner = $organisation->defaultTeam()->owner();
         $collection = CollectionFactory::create([
             'owner_id' => $owner->id,
@@ -296,8 +299,8 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $other_user = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($other_user, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($other_user, 'member', 'support');
         $personal_collection = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
         ]);
@@ -340,7 +343,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
@@ -377,7 +380,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
@@ -397,7 +400,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
             'csrf_token' => 'not the token',
@@ -420,7 +423,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
             'password_hash' => models\User::passwordHash($password),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
             'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),

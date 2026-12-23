@@ -8,6 +8,8 @@ use Minz\Translatable;
 use Minz\Validable;
 
 /**
+ * @phpstan-import-type Actor from OrganisationEvent
+ *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
  */
@@ -60,16 +62,22 @@ class Organisation
     }
 
     /**
-     * Save the organisation with its default team, and make the given user
-     * its admin.
+     * Create the organisation with its default team, make the given user its
+     * admin and record the creation in the administration log.
+     *
+     * @param Actor $actor
      */
-    public function saveWithAdmin(User $admin): void
+    public function createWithAdmin(User $admin, User|string $actor): void
     {
         $database = Database::get();
         $database->beginTransaction();
 
         try {
             $this->save();
+
+            $event = new OrganisationEvent($this, 'organisation_created', $actor);
+            $event->setTarget($admin);
+            $event->save();
 
             $default_team = new Team($this);
             $default_team->save();
@@ -152,36 +160,212 @@ class Organisation
     }
 
     /**
-     * Make the given user a member of the organisation.
+     * Make the given user a member of the organisation and record it in the
+     * administration log.
+     *
+     * The actor is who adds the member: the support, or the user themself if
+     * they join the organisation. In this case, the invitation is the one
+     * they accepted; without it, they joined with the invitation link.
+     *
+     * If the user left the organisation recently, the erasure of their
+     * identity in the administration log is cancelled.
      *
      * @param value-of<TeamMembership::VALID_ROLES> $role
+     * @param Actor $actor
+     *
+     * @throws \LogicException
+     *     If the actor is the system, as it never adds members.
      */
-    public function addMember(User $user, string $role): void
-    {
-        $this->defaultTeam()->addMember($user, $role);
+    public function addMember(
+        User $user,
+        string $role,
+        User|string $actor,
+        ?Invitation $invitation = null,
+    ): void {
+        if ($actor === 'system') {
+            throw new \LogicException('The system cannot add a member to an organisation.');
+        }
+
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->defaultTeam()->addMember($user, $role);
+
+            OrganisationEvent::cancelIdentityErasure($this, $user);
+
+            // The events of a same action share the same date.
+            $now = \Minz\Time::now();
+
+            $event = new OrganisationEvent($this, 'member_added', $actor);
+            $event->setTarget($user);
+            $event->created_at = $now;
+
+            if ($actor === 'support') {
+                $event->metadata = ['via' => 'support'];
+            } elseif ($invitation) {
+                $event->invitation_id = $invitation->id;
+                $event->metadata = ['via' => 'invitation'];
+            } else {
+                $event->metadata = ['via' => 'open_invitation'];
+            }
+
+            $event->save();
+
+            if ($role === 'admin') {
+                $event = new OrganisationEvent($this, 'admin_appointed', $actor);
+                $event->setTarget($user);
+                $event->created_at = $now;
+                $event->save();
+            }
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
     }
 
     /**
-     * Remove the given user from all the teams of the organisation.
+     * Make the given member an admin of the organisation and record it in
+     * the administration log.
+     *
+     * @param Actor $actor
+     *
+     * @throws \DomainException
+     *     If the user is not a member of the organisation.
      */
-    public function removeMember(User $user): void
+    public function appointAdmin(User $member, User|string $actor): void
     {
-        $sql = <<<SQL
-            DELETE FROM team_memberships
-            WHERE user_id = :user_id
-            AND team_id IN (
-                SELECT t.id
-                FROM teams t
-                WHERE t.organisation_id = :organisation_id
-            )
-        SQL;
+        $membership = $this->defaultTeam()->membership($member);
+
+        if (!$membership) {
+            throw new \DomainException('The user is not a member of the organisation.');
+        }
 
         $database = Database::get();
-        $statement = $database->prepare($sql);
-        $statement->execute([
-            ':user_id' => $user->id,
-            ':organisation_id' => $this->id,
-        ]);
+        $database->beginTransaction();
+
+        try {
+            $membership->promoteToAdmin();
+
+            $event = new OrganisationEvent($this, 'admin_appointed', $actor);
+            $event->setTarget($member);
+            $event->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * Remove the given member from all the teams of the organisation and
+     * record it in the administration log.
+     *
+     * The actor is who removes the member: the member themself if they leave
+     * the organisation, an admin, or the system if the account of the member
+     * is being deleted.
+     *
+     * @param Actor $actor
+     *
+     * @throws \LogicException
+     *     If the actor is the support, as it never removes members.
+     */
+    public function removeMember(User $member, User|string $actor): void
+    {
+        if ($actor === 'support') {
+            throw new \LogicException('The support cannot remove a member from an organisation.');
+        }
+
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            // Lock the organisation so that concurrent removals are handled
+            // one after the other. Otherwise, two admins leaving at the same
+            // time would both see the other as a remaining admin.
+            $sql = <<<SQL
+                SELECT id
+                FROM organisations
+                WHERE id = :id
+                FOR UPDATE
+            SQL;
+
+            $statement = $database->prepare($sql);
+            $statement->execute([
+                ':id' => $this->id,
+            ]);
+
+            $membership = $this->defaultTeam()->membership($member);
+
+            if (!$membership) {
+                // The user is not a member: there is nothing to remove nor to
+                // record.
+                $database->commit();
+                return;
+            }
+
+            try {
+                // The membership may have been loaded before the lock: reload
+                // it to read its current state.
+                $membership = $membership->reload();
+            } catch (\Minz\Errors\MissingRecordError) {
+                // The member has been removed by a concurrent request, which
+                // has already recorded the event.
+                $database->commit();
+                return;
+            }
+
+            $sql = <<<SQL
+                DELETE FROM team_memberships
+                WHERE user_id = :user_id
+                AND team_id IN (
+                    SELECT t.id
+                    FROM teams t
+                    WHERE t.organisation_id = :organisation_id
+                )
+            SQL;
+
+            $statement = $database->prepare($sql);
+            $statement->execute([
+                ':user_id' => $member->id,
+                ':organisation_id' => $this->id,
+            ]);
+
+            // The events of a same action share the same date.
+            $now = \Minz\Time::now();
+
+            $event = new OrganisationEvent($this, 'member_removed', $actor);
+            $event->setTarget($member);
+            $event->created_at = $now;
+
+            if ($actor === 'system') {
+                $event->metadata = ['via' => 'account_deletion'];
+            } elseif ($actor->id === $member->id) {
+                $event->metadata = ['via' => 'self'];
+            } else {
+                $event->metadata = ['via' => 'admin'];
+            }
+
+            $event->save();
+
+            if ($membership->isAdmin() && $this->isWithoutAdmin()) {
+                $event = new OrganisationEvent($this, 'organisation_without_admin', 'system');
+                $event->created_at = $now;
+                $event->save();
+            }
+
+            // Must be done once the event of the removal is saved, as the
+            // identity of the member must be erased from it as well.
+            OrganisationEvent::scheduleIdentityErasure($this, $member);
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
 
         $this->unmemoize('default_team');
         $this->unmemoize('memberships');

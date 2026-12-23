@@ -24,7 +24,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
             'email' => 'charlie@example.org',
@@ -67,7 +67,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
             'email' => 'charlie@example.org',
@@ -83,7 +83,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
@@ -104,7 +104,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'email' => 'charlie@example.org',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
         $recipient->refuseInvitation($invitation);
 
@@ -126,8 +126,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'email' => 'charlie@example.org',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
-        $organisation->addMember($member, 'member');
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
             'email' => 'charlie@example.org',
@@ -146,7 +146,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
         $previous_token = $invitation->token;
 
@@ -178,7 +178,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
             'email' => 'charlie@example.org',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
         $recipient->refuseInvitation($invitation);
 
@@ -200,8 +200,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($admin, 'admin');
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
         $invitation = InvitationFactory::invite($admin, 'charlie@example.org', to: $organisation);
         $previous_token = $invitation->token;
 
@@ -224,9 +224,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $other_organisation = OrganisationFactory::create();
-        $other_organisation->addMember($other_admin, 'admin');
+        $other_organisation->addMember($other_admin, 'admin', 'support');
         $invitation = InvitationFactory::invite($other_admin, 'charlie@example.org', to: $other_organisation);
         $previous_token = $invitation->token;
 
@@ -248,7 +248,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
 
         $response = $this->appRun(
@@ -269,8 +269,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($admin, 'admin');
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
         $invitation = InvitationFactory::invite($admin, 'charlie@example.org', to: $organisation);
 
         $response = $this->appRun(
@@ -290,9 +290,9 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_admin = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $other_organisation = OrganisationFactory::create();
-        $other_organisation->addMember($other_admin, 'admin');
+        $other_organisation->addMember($other_admin, 'admin', 'support');
         $invitation = InvitationFactory::invite($other_admin, 'charlie@example.org', to: $other_organisation);
 
         $response = $this->appRun(

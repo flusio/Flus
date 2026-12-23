@@ -416,7 +416,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $cleaner_job->perform();
 
@@ -439,8 +439,8 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($inactive_user, 'admin');
-        $organisation->addMember($active_user, 'member');
+        $organisation->addMember($inactive_user, 'admin', 'support');
+        $organisation->addMember($active_user, 'member', 'support');
 
         $cleaner_job->perform();
 
@@ -787,7 +787,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
             'owner_id' => $user->owner()->id,
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $cleaner_job->perform();
 

@@ -22,7 +22,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'open_invitation_token' => null,
         ]);
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation", [
             'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
@@ -40,7 +40,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $organisation->resetOpenInvitation();
         $previous_token = $organisation->open_invitation_token;
 
@@ -62,7 +62,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'open_invitation_token' => null,
         ]);
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation", [
             'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
@@ -77,7 +77,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $organisation->resetOpenInvitation();
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [
@@ -94,9 +94,9 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $user = $this->login();
         $other_user = UserFactory::create();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin');
+        $organisation->addMember($user, 'admin', 'support');
         $organisation->resetOpenInvitation();
-        $organisation->addMember($other_user, 'member');
+        $organisation->addMember($other_user, 'member', 'support');
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [
             'csrf_token' => $this->csrfToken(forms\invitations\DisableOpenInvitation::class),
@@ -111,7 +111,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
     {
         $user = $this->login();
         $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'member');
+        $organisation->addMember($user, 'member', 'support');
         $organisation->resetOpenInvitation();
 
         $response = $this->appRun('POST', "/organisations/{$organisation->id}/open-invitation/delete", [

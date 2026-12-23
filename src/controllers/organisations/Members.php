@@ -145,7 +145,7 @@ class Members extends BaseController
         }
 
         $member = $membership->user();
-        $organisation->removeMember($member);
+        $organisation->removeMember($member, $user);
 
         if ($member->id === $user->id) {
             utils\Notification::success(TwigExtension::translate(
