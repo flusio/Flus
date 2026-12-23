@@ -24,15 +24,22 @@ class OrganisationEvent
 
     public const VALID_TYPES = [
         'admin_appointed',
+        'invitation_cancelled',
+        'invitation_resent',
+        'invitation_sent',
         'logo_changed',
         'member_added',
         'member_removed',
         'name_changed',
+        'open_invitation_disabled',
+        'open_invitation_generated',
         'organisation_created',
         'organisation_without_admin',
     ];
 
     public const VALID_ACTOR_TYPES = ['user', 'support', 'system'];
+
+    public const VALID_TARGET_TYPES = ['user', 'email'];
 
     public const RETENTION = [1, 'year'];
 
@@ -78,6 +85,7 @@ class OrganisationEvent
     #[Database\Column]
     public ?\DateTimeImmutable $actor_erase_at = null;
 
+    /** @var ?value-of<self::VALID_TARGET_TYPES> */
     #[Database\Column]
     public ?string $target_type = null;
 
@@ -86,7 +94,7 @@ class OrganisationEvent
 
     /**
      * A copy of the username of the target, displayed once their account is
-     * deleted.
+     * deleted, or the email of an invited person.
      */
     #[Database\Column]
     public ?string $target_label = null;
@@ -171,12 +179,28 @@ class OrganisationEvent
         });
     }
 
-    public function setTarget(User $target): void
+    public function setTargetUser(User $target): void
     {
         $this->target_type = 'user';
         $this->target_user_id = $target->id;
         $this->target_label = $target->username;
         $this->memoizeValue('target', $target);
+    }
+
+    /**
+     * Set the target to an invited person, known by their email only.
+     */
+    public function setTargetEmail(string $email): void
+    {
+        $this->target_type = 'email';
+        $this->target_user_id = null;
+        $this->target_label = $email;
+        $this->memoizeValue('target', null);
+    }
+
+    public function setInvitation(Invitation $invitation): void
+    {
+        $this->invitation_id = $invitation->id;
     }
 
     /**
@@ -288,5 +312,56 @@ class OrganisationEvent
 
         $statement = $database->prepare($target_sql);
         $statement->execute($parameters);
+    }
+
+    /**
+     * Schedule the erasure of the invited email in the events of the given
+     * invitation, a while after the invitation ended (i.e. when it expires
+     * or when it is cancelled).
+     */
+    public static function scheduleInvitationEmailErasure(Invitation $invitation, \DateTimeImmutable $ended_at): void
+    {
+        [$retention_number, $retention_unit] = self::IDENTITY_RETENTION;
+        $erase_at = $ended_at->modify("+{$retention_number} {$retention_unit}");
+
+        $sql = <<<SQL
+            UPDATE organisation_events
+            SET target_erase_at = :erase_at
+            WHERE invitation_id = :invitation_id
+            AND target_type = 'email'
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':erase_at' => $erase_at->format(Database\Column::DATETIME_FORMAT),
+            ':invitation_id' => $invitation->id,
+        ]);
+    }
+
+    /**
+     * Replace the invited email by the given member in the events of the
+     * invitation they accepted. The erasure of the email is cancelled, as the
+     * identity of a member is kept as long as they stay in the organisation.
+     */
+    public static function replaceInvitationEmailByMember(Invitation $invitation, User $member): void
+    {
+        $sql = <<<SQL
+            UPDATE organisation_events
+            SET target_type = 'user',
+                target_user_id = :user_id,
+                target_label = :username,
+                target_erase_at = NULL
+            WHERE invitation_id = :invitation_id
+            AND target_type = 'email'
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $member->id,
+            ':username' => $member->username,
+            ':invitation_id' => $invitation->id,
+        ]);
     }
 }

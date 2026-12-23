@@ -19,7 +19,13 @@ class Organisation
     use Database\Recordable;
     use Database\Resource;
     use Validable;
-    use invitations\HasOpenInvitation;
+    // The open invitation is changed with resetOpenInvitation() and
+    // disableOpenInvitation() of this class only, as they record the change
+    // in the administration log.
+    use invitations\HasOpenInvitation {
+        resetOpenInvitation as private resetOpenInvitationToken;
+        disableOpenInvitation as private disableOpenInvitationToken;
+    }
     use media\HasImage;
     use utils\Memoizer;
 
@@ -76,7 +82,7 @@ class Organisation
             $this->save();
 
             $event = new OrganisationEvent($this, 'organisation_created', $actor);
-            $event->setTarget($admin);
+            $event->setTargetUser($admin);
             $event->save();
 
             $default_team = new Team($this);
@@ -160,6 +166,145 @@ class Organisation
     }
 
     /**
+     * Save the given invitation to join the organisation, with a new token,
+     * and record it in the administration log.
+     *
+     * The invited email is erased from the log a while after the invitation
+     * expired, unless it is accepted.
+     */
+    public function sendInvitation(Invitation $invitation, User $actor): void
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $invitation->initToken();
+            $invitation->save();
+
+            $event = new OrganisationEvent($this, 'invitation_sent', $actor);
+            $event->setTargetEmail($invitation->email);
+            $event->setInvitation($invitation);
+            $event->save();
+
+            OrganisationEvent::scheduleInvitationEmailErasure($invitation, ended_at: $invitation->expiredAt());
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+
+        $this->unmemoize('invitations');
+    }
+
+    /**
+     * Renew the token of the given invitation to join the organisation, and
+     * record it in the administration log.
+     *
+     * The erasure of the invited email is postponed in all the events of the
+     * invitation, as it expires later.
+     */
+    public function resendInvitation(Invitation $invitation, User $actor): void
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $invitation->renewToken();
+
+            $event = new OrganisationEvent($this, 'invitation_resent', $actor);
+            $event->setTargetEmail($invitation->email);
+            $event->setInvitation($invitation);
+            $event->save();
+
+            OrganisationEvent::scheduleInvitationEmailErasure($invitation, ended_at: $invitation->expiredAt());
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * Delete the given invitation to join the organisation, and record it in
+     * the administration log.
+     *
+     * The erasure of the invited email is scheduled in all the events of the
+     * invitation.
+     */
+    public function cancelInvitation(Invitation $invitation, User $actor): void
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $event = new OrganisationEvent($this, 'invitation_cancelled', $actor);
+            $event->setTargetEmail($invitation->email);
+            $event->setInvitation($invitation);
+            $event->save();
+
+            OrganisationEvent::scheduleInvitationEmailErasure($invitation, ended_at: \Minz\Time::now());
+
+            $invitation->remove();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+
+        $this->unmemoize('invitations');
+    }
+
+    /**
+     * Enable the open invitation with a new token, and record it in the
+     * administration log.
+     */
+    public function resetOpenInvitation(User $actor): void
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->resetOpenInvitationToken();
+
+            $event = new OrganisationEvent($this, 'open_invitation_generated', $actor);
+            $event->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
+     * Disable the open invitation, and record it in the administration log.
+     */
+    public function disableOpenInvitation(User $actor): void
+    {
+        if (!$this->hasOpenInvitation()) {
+            return;
+        }
+
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $this->disableOpenInvitationToken();
+
+            $event = new OrganisationEvent($this, 'open_invitation_disabled', $actor);
+            $event->save();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+    }
+
+    /**
      * Make the given user a member of the organisation and record it in the
      * administration log.
      *
@@ -198,14 +343,15 @@ class Organisation
             $now = \Minz\Time::now();
 
             $event = new OrganisationEvent($this, 'member_added', $actor);
-            $event->setTarget($user);
+            $event->setTargetUser($user);
             $event->created_at = $now;
 
             if ($actor === 'support') {
                 $event->metadata = ['via' => 'support'];
             } elseif ($invitation) {
-                $event->invitation_id = $invitation->id;
+                $event->setInvitation($invitation);
                 $event->metadata = ['via' => 'invitation'];
+                OrganisationEvent::replaceInvitationEmailByMember($invitation, $user);
             } else {
                 $event->metadata = ['via' => 'open_invitation'];
             }
@@ -214,7 +360,7 @@ class Organisation
 
             if ($role === 'admin') {
                 $event = new OrganisationEvent($this, 'admin_appointed', $actor);
-                $event->setTarget($user);
+                $event->setTargetUser($user);
                 $event->created_at = $now;
                 $event->save();
             }
@@ -250,7 +396,7 @@ class Organisation
             $membership->promoteToAdmin();
 
             $event = new OrganisationEvent($this, 'admin_appointed', $actor);
-            $event->setTarget($member);
+            $event->setTargetUser($member);
             $event->save();
 
             $database->commit();
@@ -338,7 +484,7 @@ class Organisation
             $now = \Minz\Time::now();
 
             $event = new OrganisationEvent($this, 'member_removed', $actor);
-            $event->setTarget($member);
+            $event->setTargetUser($member);
             $event->created_at = $now;
 
             if ($actor === 'system') {

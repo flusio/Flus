@@ -51,7 +51,8 @@ class OrganisationEventFactory extends Database\Factory
 
     /**
      * Create an event of the given organisation, done by the given actor (a
-     * user, "support" or "system") and optionally concerning a target.
+     * user, "support" or "system") and optionally concerning a target (a
+     * user, or the email of an invited person).
      *
      * The labels of the actor and of the target are their usernames, unless
      * they are given in $values.
@@ -64,7 +65,7 @@ class OrganisationEventFactory extends Database\Factory
         models\Organisation $organisation,
         string $type,
         models\User|string $actor,
-        ?models\User $target = null,
+        models\User|string|null $target = null,
         array $values = [],
     ): models\OrganisationEvent {
         $values['type'] = $type;
@@ -74,17 +75,27 @@ class OrganisationEventFactory extends Database\Factory
         if ($actor instanceof models\User) {
             $values['actor_type'] = 'user';
             $values['actor_user_id'] = $actor->id;
-            $values['actor_label'] ??= $actor->username;
+            if (!array_key_exists('actor_label', $values)) {
+                $values['actor_label'] = $actor->username;
+            }
         } else {
             $values['actor_type'] = $actor;
             $values['actor_user_id'] = null;
             $values['actor_label'] = null;
         }
 
-        if ($target) {
+        if ($target instanceof models\User) {
             $values['target_type'] = 'user';
             $values['target_user_id'] = $target->id;
-            $values['target_label'] ??= $target->username;
+            if (!array_key_exists('target_label', $values)) {
+                $values['target_label'] = $target->username;
+            }
+        } elseif ($target !== null) {
+            $values['target_type'] = 'email';
+            $values['target_user_id'] = null;
+            if (!array_key_exists('target_label', $values)) {
+                $values['target_label'] = $target;
+            }
         }
 
         return self::create($values);

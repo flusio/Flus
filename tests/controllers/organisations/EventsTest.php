@@ -2,6 +2,7 @@
 
 namespace App\controllers\organisations;
 
+use App\models;
 use tests\factories\OrganisationEventFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
@@ -109,6 +110,51 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, 'Member removed:');
         $this->assertResponseContains($response, 'Charlie Gature');
+    }
+
+    public function testIndexRendersTheEmailOfAnInvitedPersonWithoutTheirAccount(): void
+    {
+        $user = $this->login();
+        $invited_user = UserFactory::create([
+            'email' => 'charlie@example.org',
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $invitation = new models\Invitation($user, $organisation);
+        $invitation->setEmail('charlie@example.org');
+        $organisation->sendInvitation($invitation, $user);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Invitation sent to:');
+        $this->assertResponseContains($response, 'charlie@example.org');
+        $this->assertResponseNotContains($response, 'Charlie Gature');
+        $this->assertResponseNotContains($response, "/p/{$invited_user->id}");
+    }
+
+    public function testIndexDoesNotRenderTheEmailOfAnInvitedPersonOnceErased(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        OrganisationEventFactory::record(
+            $organisation,
+            'invitation_cancelled',
+            actor: $user,
+            target: 'charlie@example.org',
+            values: [
+                'target_label' => null,
+            ],
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Invitation cancelled:');
+        $this->assertResponseContains($response, 'an invited person');
+        $this->assertResponseNotContains($response, 'charlie@example.org');
     }
 
     public function testIndexRendersTheSupportAsActor(): void

@@ -59,8 +59,7 @@ class Invitations extends BaseController
         }
 
         $invitation = $form->model();
-        $invitation->initToken();
-        $invitation->save();
+        $organisation->sendInvitation($invitation, $user);
 
         $sent_email = new models\SentEmail($user, 'invitation');
         $sent_email->save();
@@ -116,7 +115,7 @@ class Invitations extends BaseController
         }
 
         $invitation = $form->model();
-        $invitation->renewToken();
+        $organisation->resendInvitation($invitation, $user);
 
         $sent_email = new models\SentEmail($user, 'invitation');
         $sent_email->save();
@@ -168,7 +167,7 @@ class Invitations extends BaseController
             return Response::redirect('organisation members', ['id' => $organisation->id]);
         }
 
-        $invitation->remove();
+        $organisation->cancelInvitation($invitation, $user);
 
         return Response::redirect('organisation members', ['id' => $organisation->id]);
     }

@@ -73,7 +73,8 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
 
         $response = $this->appRun('GET', "/join/{$organisation->open_invitation_token}");
 
@@ -229,7 +230,8 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $organisation = OrganisationFactory::create([
             'name' => 'Flus Corp',
         ]);
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
 
         $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
@@ -250,7 +252,8 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'username' => 'Alix Hambourg',
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
 
         $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
@@ -278,7 +281,7 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
-        $organisation->resetOpenInvitation();
+        $organisation->resetOpenInvitation($user);
 
         $response = $this->appRun('POST', "/join/{$organisation->open_invitation_token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
@@ -295,9 +298,10 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'validated_at' => \Minz\Time::now(),
         ]);
         $organisation = OrganisationFactory::create();
-        $organisation->resetOpenInvitation();
+        $admin = UserFactory::create();
+        $organisation->resetOpenInvitation($admin);
         $token = $organisation->open_invitation_token;
-        $organisation->disableOpenInvitation();
+        $organisation->disableOpenInvitation($admin);
 
         $response = $this->appRun('POST', "/join/{$token}", [
             'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),

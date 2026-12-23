@@ -87,6 +87,16 @@
                                 {{ t('Member joined with the invitation link:') }}
                             {% elseif event.type == 'admin_appointed' %}
                                 {{ t('Admin appointed:') }}
+                            {% elseif event.type == 'invitation_sent' %}
+                                {{ t('Invitation sent to:') }}
+                            {% elseif event.type == 'invitation_resent' %}
+                                {{ t('Invitation sent again to:') }}
+                            {% elseif event.type == 'invitation_cancelled' %}
+                                {{ t('Invitation cancelled:') }}
+                            {% elseif event.type == 'open_invitation_generated' %}
+                                {{ t('Invitation link generated') }}
+                            {% elseif event.type == 'open_invitation_disabled' %}
+                                {{ t('Invitation link disabled') }}
                             {% endif %}
 
                             {% if event.target_type %}

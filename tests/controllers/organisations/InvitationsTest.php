@@ -16,6 +16,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\MailerAsserts;
     use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
     use \tests\LoginHelper;
 
     public function testCreateCreatesInvitationAndSendsEmail(): void
@@ -47,6 +48,38 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
         $this->assertEmailContainsBody($email, 'invites you to join an organisation');
         $this->assertStringNotContainsString('Flus Corp', $email->Body);
+    }
+
+    public function testCreateRecordsAnEvent(): void
+    {
+        $this->freeze();
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
+            'email' => 'charlie@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $invitation = models\Invitation::take();
+        $this->assertNotNull($invitation);
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_sent',
+        ]);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('email', $event->target_type);
+        $this->assertNull($event->target_user_id);
+        $this->assertSame('charlie@example.org', $event->target_label);
+        $this->assertSame($invitation->id, $event->invitation_id);
+        // The email is erased one month after the invitation expired.
+        $this->assertNotNull($event->target_erase_at);
+        $this->assertSame(
+            $invitation->expiredAt()->modify('+1 month')->getTimestamp(),
+            $event->target_erase_at->getTimestamp(),
+        );
     }
 
     public function testCreateRedirectsToLoginIfNotConnected(): void
@@ -171,6 +204,48 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertStringNotContainsString('Flus Corp', $email->Body);
     }
 
+    public function testResendRecordsAnEventAndPostponesTheErasureOfTheEmail(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $sent_at = \Minz\Time::ago(3, 'days');
+        $resent_at = \Minz\Time::now();
+        $this->freeze($sent_at);
+        $invitation = new models\Invitation($user, $organisation);
+        $invitation->setEmail('charlie@example.org');
+        $organisation->sendInvitation($invitation, $user);
+        $this->freeze($resent_at);
+
+        $response = $this->appRun(
+            'POST',
+            "/organisations/{$organisation->id}/invitations/{$invitation->id}/resend",
+            [
+                'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+            ],
+        );
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $invitation = $invitation->reload();
+        $erase_at = $invitation->expiredAt()->modify('+1 month');
+        $resent_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_resent',
+        ]);
+        $this->assertSame($user->id, $resent_event->actor_user_id);
+        $this->assertSame('email', $resent_event->target_type);
+        $this->assertSame('charlie@example.org', $resent_event->target_label);
+        $this->assertSame($invitation->id, $resent_event->invitation_id);
+        $this->assertNotNull($resent_event->target_erase_at);
+        $this->assertSame($erase_at->getTimestamp(), $resent_event->target_erase_at->getTimestamp());
+        $sent_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_sent',
+        ]);
+        $this->assertNotNull($sent_event->target_erase_at);
+        $this->assertSame($erase_at->getTimestamp(), $sent_event->target_erase_at->getTimestamp());
+    }
+
     public function testResendMakesARefusedInvitationValidAgain(): void
     {
         $user = $this->login();
@@ -262,6 +337,44 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
         $this->assertFalse(models\Invitation::exists($invitation->id));
         $this->assertFalse(models\Token::exists($invitation->token));
+    }
+
+    public function testCancelRecordsAnEventAndSchedulesTheErasureOfTheEmail(): void
+    {
+        $this->freeze();
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $invitation = new models\Invitation($user, $organisation);
+        $invitation->setEmail('charlie@example.org');
+        $organisation->sendInvitation($invitation, $user);
+
+        $response = $this->appRun(
+            'POST',
+            "/organisations/{$organisation->id}/invitations/{$invitation->id}/cancel",
+            [
+                'csrf_token' => $this->csrfToken(forms\invitations\CancelInvitation::class),
+            ],
+        );
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $erase_at = \Minz\Time::fromNow(1, 'month');
+        $cancelled_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_cancelled',
+        ]);
+        $this->assertSame($user->id, $cancelled_event->actor_user_id);
+        $this->assertSame('email', $cancelled_event->target_type);
+        $this->assertSame('charlie@example.org', $cancelled_event->target_label);
+        $this->assertSame($invitation->id, $cancelled_event->invitation_id);
+        $this->assertNotNull($cancelled_event->target_erase_at);
+        $this->assertSame($erase_at->getTimestamp(), $cancelled_event->target_erase_at->getTimestamp());
+        $sent_event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_sent',
+        ]);
+        $this->assertNotNull($sent_event->target_erase_at);
+        $this->assertSame($erase_at->getTimestamp(), $sent_event->target_erase_at->getTimestamp());
     }
 
     public function testCancelFailsIfUserIsNotAdminOfTheOrganisation(): void

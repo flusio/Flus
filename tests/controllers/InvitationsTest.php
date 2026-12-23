@@ -390,6 +390,34 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($invitation->id, $event->invitation_id);
     }
 
+    public function testAcceptReplacesTheEmailByTheMemberInTheEventsOfTheInvitation(): void
+    {
+        $user = $this->login([
+            'email' => 'alix@example.org',
+            'username' => 'Alix Hambourg',
+        ]);
+        $inviter = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($inviter, 'admin', 'support');
+        $invitation = new models\Invitation($inviter, $organisation);
+        $invitation->setEmail('alix@example.org');
+        $organisation->sendInvitation($invitation, $inviter);
+
+        $response = $this->appRun('POST', "/invitations/{$invitation->token}/accept", [
+            'csrf_token' => $this->csrfToken(forms\invitations\AcceptInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}");
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'invitation_sent',
+        ]);
+        $this->assertSame('user', $event->target_type);
+        $this->assertSame($user->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNull($event->target_erase_at);
+    }
+
     public function testAcceptKeepsAnExistingWriteAccess(): void
     {
         $user = $this->login([
