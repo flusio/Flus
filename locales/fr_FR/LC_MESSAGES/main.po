@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-23 18:43+0100\n"
-"PO-Revision-Date: 2026-12-23 18:43+0100\n"
+"POT-Creation-Date: 2026-12-23 18:53+0100\n"
+"PO-Revision-Date: 2026-12-23 18:53+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -3185,17 +3185,21 @@ msgstr "Paramètres de l’organisation"
 msgid "What’s the name of the organisation?"
 msgstr "Quel est le nom de l’organisation ?"
 
-#: views/organisations/events/_identity.html.twig:3
+#: views/organisations/events/_identity.html.twig:9
 msgid "the support"
 msgstr "le support"
 
-#: views/organisations/events/_identity.html.twig:5
+#: views/organisations/events/_identity.html.twig:11
 msgid "the system"
 msgstr "le système"
 
-#: views/organisations/events/_identity.html.twig:7
+#: views/organisations/events/_identity.html.twig:13
 msgid "an invited person"
 msgstr "une personne invitée"
+
+#: views/organisations/events/_identity.html.twig:20
+msgid "a former member"
+msgstr "un ancien membre"
 
 #: views/organisations/events/index.html.twig:3
 #, php-format

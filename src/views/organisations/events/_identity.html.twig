@@ -1,4 +1,10 @@
-{# Render the actor or the target of an event. `user` is their account if it still exists, `label` the copy of their name otherwise, or the email of an invited person. #}
+{#
+    Render the actor or the target of an event.
+
+    - type: user, email, support or system.
+    - user: the account of the person, if it still exists.
+    - label: their name or their email, empty once erased.
+#}
 {% if type == 'support' %}
     {{- t('the support') -}}
 {% elseif type == 'system' %}
@@ -11,5 +17,5 @@
         {{- user.username -}}
     </a>
 {% else %}
-    {{- label -}}
+    {{- label ?? t('a former member') -}}
 {% endif %}

@@ -83,6 +83,10 @@ class Cleaner extends \Minz\Job
             $organisation->remove('system');
         }
 
+        models\OrganisationEvent::eraseExpiredIdentities();
+        models\OrganisationEvent::deleteExpired();
+        models\OrganisationEvent::deleteOfDeletedOrganisations();
+
         models\Feed::deleteUnfollowedOlderThan(\Minz\Time::ago(7, 'days'));
 
         models\Link::deleteDetachedOlderThan(\Minz\Time::ago(7, 'days'));

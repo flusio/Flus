@@ -87,6 +87,33 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Alix Hambourg');
     }
 
+    public function testIndexRendersAFormerMemberOnceTheIdentityIsErased(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $actor = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $actor,
+            values: [
+                'actor_erase_at' => \Minz\Time::ago(1, 'day'),
+            ],
+        );
+        models\OrganisationEvent::eraseExpiredIdentities();
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Logo changed');
+        $this->assertResponseContains($response, 'a former member');
+        $this->assertResponseNotContains($response, 'Alix Hambourg');
+        $this->assertResponseNotContains($response, "/p/{$actor->id}");
+    }
+
     public function testIndexRendersTheTargetOfAnEvent(): void
     {
         $user = $this->login();

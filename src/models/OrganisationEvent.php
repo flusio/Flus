@@ -45,6 +45,11 @@ class OrganisationEvent
     public const RETENTION = [1, 'year'];
 
     /**
+     * How long the events of an organisation are kept once it is deleted.
+     */
+    public const RETENTION_AFTER_DELETION = [1, 'week'];
+
+    /**
      * How long the identity of a person is kept in the events once they are
      * no longer a member of the organisation.
      */
@@ -363,6 +368,86 @@ class OrganisationEvent
             ':user_id' => $member->id,
             ':username' => $member->username,
             ':invitation_id' => $invitation->id,
+        ]);
+    }
+
+    /**
+     * Erase the identities of the actors and of the targets whose erasure
+     * is due: the reference to the account and the label are both emptied.
+     */
+    public static function eraseExpiredIdentities(): void
+    {
+        $database = Database::get();
+        $parameters = [
+            ':now' => \Minz\Time::now()->format(Database\Column::DATETIME_FORMAT),
+        ];
+
+        $actor_sql = <<<SQL
+            UPDATE organisation_events
+            SET actor_user_id = NULL,
+                actor_label = NULL,
+                actor_erase_at = NULL
+            WHERE actor_erase_at <= :now
+        SQL;
+
+        $statement = $database->prepare($actor_sql);
+        $statement->execute($parameters);
+
+        $target_sql = <<<SQL
+            UPDATE organisation_events
+            SET target_user_id = NULL,
+                target_label = NULL,
+                target_erase_at = NULL
+            WHERE target_erase_at <= :now
+        SQL;
+
+        $statement = $database->prepare($target_sql);
+        $statement->execute($parameters);
+    }
+
+    /**
+     * Delete the events older than the retention period.
+     */
+    public static function deleteExpired(): bool
+    {
+        [$retention_number, $retention_unit] = self::RETENTION;
+        $older_than = \Minz\Time::ago($retention_number, $retention_unit);
+
+        $sql = <<<SQL
+            DELETE FROM organisation_events
+            WHERE created_at < :older_than
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        return $statement->execute([
+            ':older_than' => $older_than->format(Database\Column::DATETIME_FORMAT),
+        ]);
+    }
+
+    /**
+     * Delete all the events of the organisations deleted for longer than
+     * the retention period after deletion.
+     */
+    public static function deleteOfDeletedOrganisations(): bool
+    {
+        [$retention_number, $retention_unit] = self::RETENTION_AFTER_DELETION;
+        $deleted_before = \Minz\Time::ago($retention_number, $retention_unit);
+
+        $sql = <<<SQL
+            DELETE FROM organisation_events
+            WHERE organisation_id IN (
+                SELECT oe.organisation_id
+                FROM organisation_events oe
+                WHERE oe.type = 'organisation_deleted'
+                AND oe.created_at < :deleted_before
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        return $statement->execute([
+            ':deleted_before' => $deleted_before->format(Database\Column::DATETIME_FORMAT),
         ]);
     }
 }

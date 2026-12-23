@@ -11,6 +11,7 @@ use tests\factories\FetchErrorFactory;
 use tests\factories\FetchLogFactory;
 use tests\factories\LinkFactory;
 use tests\factories\MastodonAccountFactory;
+use tests\factories\OrganisationEventFactory;
 use tests\factories\OrganisationFactory;
 use tests\factories\SessionFactory;
 use tests\factories\TokenFactory;
@@ -497,6 +498,199 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('Flus Corp', $event->organisation_name);
         $this->assertSame('system', $event->actor_type);
         $this->assertNull($event->actor_user_id);
+    }
+
+    public function testPerformErasesTheIdentitiesOfOrganisationEventsWhenDue(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $former_member = UserFactory::create([
+            'validated_at' => \Minz\Time::now(),
+            'last_activity_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'member_removed',
+            actor: $former_member,
+            target: $former_member,
+            values: [
+                'metadata' => ['via' => 'self'],
+                'actor_erase_at' => \Minz\Time::ago(1, 'day'),
+                'target_erase_at' => \Minz\Time::ago(1, 'day'),
+            ],
+        );
+
+        $cleaner_job->perform();
+
+        $event = $event->reload();
+        $this->assertSame('user', $event->actor_type);
+        $this->assertNull($event->actor_user_id);
+        $this->assertNull($event->actor_label);
+        $this->assertNull($event->actor_erase_at);
+        $this->assertSame('user', $event->target_type);
+        $this->assertNull($event->target_user_id);
+        $this->assertNull($event->target_label);
+        $this->assertNull($event->target_erase_at);
+    }
+
+    public function testPerformErasesTheEmailsOfOrganisationEventsWhenDue(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $admin = UserFactory::create([
+            'validated_at' => \Minz\Time::now(),
+            'last_activity_at' => \Minz\Time::now(),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'invitation_sent',
+            actor: $admin,
+            target: 'charlie@example.org',
+            values: [
+                'target_erase_at' => \Minz\Time::ago(1, 'day'),
+            ],
+        );
+
+        $cleaner_job->perform();
+
+        $event = $event->reload();
+        $this->assertSame('email', $event->target_type);
+        $this->assertNull($event->target_label);
+        $this->assertNull($event->target_erase_at);
+        $this->assertSame($admin->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+    }
+
+    public function testPerformKeepsTheIdentitiesOfOrganisationEventsWhenNotDue(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $former_member = UserFactory::create([
+            'validated_at' => \Minz\Time::now(),
+            'last_activity_at' => \Minz\Time::now(),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'member_removed',
+            actor: $former_member,
+            target: $former_member,
+            values: [
+                'metadata' => ['via' => 'self'],
+                'actor_erase_at' => \Minz\Time::fromNow(1, 'day'),
+                'target_erase_at' => \Minz\Time::fromNow(1, 'day'),
+            ],
+        );
+
+        $cleaner_job->perform();
+
+        $event = $event->reload();
+        $this->assertSame($former_member->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+        $this->assertNotNull($event->actor_erase_at);
+        $this->assertSame($former_member->id, $event->target_user_id);
+        $this->assertSame('Alix Hambourg', $event->target_label);
+        $this->assertNotNull($event->target_erase_at);
+    }
+
+    public function testPerformDeletesOrganisationEventsOlderThanOneYear(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: 'support',
+            values: [
+                'created_at' => \Minz\Time::ago(1, 'year')->modify('-1 day'),
+            ],
+        );
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\OrganisationEvent::exists($event->id));
+    }
+
+    public function testPerformKeepsOrganisationEventsOfTheLastYear(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: 'support',
+            values: [
+                'created_at' => \Minz\Time::ago(1, 'year')->modify('+1 day'),
+            ],
+        );
+
+        $cleaner_job->perform();
+
+        $this->assertTrue(models\OrganisationEvent::exists($event->id));
+    }
+
+    public function testPerformDeletesTheEventsOfOrganisationsDeletedMoreThanOneWeekAgo(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: 'support',
+            values: [
+                'created_at' => \Minz\Time::ago(1, 'month'),
+            ],
+        );
+        $deletion_event = OrganisationEventFactory::record(
+            $organisation,
+            'organisation_deleted',
+            actor: 'system',
+            values: [
+                'created_at' => \Minz\Time::ago(8, 'days'),
+            ],
+        );
+        models\Organisation::delete($organisation->id);
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\OrganisationEvent::exists($event->id));
+        $this->assertFalse(models\OrganisationEvent::exists($deletion_event->id));
+    }
+
+    public function testPerformKeepsTheEventsOfOrganisationsDeletedLessThanOneWeekAgo(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $organisation = OrganisationFactory::create();
+        $event = OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: 'support',
+            values: [
+                'created_at' => \Minz\Time::ago(1, 'month'),
+            ],
+        );
+        $deletion_event = OrganisationEventFactory::record(
+            $organisation,
+            'organisation_deleted',
+            actor: 'system',
+            values: [
+                'created_at' => \Minz\Time::ago(6, 'days'),
+            ],
+        );
+        models\Organisation::delete($organisation->id);
+
+        $cleaner_job->perform();
+
+        $this->assertTrue(models\OrganisationEvent::exists($event->id));
+        $this->assertTrue(models\OrganisationEvent::exists($deletion_event->id));
     }
 
     public function testPerformKeepsOrganisationsLeftWithoutAdminButWithMembers(): void
