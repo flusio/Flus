@@ -214,6 +214,21 @@ class Invitation
     }
 
     /**
+     * Refuse the invitation: it can no longer be accepted, and its recipient
+     * no longer sees it.
+     *
+     * The invitation is kept until it expires, so that its sender cannot tell
+     * a refused invitation from an ignored one: a refusal would reveal that an
+     * account exists with this email.
+     */
+    public function refuse(): void
+    {
+        $token = $this->tokenModel();
+        $token->invalidated_at = \Minz\Time::now();
+        $token->save();
+    }
+
+    /**
      * Delete the invitation, along with its token.
      */
     public function remove(): bool
@@ -257,11 +272,15 @@ class Invitation
     }
 
     /**
-     * Return the valid invitations of the given resource, sorted by email.
+     * Return the pending invitations of the given resource (i.e. those that
+     * have not expired), sorted by email.
+     *
+     * The refused invitations are pending as well: their sender must not be
+     * able to tell them from the others.
      *
      * @return self[]
      */
-    public static function listValidByResource(Collection|Stream|Organisation $resource): array
+    public static function listPendingByResource(Collection|Stream|Organisation $resource): array
     {
         $resource_column = self::resourceColumn($resource);
 
@@ -272,7 +291,6 @@ class Invitation
             WHERE i.token = t.token
             AND i.{$resource_column} = :resource_id
             AND t.expired_at > :now
-            AND t.invalidated_at IS NULL
 
             ORDER BY i.email
         SQL;
@@ -342,10 +360,10 @@ class Invitation
     }
 
     /**
-     * Return whether a valid invitation exists for the given email and
-     * resource.
+     * Return whether a pending invitation (i.e. not expired, refused or not)
+     * exists for the given email and resource.
      */
-    public static function existsValidByEmailAndResource(
+    public static function existsPendingByEmailAndResource(
         string $email,
         Collection|Stream|Organisation $resource,
     ): bool {
@@ -360,7 +378,6 @@ class Invitation
                 AND i.email = :email
                 AND i.{$resource_column} = :resource_id
                 AND t.expired_at > :now
-                AND t.invalidated_at IS NULL
             )
         SQL;
 

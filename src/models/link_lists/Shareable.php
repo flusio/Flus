@@ -276,7 +276,7 @@ trait Shareable
     public function invitations(): array
     {
         return $this->memoize('invitations', function (): array {
-            $invitations = Invitation::listValidByResource($this);
+            $invitations = Invitation::listPendingByResource($this);
 
             InvitationsPreloader::for($invitations)->tokens();
 

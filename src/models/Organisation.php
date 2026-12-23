@@ -183,7 +183,7 @@ class Organisation
     public function invitations(): array
     {
         return $this->memoize('invitations', function (): array {
-            $invitations = Invitation::listValidByResource($this);
+            $invitations = Invitation::listPendingByResource($this);
 
             invitations\Preloader::for($invitations)->tokens();
 

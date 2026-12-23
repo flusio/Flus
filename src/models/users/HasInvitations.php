@@ -74,7 +74,7 @@ trait HasInvitations
     }
 
     /**
-     * Refuse the given invitation, i.e. delete it.
+     * Refuse the given invitation.
      *
      * @throws \LogicException
      *     If the invitation has not been sent to the email of the user.
@@ -85,7 +85,7 @@ trait HasInvitations
             throw new \LogicException("Invitation {$invitation->id} has not been sent to user {$this->id}.");
         }
 
-        $invitation->remove();
+        $invitation->refuse();
 
         $this->unmemoizePrefixed('invitations_received');
     }

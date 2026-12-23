@@ -46,7 +46,7 @@ class Invite extends BaseForm
 
         $resource = $invitation->resource();
 
-        if (models\Invitation::existsValidByEmailAndResource($invitation->email, $resource)) {
+        if (models\Invitation::existsPendingByEmailAndResource($invitation->email, $resource)) {
             $this->addError(
                 'email',
                 'email.already_invited',

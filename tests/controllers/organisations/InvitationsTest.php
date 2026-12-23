@@ -97,6 +97,28 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertEmailsCount(0);
     }
 
+    public function testCreateFailsIfARefusedInvitationIsStillPending(): void
+    {
+        $user = $this->login();
+        $recipient = UserFactory::create([
+            'email' => 'charlie@example.org',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
+        $recipient->refuseInvitation($invitation);
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/invitations", [
+            'email' => 'charlie@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'An invitation is already pending for this address.');
+        $this->assertSame(1, models\Invitation::count());
+        $this->assertEmailsCount(0);
+    }
+
     public function testCreateFailsIfThePersonIsAlreadyMember(): void
     {
         $user = $this->login();
@@ -147,6 +169,30 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertEmailContainsBody($email, "/invitations/{$invitation->token}");
         $this->assertEmailContainsBody($email, 'invites you to join an organisation');
         $this->assertStringNotContainsString('Flus Corp', $email->Body);
+    }
+
+    public function testResendMakesARefusedInvitationValidAgain(): void
+    {
+        $user = $this->login();
+        $recipient = UserFactory::create([
+            'email' => 'charlie@example.org',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
+        $recipient->refuseInvitation($invitation);
+
+        $response = $this->appRun(
+            'POST',
+            "/organisations/{$organisation->id}/invitations/{$invitation->id}/resend",
+            [
+                'csrf_token' => $this->csrfToken(forms\invitations\ResendInvitation::class),
+            ],
+        );
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/members");
+        $this->assertSame(1, $recipient->countReceivedInvitations());
+        $this->assertEmailsCount(1);
     }
 
     public function testResendFailsIfUserIsNotAdminOfTheOrganisation(): void

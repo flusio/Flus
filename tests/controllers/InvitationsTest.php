@@ -246,6 +246,28 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'This invitation is no longer valid.');
     }
 
+    public function testShowFailsIfInvitationIsRefused(): void
+    {
+        $user = $this->login([
+            'email' => 'alix@example.org',
+        ]);
+        $inviter = UserFactory::create();
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $inviter->owner()->id,
+            'name' => $collection_name,
+        ]);
+        $invitation = InvitationFactory::invite($inviter, 'alix@example.org', to: $collection);
+        $user->refuseInvitation($invitation);
+
+        $response = $this->appRun('GET', "/invitations/{$invitation->token}");
+
+        $this->assertResponseCode($response, 404);
+        $this->assertResponseContains($response, 'This invitation is no longer valid.');
+        $this->assertResponseNotContains($response, $collection_name);
+    }
+
     public function testShowFailsIfTokenIsExpired(): void
     {
         $this->login([
@@ -464,7 +486,7 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertStringContainsString('A security verification failed', $error);
     }
 
-    public function testRefuseDeletesInvitation(): void
+    public function testRefuseInvalidatesInvitationWithoutDeletingIt(): void
     {
         $user = $this->login([
             'email' => 'alix@example.org',
@@ -481,8 +503,10 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 302, '/');
         $this->assertFalse($collection->sharedWith($user));
-        $this->assertFalse(models\Invitation::exists($invitation->id));
-        $this->assertFalse(models\Token::exists($invitation->token));
+        $this->assertTrue(models\Invitation::exists($invitation->id));
+        $token = models\Token::require($invitation->token);
+        $this->assertTrue($token->isInvalidated());
+        $this->assertSame(0, $user->countReceivedInvitations());
     }
 
     public function testRefuseRedirectsToRedirectTo(): void
@@ -502,7 +526,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, '/invitations');
-        $this->assertFalse(models\Invitation::exists($invitation->id));
+        $token = models\Token::require($invitation->token);
+        $this->assertTrue($token->isInvalidated());
     }
 
     public function testRefuseFailsIfEmailDoesNotMatch(): void
@@ -521,7 +546,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 403);
-        $this->assertTrue(models\Invitation::exists($invitation->id));
+        $token = models\Token::require($invitation->token);
+        $this->assertFalse($token->isInvalidated());
     }
 
     public function testRefuseFailsIfCsrfIsInvalid(): void
@@ -540,7 +566,8 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, "/invitations/{$invitation->token}");
-        $this->assertTrue(models\Invitation::exists($invitation->id));
+        $token = models\Token::require($invitation->token);
+        $this->assertFalse($token->isInvalidated());
         $error = utils\Notification::popError();
         $this->assertStringContainsString('A security verification failed', $error);
     }

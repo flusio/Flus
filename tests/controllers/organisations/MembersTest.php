@@ -57,6 +57,24 @@ class MembersTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Invite people');
     }
 
+    public function testIndexListsTheRefusedInvitationsAsPending(): void
+    {
+        $user = $this->login();
+        $recipient = UserFactory::create([
+            'email' => 'charlie@example.org',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin');
+        $invitation = InvitationFactory::invite($user, 'charlie@example.org', to: $organisation);
+        $recipient->refuseInvitation($invitation);
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/members");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'charlie@example.org');
+        $this->assertResponseContains($response, 'Pending invitation');
+    }
+
     public function testIndexDoesNotListThePendingInvitationsToTheMembers(): void
     {
         $user = $this->login();
