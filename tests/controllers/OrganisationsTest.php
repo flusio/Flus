@@ -290,6 +290,37 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(models\Link::exists($link->id));
     }
 
+    public function testDeleteRecordsAnEvent(): void
+    {
+        /** @var string */
+        $password = $this->fake('password');
+        $user = $this->login([
+            'password_hash' => models\User::passwordHash($password),
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+        $organisation->addMember($user, 'admin', 'support');
+
+        $response = $this->appRun('POST', "/organisations/{$organisation->id}/deletion", [
+            'csrf_token' => $this->csrfToken(forms\organisations\DeleteOrganisation::class),
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $this->assertFalse(models\Organisation::exists($organisation->id));
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_deleted',
+        ]);
+        $this->assertSame('Flus Corp', $event->organisation_name);
+        $this->assertSame('user', $event->actor_type);
+        $this->assertSame($user->id, $event->actor_user_id);
+        $this->assertSame('Alix Hambourg', $event->actor_label);
+        $this->assertNull($event->target_type);
+    }
+
     public function testDeleteKeepsTheAccountsAndThePersonalDataOfTheMembers(): void
     {
         /** @var string */

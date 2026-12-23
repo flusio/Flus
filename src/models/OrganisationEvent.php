@@ -34,6 +34,7 @@ class OrganisationEvent
         'open_invitation_disabled',
         'open_invitation_generated',
         'organisation_created',
+        'organisation_deleted',
         'organisation_without_admin',
     ];
 

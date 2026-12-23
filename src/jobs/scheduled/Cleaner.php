@@ -76,9 +76,12 @@ class Cleaner extends \Minz\Job
             $except_subscribed,
         );
 
-        // Must be called after the deletion of the users, as it can leave
+        // Must be done after the deletion of the users, as it can leave
         // organisations without members.
-        models\Organisation::deleteWithoutMember();
+        $organisations = models\Organisation::listWithoutMember();
+        foreach ($organisations as $organisation) {
+            $organisation->remove('system');
+        }
 
         models\Feed::deleteUnfollowedOlderThan(\Minz\Time::ago(7, 'days'));
 

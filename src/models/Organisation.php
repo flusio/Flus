@@ -16,7 +16,11 @@ use Minz\Validable;
 #[Database\Table(name: 'organisations')]
 class Organisation
 {
-    use Database\Recordable;
+    // An organisation is removed with remove() of this class only, as it
+    // records the deletion in the administration log.
+    use Database\Recordable {
+        remove as private removeRecord;
+    }
     use Database\Resource;
     use Validable;
     // The open invitation is changed with resetOpenInvitation() and
@@ -255,6 +259,35 @@ class Organisation
         }
 
         $this->unmemoize('invitations');
+    }
+
+    /**
+     * Delete the organisation with all its data, and record it in the
+     * administration log, which outlives the organisation.
+     *
+     * The actor is who deletes the organisation: an admin, or the system if
+     * the organisation has no members anymore.
+     *
+     * @param Actor $actor
+     */
+    public function remove(User|string $actor): bool
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            $event = new OrganisationEvent($this, 'organisation_deleted', $actor);
+            $event->save();
+
+            $result = $this->removeRecord();
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
+        }
+
+        return $result;
     }
 
     /**
@@ -712,12 +745,16 @@ class Organisation
     }
 
     /**
-     * Delete the organisations which have no members anymore.
+     * Return the organisations which have no members anymore.
+     *
+     * @return self[]
      */
-    public static function deleteWithoutMember(): bool
+    public static function listWithoutMember(): array
     {
         $sql = <<<SQL
-            DELETE FROM organisations o
+            SELECT o.*
+            FROM organisations o
+
             WHERE NOT EXISTS (
                 SELECT 1
                 FROM teams t, team_memberships tm
@@ -729,7 +766,8 @@ class Organisation
         SQL;
 
         $database = Database::get();
-        $statement = $database->prepare($sql);
-        return $statement->execute();
+        $statement = $database->query($sql);
+
+        return self::fromDatabaseRows($statement->fetchAll());
     }
 }

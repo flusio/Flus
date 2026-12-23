@@ -479,6 +479,26 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(models\Organisation::exists($organisation->id));
     }
 
+    public function testPerformRecordsTheDeletionOfOrganisationsLeftWithoutMember(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Flus Corp',
+        ]);
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\Organisation::exists($organisation->id));
+        $event = models\OrganisationEvent::requireBy([
+            'organisation_id' => $organisation->id,
+            'type' => 'organisation_deleted',
+        ]);
+        $this->assertSame('Flus Corp', $event->organisation_name);
+        $this->assertSame('system', $event->actor_type);
+        $this->assertNull($event->actor_user_id);
+    }
+
     public function testPerformKeepsOrganisationsLeftWithoutAdminButWithMembers(): void
     {
         $this->freeze();
