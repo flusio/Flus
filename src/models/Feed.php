@@ -118,6 +118,25 @@ class Feed extends Source
     }
 
     /**
+     * Return whether a stopped feed can be fetched again at the request of a
+     * user.
+     *
+     * It is limited to one attempt a day so that a user cannot make the
+     * fetcher send repeated requests to a server.
+     */
+    public function canBeRestarted(): bool
+    {
+        if (!$this->isStopped()) {
+            return false;
+        }
+
+        return (
+            $this->feed_fetched_at === null ||
+            $this->feed_fetched_at <= \Minz\Time::ago(1, 'day')
+        );
+    }
+
+    /**
      * Return the description as sanitized HTML.
      */
     public function descriptionAsHtml(): string

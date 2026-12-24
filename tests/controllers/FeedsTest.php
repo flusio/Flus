@@ -121,6 +121,50 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($feed_url, $feed->feed_url);
     }
 
+    public function testCreateRestartsAStoppedFeed(): void
+    {
+        $user = $this->login();
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_at' => \Minz\Time::ago(2, 'days'),
+            'feed_fetched_stopped_at' => \Minz\Time::ago(1, 'month'),
+        ]);
+
+        $response = $this->appRun('POST', '/feeds/new', [
+            'csrf_token' => $this->csrfToken(forms\feeds\NewFeed::class),
+            'url' => $feed_url,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$feed->id}");
+        $feed = $feed->reload();
+        $this->assertFalse($feed->isStopped());
+        $this->assertTrue($user->isFollowing($feed));
+    }
+
+    public function testCreateDoesNotRestartAStoppedFeedFetchedDuringTheLastDay(): void
+    {
+        $user = $this->login();
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_at' => \Minz\Time::ago(1, 'hour'),
+            'feed_fetched_stopped_at' => \Minz\Time::ago(1, 'month'),
+        ]);
+
+        $response = $this->appRun('POST', '/feeds/new', [
+            'csrf_token' => $this->csrfToken(forms\feeds\NewFeed::class),
+            'url' => $feed_url,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$feed->id}");
+        $feed = $feed->reload();
+        $this->assertTrue($feed->isStopped());
+        $this->assertTrue($user->isFollowing($feed));
+    }
+
     public function testCreateRedirectsToLoginIfNotConnected(): void
     {
         UserFactory::create();
