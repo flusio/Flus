@@ -686,7 +686,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
             'csrf_token' => $this->csrfToken(forms\collections\DeleteCollection::class),
         ]);
 
-        $this->assertResponseCode($response, 302);
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/collections");
         $this->assertFalse(models\Collection::exists($collection->id));
     }
 
@@ -726,6 +726,26 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\collections\DeleteCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Collection::exists($collection->id));
+    }
+
+    public function testDeleteFailsIfUserIsNoLongerMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->removeMember($user, $admin);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [

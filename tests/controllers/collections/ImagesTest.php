@@ -6,6 +6,7 @@ use App\forms;
 use App\images;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class ImagesTest extends \PHPUnit\Framework\TestCase
@@ -177,6 +178,33 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
             'collection_id' => $collection->id,
             'user_id' => $user->id,
             'type' => 'write',
+        ]);
+        $file = [
+            'tmp_name' => $tmp_filepath,
+            'name' => 'image.png',
+            'error' => UPLOAD_ERR_OK,
+        ];
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/image", [
+            'csrf_token' => $this->csrfToken(forms\collections\EditCollectionImage::class),
+            'image' => $file,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/image");
+        $collection = $collection->reload();
+        $this->assertNotNull($collection->image_filename);
+    }
+
+    public function testUpdateWorksIfCollectionIsOwnedByOrganisationOfUser(): void
+    {
+        $image_filepath = \App\Configuration::$app_path . '/public/static/default-card.png';
+        $tmp_filepath = $this->tmpCopyFile($image_filepath);
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'image_filename' => null,
         ]);
         $file = [
             'tmp_name' => $tmp_filepath,

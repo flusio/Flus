@@ -402,6 +402,12 @@ class Router
             'organisations/Images#update',
             'update image organisation',
         );
+        $router->addRoute(
+            'GET',
+            '/organisations/:id/collections',
+            'organisations/Collections#index',
+            'organisation collections',
+        );
         $router->addRoute('GET', '/organisations/:id/events', 'organisations/Events#index', 'organisation events');
         $router->addRoute('GET', '/organisations/:id/members', 'organisations/Members#index', 'organisation members');
         $router->addRoute(
@@ -446,6 +452,9 @@ class Router
             'organisations/OpenInvitations#delete',
             'disable organisation open invitation',
         );
+
+        $router->addRoute('GET', '/teams/:id/collections/new', 'teams/Collections#new', 'new team collection');
+        $router->addRoute('POST', '/teams/:id/collections/new', 'teams/Collections#create', 'create team collection');
 
         // Explore
         $router->addRoute('GET', '/explore', 'Explore#show', 'explore');

@@ -634,6 +634,35 @@ class Organisation
     }
 
     /**
+     * Return the collections owned by the teams of the organisation, sorted
+     * by name.
+     *
+     * @return Collection[]
+     */
+    public function collections(): array
+    {
+        $sql = <<<SQL
+            SELECT c.*
+            FROM collections c, owners o, teams t
+
+            WHERE c.owner_id = o.id
+            AND c.type = 'collection'
+            AND o.team_id = t.id
+            AND t.organisation_id = :organisation_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':organisation_id' => $this->id,
+        ]);
+
+        $collections = Collection::fromDatabaseRows($statement->fetchAll());
+
+        return utils\Sorter::localeSort($collections, 'name');
+    }
+
+    /**
      * Return the number of collections owned by the organisation.
      */
     public function countCollections(): int
