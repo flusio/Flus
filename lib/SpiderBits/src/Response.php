@@ -234,9 +234,11 @@ class Response implements \Stringable
      * Returns the date after which the response is considered as stale.
      *
      * The expiration duration is calculated based on HTTP headers of the
-     * response.
+     * response. When the server asks to wait with a Retry-After header (429
+     * and 503 responses), this header takes precedence over the cache headers.
      *
      * @see https://httpwg.org/specs/rfc9111.html
+     * @see https://httpwg.org/specs/rfc9110.html#field.retry-after
      */
     public function getRetryAfter(
         int $default_duration = 60 * 60,
@@ -245,13 +247,26 @@ class Response implements \Stringable
     ): \DateTimeImmutable {
         $age = $this->header('Age', '0');
         $expires = $this->header('Expires', '');
-        $retry_after = $this->header('Retry-After', '0');
+        $retry_after = $this->header('Retry-After');
 
         $cache_control_directives = $this->getCacheControlDirectives();
 
         $duration = $default_duration;
 
-        if (isset($cache_control_directives['max-age'])) {
+        $is_asked_to_wait = in_array($this->status, [429, 503]) && $retry_after !== null;
+
+        if ($is_asked_to_wait) {
+            $retry_at = self::parseHttpDate($retry_after);
+
+            if ($retry_at === null) {
+                $duration = (int) $retry_after;
+            } else {
+                $retry_at_timestamp = $retry_at->getTimestamp();
+                $now_timestamp = \Minz\Time::now()->getTimestamp();
+
+                $duration = $retry_at_timestamp - $now_timestamp;
+            }
+        } elseif (isset($cache_control_directives['max-age'])) {
             $max_age = (int) $cache_control_directives['max-age'];
             $age = (int) $age;
             $duration = $max_age - $age;
@@ -264,17 +279,6 @@ class Response implements \Stringable
             $now_timestamp = \Minz\Time::now()->getTimestamp();
 
             $duration = $expires_timestamp - $now_timestamp;
-        } elseif ($this->status === 429) {
-            $retry_at = self::parseHttpDate($retry_after);
-
-            if ($retry_at === null) {
-                $duration = (int) $retry_after;
-            } else {
-                $retry_at_timestamp = $retry_at->getTimestamp();
-                $now_timestamp = \Minz\Time::now()->getTimestamp();
-
-                $duration = $retry_at_timestamp - $now_timestamp;
-            }
         }
 
         $duration = max($min_duration, $duration);
