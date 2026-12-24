@@ -5,6 +5,7 @@ namespace App\controllers\profiles;
 use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class CollectionsTest extends \PHPUnit\Framework\TestCase
@@ -211,6 +212,32 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, '3 links');
+    }
+
+    public function testShowDoesNotDisplayCollectionsOfOrganisations(): void
+    {
+        $user = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        /** @var string */
+        $collection_name = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'user_id' => $user->id,
+            'is_public' => true,
+            'name' => $collection_name,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_hidden' => false,
+        ]);
+        $link->addCollection($collection, by: $user);
+
+        $response = $this->appRun('GET', "/p/{$user->id}/collections");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseNotContains($response, $collection_name);
     }
 
     public function testShowDoesNotDisplayPrivateCollectionsWithLinks(): void

@@ -54,6 +54,12 @@ class LinkListsAccess
                 {$alias}.is_public = true
                 OR {$alias}.owner_id = :access_owner_id
                 OR EXISTS (
+                    SELECT 1 FROM owners access_o, team_memberships access_tm
+                    WHERE access_o.id = {$alias}.owner_id
+                    AND access_tm.team_id = access_o.team_id
+                    AND access_tm.user_id = :access_user_id
+                )
+                OR EXISTS (
                     SELECT 1 FROM collection_shares access_cs
                     WHERE access_cs.user_id = :access_user_id
                     AND access_cs.collection_id = {$alias}.id
