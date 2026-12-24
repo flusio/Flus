@@ -27,6 +27,14 @@
                 {{ icon('frequency') }}
                 {{ feed.publication_frequency_per_year | format_publication_frequency }}
             </p>
+
+            {% if feed.isStopped %}
+                <p>
+                    <span class="badge badge--warning" title="{{ t('The address of this feed stopped working, so %s no longer checks it.', [app.brand]) }}">
+                        {{ icon('disconnect') }} {{ t('inaccessible') }}
+                    </span>
+                </p>
+            {% endif %}
         </div>
     </a>
 
