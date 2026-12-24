@@ -19,8 +19,8 @@ trait InJournal
      *
      * The candidates are the links published in the collections followed by
      * the owner of the journal. A link is only considered if the owner can
-     * see it: the collection must be public, owned by the owner or shared
-     * with them.
+     * see it: the collection must be public, owned by the owner or by one of
+     * their teams, or shared with them.
      *
      * @return self[]
      */
@@ -83,6 +83,12 @@ trait InJournal
                 (l.is_hidden = false AND co.is_public = true)
                 OR co.owner_id = :owner_id
                 OR EXISTS (
+                    SELECT 1 FROM owners o, team_memberships tm
+                    WHERE o.id = co.owner_id
+                    AND tm.team_id = o.team_id
+                    AND tm.user_id = :user_id
+                )
+                OR EXISTS (
                     SELECT 1 FROM collection_shares cs
                     WHERE cs.user_id = :user_id
                     AND cs.collection_id = co.id
@@ -143,6 +149,12 @@ trait InJournal
                 AND (
                     (l.is_hidden = false AND c.is_public = true)
                     OR c.owner_id = :owner_id
+                    OR EXISTS (
+                        SELECT 1 FROM owners o, team_memberships tm
+                        WHERE o.id = c.owner_id
+                        AND tm.team_id = o.team_id
+                        AND tm.user_id = :user_id
+                    )
                     OR EXISTS (
                         SELECT 1 FROM collection_shares cs
                         WHERE cs.user_id = :user_id

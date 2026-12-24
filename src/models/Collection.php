@@ -63,7 +63,11 @@ class Collection extends Source
      */
     public function descriptionAsHtml(): string
     {
-        $markdown = new utils\MiniMarkdown(context_user: $this->user());
+        // The tags link to the profile of the context user only if the
+        // collection is owned by a user (a team doesn't have profile page yet).
+        $context_user = $this->owner() instanceof UserOwner ? $this->user() : null;
+
+        $markdown = new utils\MiniMarkdown($context_user);
         return $markdown->text($this->description);
     }
 

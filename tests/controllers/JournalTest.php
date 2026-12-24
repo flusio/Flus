@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class JournalTest extends \PHPUnit\Framework\TestCase
@@ -190,6 +191,65 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $origin = \Minz\Url::absoluteFor('source', ['id' => $collection->id]);
         $this->assertSame($origin, $journal_link->origin);
         $this->assertSame($user->id, $journal->linkAddedBy($journal_link)?->id);
+    }
+
+    public function testCreateSelectsLinksFromPrivateCollectionOfOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $journal = $user->journal();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_hidden' => false,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $collection->addLinks([$link], by: $admin, at: \Minz\Time::now());
+        $user->follow($collection);
+
+        $response = $this->appRun('POST', '/journal', [
+            'csrf_token' => $this->csrfToken(forms\FillJournal::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/journal');
+        $journal_links = $journal->links();
+        $this->assertSame(1, count($journal_links));
+        $this->assertSame($link->url, $journal_links[0]->url);
+    }
+
+    public function testCreateDoesNotSelectLinksFromPrivateCollectionIfNoLongerMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $journal = $user->journal();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_hidden' => false,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $collection->addLinks([$link], by: $admin, at: \Minz\Time::now());
+        $user->follow($collection);
+        $organisation->removeMember($user, $admin);
+
+        $response = $this->appRun('POST', '/journal', [
+            'csrf_token' => $this->csrfToken(forms\FillJournal::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/journal');
+        $this->assertSame(0, count($journal->links()));
     }
 
     public function testCreateGroupsLinksBySourcesGroups(): void

@@ -109,6 +109,11 @@
                                     <img class="avatar avatar--mini" alt="" src="{{ url_avatar(publisher_user.avatar_filename) }}">
                                     {{- publisher.name -}}
                                 </a>
+                            {% elseif publisher.type == 'team' %}
+                                <span class="username">
+                                    {{ include('organisations/_logo.html.twig', { organisation: publisher.team.organisation, size: 'mini' }) }}
+                                    {{- publisher.name -}}
+                                </span>
                             {% else %}
                                 <span class="username">{{- publisher.name -}}</span>
                             {% endif %}
