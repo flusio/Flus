@@ -5,6 +5,13 @@
     text-decoration: none;
 }
 
+.username--pill {
+    padding: var(--space-smaller) var(--space-small);
+
+    background-color: var(--color-grey-bg-subtle);
+    border-radius: 999px;
+}
+
 .username .avatar {
     margin-right: var(--space-smaller);
 }

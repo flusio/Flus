@@ -28,19 +28,6 @@
     font-size: var(--font-size-small);
 }
 
-.notepad__meta {
-    display: inline-flex;
-    padding: var(--space-smaller) var(--space-small);
-
-    column-gap: var(--space-small);
-
-    flex-wrap: wrap;
-    align-items: center;
-
-    background-color: var(--color-grey-bg-subtle);
-    border-radius: 999px;
-}
-
 .notepad__content {
     overflow-x: hidden;
 

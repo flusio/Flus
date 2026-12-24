@@ -4,50 +4,48 @@
 {% set is_featured = note_link.isNoteFeatured(note) %}
 
 <header class="notepad__header cols cols--always cols--center cols--gap-smaller">
-    <div class="col--extend cols cols--always cols--center cols--gap-smaller">
-        <p class="notepad__meta">
-            {% if note_user %}
-                <a class="username" href="{{ url('profile', { id: note_user.id }) }}">
-                    <img class="avatar avatar--mini" alt="" src="{{ url_avatar(note_user.avatar_filename) }}">
-                    {{- note_user.username -}}
-                </a>
-            {% else %}
-                <span class="username">
-                    <img class="avatar avatar--mini" alt="" src="{{ url_avatar(null) }}">
-                    {{- t('Deleted account') -}}
-                </span>
-            {% endif %}
-        </p>
-
-        {% embed 'components/popup.html.twig' with {
-            opener_class: 'button button--ghost button--icon',
-            tooltip: t('Date'),
-        } %}
-            {% block opener %}
-                {{ icon('clock') }}
-
-                <span class="sr-only">
-                    {{ t('Date') }}
-                </span>
-            {% endblock %}
-
-            {% block items %}
-                {% import _self as item %}
-
-                {{ item.heading(t('Written on %s at %s.', [d(note.created_at, 'd MMMM y'), note.created_at | format_time])) }}
-            {% endblock %}
-        {% endembed %}
-
-        {% if is_featured %}
-            <span title="{{ t('This note is featured in lists.') }}">
-                {{ icon('star') }}
-
-                <span class="sr-only">
-                    {{ t('This note is featured in lists.') }}
-                </span>
+    <div class="col--extend">
+        {% if note_user %}
+            <a class="username username--pill" href="{{ url('profile', { id: note_user.id }) }}">
+                <img class="avatar avatar--mini" alt="" src="{{ url_avatar(note_user.avatar_filename) }}">
+                {{- note_user.username -}}
+            </a>
+        {% else %}
+            <span class="username username--pill">
+                <img class="avatar avatar--mini" alt="" src="{{ url_avatar(null) }}">
+                {{- t('Deleted account') -}}
             </span>
         {% endif %}
     </div>
+
+    {% if is_featured %}
+        <div title="{{ t('This note is featured in lists.') }}">
+            {{ icon('star') }}
+
+            <span class="sr-only">
+                {{ t('This note is featured in lists.') }}
+            </span>
+        </div>
+    {% endif %}
+
+    {% embed 'components/popup.html.twig' with {
+        opener_class: 'button button--ghost button--icon',
+        tooltip: t('Date'),
+    } %}
+        {% block opener %}
+            {{ icon('clock') }}
+
+            <span class="sr-only">
+                {{ t('Date') }}
+            </span>
+        {% endblock %}
+
+        {% block items %}
+            {% import _self as item %}
+
+            {{ item.heading(t('Written on %s at %s.', [d(note.created_at, 'd MMMM y'), note.created_at | format_time])) }}
+        {% endblock %}
+    {% endembed %}
 
     {% if display_actions and can(app.user, 'update', note) %}
         <a
