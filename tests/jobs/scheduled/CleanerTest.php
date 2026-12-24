@@ -57,6 +57,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesHttpCacheOutsideValidityInterval(): void
     {
+        $this->freeze();
         $cache_item = self::$http_cache->getItem('foo');
         $cache_item->expiresAt(\Minz\Time::ago(1, 'day'));
         self::$http_cache->save($cache_item);
@@ -71,6 +72,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsFilesWithinValidityInterval(): void
     {
+        $this->freeze();
         $cache_item = self::$http_cache->getItem('foo');
         $cache_item->expiresAt(\Minz\Time::fromNow(1, 'day'));
         self::$http_cache->save($cache_item);
@@ -85,6 +87,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesOldFetchLogs(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         /** @var int */
         $days = $this->fake('numberBetween', 4, 9000);
@@ -100,10 +103,10 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsFreshFetchLogs(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
-        // logs are kept up to 3 days, but the test can fail if $days = 3 and it takes too long to execute
         /** @var int */
-        $days = $this->fake('numberBetween', 0, 2);
+        $days = $this->fake('numberBetween', 0, 3);
         $created_at = \Minz\Time::ago($days, 'days');
         $fetch_log = FetchLogFactory::create([
             'created_at' => $created_at,
@@ -148,6 +151,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesExpiredSession(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         /** @var int */
         $days = $this->fake('numberBetween', 0, 9000);
@@ -167,6 +171,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsCurrentSession(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         /** @var int */
         $days = $this->fake('numberBetween', 1, 9000);
@@ -186,6 +191,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesExpiredAltchaUsedChallenges(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         /** @var string */
         $signature = $this->fake('sha256');
@@ -198,6 +204,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsNotExpiredAltchaUsedChallenges(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         /** @var string */
         $signature = $this->fake('sha256');
@@ -1004,6 +1011,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesOldPendingMastodonStatuses(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         $link = LinkFactory::create();
         $mastodon_account = MastodonAccountFactory::create();
@@ -1020,6 +1028,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsRecentPendingMastodonStatuses(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         $link = LinkFactory::create();
         $mastodon_account = MastodonAccountFactory::create();
@@ -1036,6 +1045,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsOldPostedMastodonStatuses(): void
     {
+        $this->freeze();
         $cleaner_job = new Cleaner();
         $link = LinkFactory::create();
         $mastodon_account = MastodonAccountFactory::create();
@@ -1053,6 +1063,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformDeletesDataIfDemoIsEnabled(): void
     {
+        $this->freeze();
         \App\Configuration::$application['demo'] = true;
         $cleaner_job = new Cleaner();
         /** @var int */
@@ -1097,6 +1108,7 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
 
     public function testPerformKeepsDataIfDemoIsDisabled(): void
     {
+        $this->freeze();
         \App\Configuration::$application['demo'] = false;
         $cleaner_job = new Cleaner();
         /** @var int */
