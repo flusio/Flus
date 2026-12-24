@@ -44,6 +44,7 @@ return [
 
     'application' => [
         'support_email' => $dotenv->pop('APP_SUPPORT_EMAIL', ''),
+        'contact_url' => \App\Configuration::sanitizeContactUrl($dotenv->pop('APP_CONTACT_URL', '')),
         'brand' => $dotenv->pop('APP_BRAND', 'Flus'),
         'cache_path' => $dotenv->pop('APP_CACHE_PATH', $app_path . '/cache'),
         'media_path' => $dotenv->pop('APP_MEDIA_PATH', $app_path . '/public/media'),

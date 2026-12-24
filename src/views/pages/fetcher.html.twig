@@ -71,6 +71,24 @@
         <p>
             {{ t('You can block the requests whose user agent starts with <code>flus/</code>. The requests for your feeds will become less and less frequent, then stop after a month. The people following your feeds will no longer receive your new content. %s will still try to fetch the pages that its users save.', [app.brand]) | raw }}
         </p>
+
+        {% set contact_url = app_configuration('contact_url') %}
+
+        {% if contact_url %}
+            <h2>{{ t('How to contact us') }}</h2>
+
+            <p>
+                {{ t('If the fetcher causes an issue on your server, you can contact us here:') }}
+
+                <a href="{{ contact_url }}" rel="noopener noreferrer">
+                    {% if contact_url | lower starts with 'mailto:' %}
+                        {{ contact_url | slice(7) }}
+                    {% else %}
+                        {{ contact_url }}
+                    {% endif %}
+                </a>
+            </p>
+        {% endif %}
     </div>
 
     <p>

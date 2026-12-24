@@ -38,6 +38,10 @@ Please check your versions before updating Flus!
 It is now recommended to set the `FEEDS_LINKS_KEEP_MAXIMUM` environment variable in your `.env` file.
 The default value is 1000, but you’re free to adapt it, or comment the variable if you don’t want to limit the number of links per feed.
 
+#### New `APP_CONTACT_URL`
+
+It is recommended to set the `APP_CONTACT_URL` environment variable in your `.env` file to display a public contact link on the `/about/fetcher` page.
+
 ## 2026-12-09 - v3.0.4
 
 This version fixes several security issues: upgrading is strongly recommended.

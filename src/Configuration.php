@@ -5,6 +5,7 @@ namespace App;
 /**
  * @phpstan-type ConfigurationApplication array{
  *     'support_email': string,
+ *     'contact_url': string,
  *     'brand': string,
  *     'cache_path': string,
  *     'media_path': string,
@@ -59,5 +60,21 @@ class Configuration extends \Minz\Configuration
     public static function isDemoEnabled(): bool
     {
         return self::$application['demo'];
+    }
+
+    /**
+     * Return the URL if it can be used as a public contact link, or an empty
+     * string otherwise. Only the http, https and mailto schemes are accepted.
+     */
+    public static function sanitizeContactUrl(string $url): string
+    {
+        $url = trim($url);
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        if (!in_array($scheme, ['http', 'https', 'mailto'])) {
+            return '';
+        }
+
+        return $url;
     }
 }

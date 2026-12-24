@@ -273,6 +273,18 @@ If your instance is opened, you may want to ask your users to accept the terms o
 For this, you must create the `policies/terms.html` file which only accepts HTML.
 A checkbox should be added on the registration form then.
 
+## Optional: Display a public contact link
+
+The support form is only available to logged-in users.
+You can give a way to contact you to people who don't have an account by setting the `APP_CONTACT_URL` environment variable:
+
+```dotenv
+APP_CONTACT_URL=https://example.com/contact
+```
+
+The value must start with `https://`, `http://` or `mailto:` (other values are ignored).
+The link is displayed on the `/about/fetcher` page, which explains to the administrators of other servers why Flus requests them.
+
 ## Optional: Declare default feeds and read later links
 
 When users register to the service, they can automatically subscribe to defaults feeds or get default read later links.

@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-24 12:26+0100\n"
-"PO-Revision-Date: 2026-12-24 12:26+0100\n"
+"POT-Creation-Date: 2026-12-24 14:29+0100\n"
+"PO-Revision-Date: 2026-12-24 14:29+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1196,7 +1196,21 @@ msgstr "générée le %s"
 msgid "Feed %s"
 msgstr "Flux %s"
 
-#: views/feeds/_feed_follow.html.twig:43 views/sources/_source.html.twig:145
+#: views/feeds/_feed_follow.html.twig:33 views/sources/_source.html.twig:98
+#: views/sources/show.html.twig:111 views/streams/sources/_source.html.twig:58
+#, php-format
+msgid "The address of this feed stopped working, so %s no longer checks it."
+msgstr ""
+"L’adresse de ce flux a cessé de fonctionner, donc %s ne la vérifie plus."
+
+#: views/feeds/_feed_follow.html.twig:34 views/links/_link.html.twig:76
+#: views/links/_link.html.twig:94 views/links/_link_row.html.twig:56
+#: views/links/show.html.twig:74 views/sources/_source.html.twig:99
+#: views/sources/show.html.twig:112 views/streams/sources/_source.html.twig:59
+msgid "inaccessible"
+msgstr "inaccessible"
+
+#: views/feeds/_feed_follow.html.twig:51 views/sources/_source.html.twig:145
 #: views/sources/show.html.twig:181
 msgid "Follow"
 msgstr "Suivre"
@@ -1665,7 +1679,7 @@ msgstr "Accéder à la navigation"
 
 #: views/layouts/base.html.twig:89 views/pages/about.html.twig:3
 #: views/pages/about.html.twig:11 views/pages/about.html.twig:15
-#: views/pages/fetcher.html.twig:78 views/support/show.html.twig:124
+#: views/pages/fetcher.html.twig:96 views/support/show.html.twig:124
 #, php-format
 msgid "About %s"
 msgstr "À propos de %s"
@@ -1705,13 +1719,6 @@ msgstr "— « <a href=\"%s\">%s</a> » a été publié sur %s"
 #: views/links/_link.html.twig:75
 msgid "This link seems to be inaccessible, you should repair it."
 msgstr "Ce lien semble inaccessible, vous devriez le réparer."
-
-#: views/links/_link.html.twig:76 views/links/_link.html.twig:94
-#: views/links/_link_row.html.twig:56 views/links/show.html.twig:74
-#: views/sources/_source.html.twig:99 views/sources/show.html.twig:112
-#: views/streams/sources/_source.html.twig:59
-msgid "inaccessible"
-msgstr "inaccessible"
 
 #: views/links/_link.html.twig:85
 msgid "Trackers have been detected in this link, you should repair it."
@@ -3719,6 +3726,16 @@ msgstr ""
 "flux ne recevront plus vos nouveaux contenus. %s continuera d’essayer de "
 "récupérer les pages que ses utilisateur·ices enregistrent."
 
+#: views/pages/fetcher.html.twig:78
+msgid "How to contact us"
+msgstr "Comment nous contacter"
+
+#: views/pages/fetcher.html.twig:81
+msgid "If the fetcher causes an issue on your server, you can contact us here:"
+msgstr ""
+"Si le collecteur pose un problème sur votre serveur, vous pouvez nous "
+"contacter ici :"
+
 #: views/pages/terms.html.twig:3 views/pages/terms.html.twig:4
 #: views/pages/terms.html.twig:12 views/pages/terms.html.twig:16
 msgid "Terms of service"
@@ -4156,13 +4173,6 @@ msgstr "Sélectionner %s"
 #, php-format
 msgid "Feed of %s website"
 msgstr "Flux du site %s"
-
-#: views/sources/_source.html.twig:98 views/sources/show.html.twig:111
-#: views/streams/sources/_source.html.twig:58
-#, php-format
-msgid "The address of this feed stopped working, so %s no longer checks it."
-msgstr ""
-"L’adresse de ce flux a cessé de fonctionner, donc %s ne la vérifie plus."
 
 #: views/sources/_source.html.twig:103 views/streams/show.html.twig:113
 #: views/streams/sources/_source.html.twig:63

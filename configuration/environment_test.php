@@ -31,6 +31,7 @@ return [
 
     'application' => [
         'support_email' => $dotenv->pop('APP_SUPPORT_EMAIL', ''),
+        'contact_url' => '',
         'brand' => 'Flus',
         'cache_path' => $cache_directory,
         'media_path' => $media_directory,

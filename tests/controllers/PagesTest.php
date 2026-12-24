@@ -77,6 +77,19 @@ class PagesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'The Flus fetcher');
     }
 
+    public function testFetcherRendersTheContactUrlWhenConfigured(): void
+    {
+        \App\Configuration::$application['contact_url'] = 'https://example.org/contact';
+
+        $response = $this->appRun('GET', '/about/fetcher');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'How to contact us');
+        $this->assertResponseContains($response, 'https://example.org/contact');
+
+        \App\Configuration::$application['contact_url'] = '';
+    }
+
     public function testRobotsRendersCorrectlyWhenRegistrationsAreOpened(): void
     {
         \App\Configuration::$application['registrations_opened'] = true;
