@@ -73,12 +73,28 @@ class FeedFetcher
                 $feed,
                 $info['retry_after'] ?? null,
             );
+
+            // A feed which is gone, or which has been failing for too long,
+            // is not fetched by the FeedsSync job anymore. A minimum of
+            // failures is required as the feeds may not have been fetched for
+            // a while (e.g. if the jobs were not running).
+            $is_gone = $info['status'] === 410;
+            $is_failing_for_too_long = (
+                $feed->feed_fetched_failing_since <= \Minz\Time::ago(1, 'month') &&
+                $feed->feed_fetched_failures_count >= 5
+            );
+            $must_be_stopped = $is_gone || $is_failing_for_too_long;
+            if ($must_be_stopped && $feed->feed_fetched_stopped_at === null) {
+                $feed->feed_fetched_stopped_at = \Minz\Time::now();
+            }
+
             $feed->save();
             return;
         }
 
         $feed->feed_fetched_failures_count = 0;
         $feed->feed_fetched_failing_since = null;
+        $feed->feed_fetched_stopped_at = null;
         $feed->feed_fetched_next_at = $this->calculateNextFetchedAt($feed);
 
         if (!isset($info['feed'])) {

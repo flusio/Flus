@@ -48,6 +48,9 @@ class Feed extends Source
     public ?\DateTimeImmutable $feed_fetched_failing_since = null;
 
     #[Database\Column]
+    public ?\DateTimeImmutable $feed_fetched_stopped_at = null;
+
+    #[Database\Column]
     public ?\DateTimeImmutable $image_fetched_at = null;
 
     #[Database\Column]
@@ -104,6 +107,14 @@ class Feed extends Source
     {
         $url = $this->feedWebsiteUrl();
         return utils\Belt::host($url);
+    }
+
+    /**
+     * Return whether the feed is no longer fetched by the FeedsSync job.
+     */
+    public function isStopped(): bool
+    {
+        return $this->feed_fetched_stopped_at !== null;
     }
 
     /**
@@ -168,6 +179,7 @@ class Feed extends Source
                 c.feed_fetched_next_at <= :before
                 OR c.feed_fetched_next_at IS NULL
             )
+            AND c.feed_fetched_stopped_at IS NULL
 
             {$clause_serie}
 

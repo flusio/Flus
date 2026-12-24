@@ -1514,6 +1514,7 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
 
         $feed = $feed->reload();
         $this->assertSame(6, $feed->feed_fetched_failures_count);
+        $this->assertFalse($feed->isStopped());
         $this->assertGreaterThanOrEqual(
             \Minz\Time::fromNow(7 * 24, 'hours')->getTimestamp(),
             $feed->feed_fetched_next_at?->getTimestamp(),
@@ -1583,5 +1584,106 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
             \Minz\Time::fromNow(7, 'days')->getTimestamp(),
             $feed->feed_fetched_next_at?->getTimestamp(),
         );
+    }
+
+    public function testPerformStopsFeedIfGone(): void
+    {
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithResponse($feed_url, <<<TEXT
+            HTTP/2 410
+            Content-type: text/plain
+
+            Gone
+            TEXT);
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+            'feed_fetched_failures_count' => 0,
+            'feed_fetched_failing_since' => null,
+            'feed_fetched_stopped_at' => null,
+        ]);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $feed = $feed->reload();
+        $this->assertSame(410, $feed->feed_fetched_code);
+        $this->assertTrue($feed->isStopped());
+    }
+
+    public function testPerformStopsFeedIfFailingForAMonth(): void
+    {
+        $this->freeze();
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithResponse($feed_url, <<<TEXT
+            HTTP/2 404
+            Content-type: text/plain
+
+            Not found
+            TEXT);
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+            'feed_fetched_failures_count' => 7,
+            'feed_fetched_failing_since' => \Minz\Time::ago(1, 'month'),
+            'feed_fetched_stopped_at' => null,
+        ]);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $feed = $feed->reload();
+        $this->assertSame(404, $feed->feed_fetched_code);
+        $this->assertTrue($feed->isStopped());
+    }
+
+    public function testPerformDoesNotStopFeedIfItFailedTooFewTimes(): void
+    {
+        $this->freeze();
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithResponse($feed_url, <<<TEXT
+            HTTP/2 404
+            Content-type: text/plain
+
+            Not found
+            TEXT);
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+            'feed_fetched_failures_count' => 1,
+            'feed_fetched_failing_since' => \Minz\Time::ago(2, 'months'),
+            'feed_fetched_stopped_at' => null,
+        ]);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $feed = $feed->reload();
+        $this->assertSame(2, $feed->feed_fetched_failures_count);
+        $this->assertFalse($feed->isStopped());
+    }
+
+    public function testPerformIgnoresStoppedFeed(): void
+    {
+        $this->freeze();
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
+        $fetched_at = \Minz\Time::ago(7, 'days');
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_at' => $fetched_at,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+            'feed_fetched_stopped_at' => \Minz\Time::ago(7, 'days'),
+        ]);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $feed = $feed->reload();
+        $this->assertSame(
+            $fetched_at->getTimestamp(),
+            $feed->feed_fetched_at?->getTimestamp(),
+        );
+        $this->assertTrue($feed->isStopped());
     }
 }
