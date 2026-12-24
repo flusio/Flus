@@ -42,6 +42,12 @@ class Feed extends Source
     public ?string $feed_fetched_error = null;
 
     #[Database\Column]
+    public int $feed_fetched_failures_count = 0;
+
+    #[Database\Column]
+    public ?\DateTimeImmutable $feed_fetched_failing_since = null;
+
+    #[Database\Column]
     public ?\DateTimeImmutable $image_fetched_at = null;
 
     #[Database\Column]

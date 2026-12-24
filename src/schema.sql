@@ -245,6 +245,8 @@ CREATE TABLE collections (
     feed_fetched_at TIMESTAMPTZ,
     feed_fetched_next_at TIMESTAMPTZ,
     feed_fetched_error TEXT,
+    feed_fetched_failures_count INTEGER NOT NULL DEFAULT 0,
+    feed_fetched_failing_since TIMESTAMPTZ,
 
     open_invitation_token TEXT,
 

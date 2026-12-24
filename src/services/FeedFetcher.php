@@ -57,20 +57,29 @@ class FeedFetcher
 
         // As the frequency evolves each day (= it depends on the current date),
         // and the feed can be in error during several days, it's important to
-        // sync the frequency at the beginning of the method (and also at then
+        // sync the frequency at the beginning of the method (and also at the
         // end, once the links have been imported).
         $feed->syncPublicationFrequencyPerYear();
 
         $feed->feed_fetched_at = \Minz\Time::now();
-        $feed->feed_fetched_next_at = $this->calculateNextFetchedAt($feed);
         $feed->feed_fetched_code = $info['status'];
         $feed->feed_fetched_error = null;
 
         if (isset($info['error'])) {
             $feed->feed_fetched_error = $info['error'];
+            $feed->feed_fetched_failures_count = $feed->feed_fetched_failures_count + 1;
+            $feed->feed_fetched_failing_since ??= \Minz\Time::now();
+            $feed->feed_fetched_next_at = $this->calculateNextFetchedAtAfterFailure(
+                $feed,
+                $info['retry_after'] ?? null,
+            );
             $feed->save();
             return;
         }
+
+        $feed->feed_fetched_failures_count = 0;
+        $feed->feed_fetched_failing_since = null;
+        $feed->feed_fetched_next_at = $this->calculateNextFetchedAt($feed);
 
         if (!isset($info['feed'])) {
             return;
@@ -298,6 +307,7 @@ class FeedFetcher
      * @return array{
      *     'status': int,
      *     'error'?: string,
+     *     'retry_after'?: \DateTimeImmutable,
      *     'feed'?: \SpiderBits\feeds\Feed,
      * }
      */
@@ -323,6 +333,7 @@ class FeedFetcher
 
         $info = [
             'status' => $response->status,
+            'retry_after' => $response->getRetryAfter(),
         ];
 
         $data = $response->utf8Data();
@@ -454,5 +465,40 @@ class FeedFetcher
         $next_fetched_at_as_minutes = max($min_minutes, $next_fetched_at_as_minutes);
 
         return \Minz\Time::fromNow($next_fetched_at_as_minutes, 'minutes');
+    }
+
+    /**
+     * Return a new value for the feed's feed_fetched_next_at attribute based
+     * on the number of consecutive failures of the feed.
+     *
+     * The first failure doesn't change the usual delay as it may be transient.
+     * Then, the delay doubles at each failure: 1 day, 2 days, 4 days, then 7
+     * days at most. A random duration up to 12 hours is added to spread over
+     * time the feeds failing at the same moment.
+     *
+     * If the server asked to wait for longer, its date is returned instead.
+     */
+    private function calculateNextFetchedAtAfterFailure(
+        models\Feed $feed,
+        ?\DateTimeImmutable $retry_after,
+    ): \DateTimeImmutable {
+        if ($feed->feed_fetched_failures_count <= 1) {
+            $next_fetched_at = $this->calculateNextFetchedAt($feed);
+        } else {
+            $days_by_failures_count = [2 => 1, 3 => 2, 4 => 4];
+            $max_days = 7;
+            $max_random_minutes = 60 * 12;
+
+            $days = $days_by_failures_count[$feed->feed_fetched_failures_count] ?? $max_days;
+
+            $minutes = $days * 24 * 60 + random_int(0, $max_random_minutes);
+            $next_fetched_at = \Minz\Time::fromNow($minutes, 'minutes');
+        }
+
+        if ($retry_after !== null && $retry_after > $next_fetched_at) {
+            return $retry_after;
+        }
+
+        return $next_fetched_at;
     }
 }
