@@ -10,6 +10,7 @@ use tests\factories\CollectionShareFactory;
 use tests\factories\GroupFactory;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class LinksTest extends \PHPUnit\Framework\TestCase
@@ -864,6 +865,34 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($new_reading_time, $link->reading_time);
     }
 
+    public function testUpdateWorksIfLinkIsOwnedByOrganisationOfUser(): void
+    {
+        /** @var string */
+        $old_title = $this->fake('words', 3, true);
+        /** @var string */
+        $new_title = $this->fake('words', 5, true);
+        /** @var int */
+        $reading_time = $this->fake('numberBetween', 0, 9000);
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'fetched_at' => \Minz\Time::now(),
+            'title' => $old_title,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLink::class),
+            'title' => $new_title,
+            'reading_time' => $reading_time,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}/edit");
+        $link = $link->reload();
+        $this->assertSame($new_title, $link->title);
+    }
+
     public function testUpdateFailsIfCsrfIsInvalid(): void
     {
         /** @var string */
@@ -983,6 +1012,34 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($old_title, $link->title);
     }
 
+    public function testUpdateFailsIfUserIsNoLongerMemberOfOrganisation(): void
+    {
+        /** @var string */
+        $old_title = $this->fake('words', 3, true);
+        /** @var string */
+        $new_title = $this->fake('words', 5, true);
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->removeMember($user, $admin);
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'fetched_at' => \Minz\Time::now(),
+            'title' => $old_title,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLink::class),
+            'title' => $new_title,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $link = $link->reload();
+        $this->assertSame($old_title, $link->title);
+    }
+
     public function testDeleteDeletesLinkAndRedirects(): void
     {
         $user = $this->login();
@@ -1043,6 +1100,23 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, $from);
+        $this->assertFalse(models\Link::exists($link->id));
+    }
+
+    public function testDeleteWorksIfLinkIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\links\DeleteLink::class),
+        ]);
+
+        $this->assertResponseCode($response, 302);
         $this->assertFalse(models\Link::exists($link->id));
     }
 

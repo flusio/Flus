@@ -555,7 +555,7 @@ class Organisation
      */
     public function hasMember(User $user): bool
     {
-        return $this->defaultTeam()->membership($user) !== null;
+        return $this->defaultTeam()->hasMember($user);
     }
 
     /**

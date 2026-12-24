@@ -7,9 +7,12 @@ use App\models\Collection;
 use App\models\CollectionShare;
 use App\models\Feed;
 use App\models\Link;
+use App\models\Organisation;
 use App\models\Owner;
 use App\models\Source;
 use App\models\StreamToFollow;
+use App\models\Team;
+use App\models\TeamOwner;
 use App\models\User;
 use App\models\UserOwner;
 use App\utils\Sorter;
@@ -56,6 +59,9 @@ class Preloader
      * Preload the owners and the publishers of the collections, that is their
      * owner followed by the personal owners of the users having a write
      * access to them.
+     *
+     * The users of the personal owners are preloaded, as well as the teams
+     * and the organisations of the team owners.
      */
     public function publishers(): self
     {
@@ -71,12 +77,15 @@ class Preloader
             return $this;
         }
 
+        // Load all the Owners of the collections from the database.
         $owner_ids = array_column($collections, 'owner_id');
         $owners = Owner::listBy(['id' => array_values(array_unique($owner_ids))]);
         $owners_by_ids = array_column($owners, null, 'id');
 
+        // Also load Owners for the users having write access to the collections.
         $writer_owners_by_collections = UserOwner::listWritersByCollections($collections);
 
+        // Load all the users associated to the UserOwners
         $user_owners = array_merge($owners, ...array_values($writer_owners_by_collections));
         $user_owners = array_filter($user_owners, fn (Owner $owner): bool => $owner instanceof UserOwner);
         $user_ids = array_column($user_owners, 'user_id');
@@ -84,9 +93,32 @@ class Preloader
         $users_by_ids = array_column($users, null, 'id');
 
         foreach ($user_owners as $user_owner) {
+            // And preload the User of the UserOwners.
             $user_owner->setUser($users_by_ids[$user_owner->user_id]);
         }
 
+        // Load all the teams associated to the TeamOwners.
+        $team_owners = array_filter($owners, fn (Owner $owner): bool => $owner instanceof TeamOwner);
+        $team_ids = array_column($team_owners, 'team_id');
+        $teams = $team_ids ? Team::listBy(['id' => $team_ids]) : [];
+        $teams_by_ids = array_column($teams, null, 'id');
+
+        // Also load the organisations associated to the teams.
+        $organisation_ids = array_column($teams, 'organisation_id');
+        $organisations = $organisation_ids ? Organisation::listBy(['id' => $organisation_ids]) : [];
+        $organisations_by_ids = array_column($organisations, null, 'id');
+
+        foreach ($teams as $team) {
+            // Preload the teams' organisations…
+            $team->setOrganisation($organisations_by_ids[$team->organisation_id]);
+        }
+
+        foreach ($team_owners as $team_owner) {
+            // … and the owners' teams.
+            $team_owner->setTeam($teams_by_ids[$team_owner->team_id]);
+        }
+
+        // Finally, preload the owners and the publishers of the collections.
         foreach ($collections as $collection) {
             $owner = $owners_by_ids[$collection->owner_id];
 

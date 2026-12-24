@@ -52,9 +52,19 @@ trait HasCollections
 
     /**
      * Return whether the user owns the given collection.
+     *
+     * The owner type restricts the check to a type of owners: `user` only
+     * accepts the collections owned by the personal owner of the user, while
+     * `any` also accepts the collections owned by their teams.
+     *
+     * @param 'any'|'user' $owner_type
      */
-    public function isOwningCollection(Collection $collection): bool
+    public function isOwningCollection(Collection $collection, string $owner_type = 'any'): bool
     {
-        return $collection->owner_id === $this->owner()->id;
+        if ($owner_type === 'user') {
+            return $collection->owner_id === $this->owner()->id;
+        }
+
+        return isset($this->owners()[$collection->owner_id]);
     }
 }

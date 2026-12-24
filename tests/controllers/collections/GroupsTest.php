@@ -7,6 +7,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\GroupFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class GroupsTest extends \PHPUnit\Framework\TestCase
@@ -235,6 +236,27 @@ class GroupsTest extends \PHPUnit\Framework\TestCase
             'user_id' => $user->id,
             'collection_id' => $collection->id,
             'type' => 'write',
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/group", [
+            'csrf_token' => $this->csrfToken(forms\collections\EditCollectionGroup::class),
+            'name' => $group_name,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertSame(0, models\Group::count());
+    }
+
+    public function testUpdateFailsIfCollectionIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        /** @var string */
+        $group_name = $this->fake('text', 50);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'group_id' => null,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/group", [

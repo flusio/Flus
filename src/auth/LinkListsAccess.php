@@ -102,7 +102,7 @@ class LinkListsAccess
         return (
             $user &&
             $link_list instanceof models\Collection &&
-            $user->isOwningCollection($link_list)
+            $user->isOwningCollection($link_list, 'user')
         );
     }
 

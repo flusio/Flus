@@ -8,6 +8,7 @@ use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\CollectionToTopicFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\TopicFactory;
 use tests\factories\UserFactory;
 
@@ -381,6 +382,30 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($new_name, $collection->name);
     }
 
+    public function testUpdateWorksIfCollectionIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        /** @var string */
+        $old_name = $this->fakeUnique('words', 3, true);
+        /** @var string */
+        $new_name = $this->fakeUnique('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'name' => $old_name,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\collections\Collection::class),
+            'name' => $new_name,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/edit");
+        $collection = $collection->reload();
+        $this->assertSame($new_name, $collection->name);
+    }
+
     public function testUpdateRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -578,6 +603,33 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($old_description, $collection->description);
     }
 
+    public function testUpdateFailsIfUserIsNoLongerMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->removeMember($user, $admin);
+        /** @var string */
+        $old_name = $this->fakeUnique('words', 3, true);
+        /** @var string */
+        $new_name = $this->fakeUnique('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'name' => $old_name,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/edit", [
+            'csrf_token' => $this->csrfToken(forms\collections\Collection::class),
+            'name' => $new_name,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $collection = $collection->reload();
+        $this->assertSame($old_name, $collection->name);
+    }
+
     public function testUpdateFailsIfCollectionIsSharedWithReadAccess(): void
     {
         $user = $this->login();
@@ -618,6 +670,23 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, '/links');
+        $this->assertFalse(models\Collection::exists($collection->id));
+    }
+
+    public function testDeleteWorksIfCollectionIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\collections\DeleteCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 302);
         $this->assertFalse(models\Collection::exists($collection->id));
     }
 

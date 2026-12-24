@@ -48,7 +48,13 @@ class CollectionFactory extends Database\Factory
             $owner_id = $values['owner_id'];
             assert(is_string($owner_id));
 
-            $values['user_id'] = models\UserOwner::require($owner_id)->user_id;
+            $user_owner = models\UserOwner::find($owner_id);
+
+            if ($user_owner) {
+                $values['user_id'] = $user_owner->user_id;
+            } else {
+                $values['user_id'] = UserFactory::create()->id;
+            }
         }
 
         return $values;

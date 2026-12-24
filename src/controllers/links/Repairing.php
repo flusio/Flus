@@ -104,13 +104,17 @@ class Repairing extends BaseController
             $link->url_hash = utils\Belt::hashUrl($link->url);
             $link->save();
 
-            // Transfer the URL status so the link stays in the "read" and "to
-            // read later" lists after its URL changed.
-            $user->transferUrlStatus($old_link, $link);
+            // The statuses are personal: they are left untouched when the
+            // link belongs to a team.
+            if ($user->isOwningLink($link, 'user')) {
+                // Transfer the URL status so the link stays in the "read" and "to
+                // read later" lists after its URL changed.
+                $user->transferUrlStatus($old_link, $link);
 
-            // Mark the old URL as dismissed to avoid the link reappearing in
-            // the journal.
-            $user->markAsDismissed($old_link);
+                // Mark the old URL as dismissed to avoid the link reappearing in
+                // the journal.
+                $user->markAsDismissed($old_link);
+            }
         }
 
         $link_fetcher_service = new services\LinkFetcher([

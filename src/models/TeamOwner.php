@@ -62,4 +62,28 @@ class TeamOwner extends Owner
 
         return $owner;
     }
+
+    /**
+     * Return the owners of the teams the given user is a member of.
+     *
+     * @return self[]
+     */
+    public static function listByMember(User $user): array
+    {
+        $sql = <<<SQL
+            SELECT o.*
+            FROM owners o, team_memberships tm
+
+            WHERE o.team_id = tm.team_id
+            AND tm.user_id = :user_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $user->id,
+        ]);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
 }

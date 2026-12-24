@@ -7,6 +7,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\GroupFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\TopicFactory;
 use tests\factories\UserFactory;
 
@@ -42,6 +43,32 @@ class ExploreTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, $topic_label);
         $this->assertResponseContains($response, $collection_name);
         $this->assertResponseTemplateName($response, 'explore/show.html.twig');
+    }
+
+    public function testShowAttributesCollectionsOfOrganisationsToTheOrganisation(): void
+    {
+        $topic = TopicFactory::create();
+        $user = UserFactory::create();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'is_public' => true,
+            'owner_id' => $team_owner->id,
+        ]);
+        $collection->setTopics([$topic]);
+        $link = LinkFactory::create([
+            'is_hidden' => false,
+            'owner_id' => $team_owner->id,
+        ]);
+        $link->addCollection($collection, by: $user);
+
+        $response = $this->appRun('GET', "/explore?topic={$topic->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'By Acme Corp');
     }
 
     public function testShowDoesNotListCollectionsIfEmpty(): void

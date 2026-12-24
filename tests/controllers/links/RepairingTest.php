@@ -5,6 +5,7 @@ namespace App\controllers\links;
 use App\forms;
 use App\models;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class RepairingTest extends \PHPUnit\Framework\TestCase
@@ -321,6 +322,33 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse($user->hasDismissed($link));
     }
 
+    public function testCreateWorksIfLinkIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        /** @var string */
+        $old_url = $this->fakeUnique('url');
+        $new_url = 'https://flus.fr/carnet/index.html';
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'url' => $old_url,
+            'fetched_code' => 404,
+        ]);
+        $this->mockHttpWithFixture($new_url, 'responses/flus.fr_carnet_index.html');
+
+        $response = $this->appRun('POST', "/links/{$link->id}/repair", [
+            'url' => $new_url,
+            'force_sync' => false,
+            'csrf_token' => $this->csrfToken(forms\links\RepairLink::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}/repair");
+        $link = $link->reload();
+        $this->assertSame($new_url, $link->url);
+        $this->assertSame($organisation->defaultTeam()->owner()->id, $link->owner_id);
+    }
+
     public function testCreateRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -464,6 +492,37 @@ class RepairingTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 400);
         $this->assertResponseContains($response, 'You already have a link with this URL.');
+        $link = $link->reload();
+        $this->assertSame($old_url, $link->url);
+    }
+
+    public function testCreateFailsIfTheUrlIsAlreadyOwnedByTheOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        /** @var string */
+        $old_url = $this->fakeUnique('url');
+        /** @var string */
+        $new_url = $this->fakeUnique('url');
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'url' => $old_url,
+        ]);
+        LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'url' => $new_url,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/repair", [
+            'url' => $new_url,
+            'force_sync' => false,
+            'csrf_token' => $this->csrfToken(forms\links\RepairLink::class),
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'The organisation already has a link with this URL.');
         $link = $link->reload();
         $this->assertSame($old_url, $link->url);
     }

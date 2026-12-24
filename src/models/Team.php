@@ -39,8 +39,7 @@ class Team
     {
         $this->id = \Minz\Random::timebased();
         $this->type = 'default';
-        $this->organisation_id = $organisation->id;
-        $this->memoizeValue('organisation', $organisation);
+        $this->setOrganisation($organisation);
     }
 
     public function organisation(): Organisation
@@ -48,6 +47,12 @@ class Team
         return $this->memoize('organisation', fn(): Organisation => (
             Organisation::require($this->organisation_id)
         ));
+    }
+
+    public function setOrganisation(Organisation $organisation): void
+    {
+        $this->organisation_id = $organisation->id;
+        $this->memoizeValue('organisation', $organisation);
     }
 
     /**
@@ -81,5 +86,13 @@ class Team
                 'user_id' => $user->id,
             ])
         ));
+    }
+
+    /**
+     * Return whether the given user is a member of the team.
+     */
+    public function hasMember(User $user): bool
+    {
+        return $this->membership($user) !== null;
     }
 }

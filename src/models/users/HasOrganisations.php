@@ -58,5 +58,6 @@ trait HasOrganisations
 
         $this->unmemoize('organisations');
         $this->unmemoize('dependent_organisations');
+        $this->unmemoize('owners');
     }
 }

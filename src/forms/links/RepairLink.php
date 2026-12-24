@@ -61,12 +61,16 @@ class RepairLink extends BaseForm
             'url_hash' => utils\Belt::hashUrl($this->url),
         ]);
 
-        if ($url_is_already_owned) {
-            $this->addError(
-                'url',
-                'already_owned',
-                _('You already have a link with this URL.'),
-            );
+        if (!$url_is_already_owned) {
+            return;
         }
+
+        if ($link->owner() instanceof models\TeamOwner) {
+            $message = _('The organisation already has a link with this URL.');
+        } else {
+            $message = _('You already have a link with this URL.');
+        }
+
+        $this->addError('url', 'already_owned', $message);
     }
 }

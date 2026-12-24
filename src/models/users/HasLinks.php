@@ -17,14 +17,17 @@ trait HasLinks
      *
      * The owner type restricts the check to a type of owners: `user` only
      * accepts the links owned by the personal owner of the user, while `any`
-     * accepts the links of all their owners. Users only have a personal owner
-     * for now, so both types give the same result.
+     * also accepts the links owned by their teams.
      *
      * @param 'any'|'user' $owner_type
      */
     public function isOwningLink(Link $link, string $owner_type = 'any'): bool
     {
-        return $link->owner_id === $this->owner()->id;
+        if ($owner_type === 'user') {
+            return $link->owner_id === $this->owner()->id;
+        }
+
+        return isset($this->owners()[$link->owner_id]);
     }
 
     /**

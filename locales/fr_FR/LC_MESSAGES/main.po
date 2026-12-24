@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-24 14:59+0100\n"
-"PO-Revision-Date: 2026-12-24 14:59+0100\n"
+"POT-Creation-Date: 2026-12-24 17:17+0100\n"
+"PO-Revision-Date: 2026-12-24 17:18+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -269,7 +269,11 @@ msgstr "Vous devez valider votre compte avant de rejoindre ce partage."
 msgid "You must validate your account before inviting people."
 msgstr "Vous devez valider votre compte avant d’inviter des personnes."
 
-#: forms/links/RepairLink.php:68
+#: forms/links/RepairLink.php:69
+msgid "The organisation already has a link with this URL."
+msgstr "L’organisation possède déjà un lien avec cette URL."
+
+#: forms/links/RepairLink.php:71
 msgid "You already have a link with this URL."
 msgstr "Vous avez déjà un lien avec cette URL."
 
