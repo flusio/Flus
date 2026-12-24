@@ -41,7 +41,23 @@
         {% endif %}
     </div>
 
-    {% if not app.user.isBlocked and not organisation %}
+    {% if not app.user.isBlocked and organisation %}
+        <div class="header__tabs">
+            <a
+                class="header__link {{ tab === 'curation' ? 'header__link--active' : '' }}"
+                {{ page === 'organisation collections' ? 'aria-current="page"' : '' }}
+                href="{{ url('organisation collections', { id: organisation.id }) }}"
+            >
+                {{ icon('link') }}
+
+                <span class="sr-mobile">
+                    {{ t('Curation') }}
+                </span>
+            </a>
+        </div>
+
+        <div class="col--extend no-mobile"></div>
+    {% elseif not app.user.isBlocked %}
         <div class="header__tabs">
             <a
                 class="header__link {{ tab === 'reading' ? 'header__link--active' : '' }}"

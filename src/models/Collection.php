@@ -22,20 +22,17 @@ class Collection extends Source
     #[Database\Column]
     public ?string $group_id = null;
 
-    public function __construct(
-        User $user,
-        string $name = '',
-        string $description = '',
-        bool $is_public = false,
-    ) {
+    /**
+     * Initialize a collection belonging to the given owner and created by the
+     * given user.
+     */
+    public function __construct(Owner $owner, User $by)
+    {
         parent::__construct();
 
         $this->type = 'collection';
-        $this->name = trim($name);
-        $this->description = trim($description);
-        $this->is_public = $is_public;
-        $this->setUser($user);
-        $this->setOwner($user->owner());
+        $this->setOwner($owner);
+        $this->setUser($by);
     }
 
     /**

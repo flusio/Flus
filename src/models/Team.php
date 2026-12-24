@@ -18,6 +18,7 @@ use Minz\Database;
 class Team
 {
     use Database\Recordable;
+    use Database\Resource;
     use utils\Memoizer;
 
     public const VALID_TYPES = ['default'];
@@ -61,6 +62,26 @@ class Team
     public function owner(): TeamOwner
     {
         return $this->memoize('owner', fn(): TeamOwner => TeamOwner::findOrCreateFor($this));
+    }
+
+    /**
+     * Initialize a collection owned by the team and created by the given user.
+     */
+    public function initCollection(User $by): Collection
+    {
+        return new Collection($this->owner(), $by);
+    }
+
+    /**
+     * Return the collections owned by the team.
+     *
+     * @return Collection[]
+     */
+    public function collections(): array
+    {
+        return Collection::listBy([
+            'owner_id' => $this->owner()->id,
+        ]);
     }
 
     /**

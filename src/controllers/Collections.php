@@ -180,6 +180,8 @@ class Collections extends BaseController
      *
      * @response 302 :from
      *     If the CSRF token is invalid.
+     * @response 302 /organisations/:id/collections
+     *     On success, if the collection belongs to an organisation.
      * @response 302 /links
      *     On success.
      *
@@ -209,6 +211,13 @@ class Collections extends BaseController
 
         $collection->remove();
 
-        return Response::redirect('links');
+        $owner = $collection->owner();
+        if ($owner instanceof models\TeamOwner) {
+            return Response::redirect('organisation collections', [
+                'id' => $owner->team()->organisation_id,
+            ]);
+        } else {
+            return Response::redirect('links');
+        }
     }
 }

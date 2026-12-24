@@ -24,6 +24,10 @@
     {% set current_tab = can_update ? 'links' : 'reading' %}
 {% endif %}
 
+{% if organisation %}
+    {% set current_tab = 'curation' %}
+{% endif %}
+
 {% block title %}{{ source_name }}{% endblock %}
 {% block canonical %}{{ url_full('source', current_url_params) }}{% endblock %}
 

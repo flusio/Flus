@@ -1,0 +1,43 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% block title %}{{ t('Collections') }}{% endblock %}
+{% block canonical %}{{ url_full('organisation collections', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation collections', tab: 'curation' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: t('Collections'), reset: true }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="flow flow--large">
+        <h1 class="text--center">{{ t('Collections') }}</h1>
+
+        <div class="grid">
+            <button
+                class="button--card"
+                data-controller="modal-opener"
+                data-action="modal-opener#fetch"
+                data-modal-opener-selector-value="{{ url('new team collection', { id: organisation.defaultTeam.id }) }}"
+                aria-haspopup="dialog"
+                aria-controls="modal"
+            >
+                {{ icon('plus-circle') }}
+                {{ t('Create a collection') }}
+            </button>
+
+            {% for collection in collections %}
+                {{ include('collections/_collection.html.twig', {
+                    collection: collection,
+                    display_by: false,
+                    display_number_links: true,
+                    display_visibility: collection.is_public,
+                }) }}
+            {% endfor %}
+
+            {{ include('grids/_placeholder.html.twig', { count: collections | length + 1 }) }}
+        </div>
+    </div>
+{% endblock %}
