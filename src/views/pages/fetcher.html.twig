@@ -37,7 +37,7 @@
 
         <ul class="flow flow--smaller">
             <li>
-                {{ t('<strong>The feeds followed by its users.</strong> This way, they are informed of your new publications and can read them on your website. Each feed is fetched once for all the people following it. It is checked every 1 to 24 hours, depending on how often it publishes new content.') | raw }}
+                {{ t('<strong>The feeds followed by its users.</strong> This way, they are informed of your new publications and can read them on your website.') | raw }}
             </li>
 
             <li>
@@ -54,7 +54,10 @@
         <ul class="flow flow--smaller">
             <li>{{ t('It makes at most 25 requests per minute to the same host.') }}</li>
             <li>{{ t('It caches the responses according to the <code>Cache-Control</code> and <code>Expires</code> headers.') | raw }}</li>
-            <li>{{ t('It takes the <code>Retry-After</code> header into account when your server responds with a 429 status code.') | raw }}</li>
+            <li>{{ t('It takes the <code>Retry-After</code> header into account, for up to one week, when your server responds with a 429 or 503 status code.') | raw }}</li>
+            <li>{{ t('Each feed is fetched once for all the people following it.') }}</li>
+            <li>{{ t('Each feed is checked every 1 to 24 hours, depending on how often it publishes new content.') }}</li>
+            <li>{{ t('When a feed fails, it is checked less and less often, down to once a week. After a month of failures, or as soon as your server responds with a 410 status code, it is no longer checked, unless someone adds it again.') }}</li>
         </ul>
 
         <h2>{{ t('Why %s ignores robots.txt', [app.brand]) }}</h2>
@@ -66,7 +69,7 @@
         <h2>{{ t('How to block %s', [app.brand]) }}</h2>
 
         <p>
-            {{ t('You can block the requests whose user agent starts with <code>flus/</code>. %s will keep sending requests to your server, but the people following your feeds will no longer receive your new content.', [app.brand]) | raw }}
+            {{ t('You can block the requests whose user agent starts with <code>flus/</code>. The requests for your feeds will become less and less frequent, then stop after a month. The people following your feeds will no longer receive your new content. %s will still try to fetch the pages that its users save.', [app.brand]) | raw }}
         </p>
     </div>
 

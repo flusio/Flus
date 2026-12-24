@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-24 11:57+0100\n"
-"PO-Revision-Date: 2026-12-24 11:57+0100\n"
+"POT-Creation-Date: 2026-12-24 12:26+0100\n"
+"PO-Revision-Date: 2026-12-24 12:26+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1665,7 +1665,7 @@ msgstr "Accéder à la navigation"
 
 #: views/layouts/base.html.twig:89 views/pages/about.html.twig:3
 #: views/pages/about.html.twig:11 views/pages/about.html.twig:15
-#: views/pages/fetcher.html.twig:75 views/support/show.html.twig:124
+#: views/pages/fetcher.html.twig:78 views/support/show.html.twig:124
 #, php-format
 msgid "About %s"
 msgstr "À propos de %s"
@@ -3606,15 +3606,11 @@ msgstr "Ce que %s récupère"
 #: views/pages/fetcher.html.twig:40
 msgid ""
 "<strong>The feeds followed by its users.</strong> This way, they are "
-"informed of your new publications and can read them on your website. Each "
-"feed is fetched once for all the people following it. It is checked every 1 "
-"to 24 hours, depending on how often it publishes new content."
+"informed of your new publications and can read them on your website."
 msgstr ""
 "<strong>Les flux suivis par ses utilisateur·ices.</strong> Ces personnes "
 "sont ainsi informées de vos nouvelles publications et peuvent les lire sur "
-"votre site. Chaque flux n’est récupéré qu’une fois pour toutes les personnes "
-"qui le suivent. Il est vérifié toutes les 1 à 24 heures, selon la fréquence "
-"à laquelle il publie de nouveaux contenus."
+"votre site."
 
 #: views/pages/fetcher.html.twig:44
 #, php-format
@@ -3656,18 +3652,43 @@ msgstr ""
 
 #: views/pages/fetcher.html.twig:57
 msgid ""
-"It takes the <code>Retry-After</code> header into account when your server "
-"responds with a 429 status code."
+"It takes the <code>Retry-After</code> header into account, for up to one "
+"week, when your server responds with a 429 or 503 status code."
 msgstr ""
-"L’en-tête <code>Retry-After</code> est pris en compte quand votre serveur "
-"répond avec un code 429."
+"L’en-tête <code>Retry-After</code> est pris en compte, dans la limite d’une "
+"semaine, quand votre serveur répond avec un code 429 ou 503."
+
+#: views/pages/fetcher.html.twig:58
+msgid "Each feed is fetched once for all the people following it."
+msgstr ""
+"Chaque flux n’est récupéré qu’une fois pour toutes les personnes qui le "
+"suivent."
+
+#: views/pages/fetcher.html.twig:59
+msgid ""
+"Each feed is checked every 1 to 24 hours, depending on how often it "
+"publishes new content."
+msgstr ""
+"Chaque flux est vérifié toutes les 1 à 24 heures, selon la fréquence à "
+"laquelle il publie de nouveaux contenus."
 
 #: views/pages/fetcher.html.twig:60
+msgid ""
+"When a feed fails, it is checked less and less often, down to once a week. "
+"After a month of failures, or as soon as your server responds with a 410 "
+"status code, it is no longer checked, unless someone adds it again."
+msgstr ""
+"Lorsque la récupération d’un flux échoue, il est vérifié de moins en moins "
+"souvent, jusqu’à ne l’être plus qu’une fois par semaine. Après un mois "
+"d’échecs, ou dès que votre serveur répond avec un code 410, il n’est plus "
+"vérifié, sauf si quelqu’un l’ajoute à nouveau."
+
+#: views/pages/fetcher.html.twig:63
 #, php-format
 msgid "Why %s ignores robots.txt"
 msgstr "Pourquoi %s ignore robots.txt"
 
-#: views/pages/fetcher.html.twig:63
+#: views/pages/fetcher.html.twig:66
 #, php-format
 msgid ""
 "%s is not a crawler: it only fetches the feeds and pages added by its users, "
@@ -3679,22 +3700,24 @@ msgstr ""
 "leurs images sont récupérées. Aucun site n’est exploré. Le fichier "
 "robots.txt est destiné aux robots d’indexation, il n’est donc pas lu."
 
-#: views/pages/fetcher.html.twig:66
+#: views/pages/fetcher.html.twig:69
 #, php-format
 msgid "How to block %s"
 msgstr "Comment bloquer %s"
 
-#: views/pages/fetcher.html.twig:69
+#: views/pages/fetcher.html.twig:72
 #, php-format
 msgid ""
 "You can block the requests whose user agent starts with <code>flus/</code>. "
-"%s will keep sending requests to your server, but the people following your "
-"feeds will no longer receive your new content."
+"The requests for your feeds will become less and less frequent, then stop "
+"after a month. The people following your feeds will no longer receive your "
+"new content. %s will still try to fetch the pages that its users save."
 msgstr ""
 "Vous pouvez bloquer les requêtes dont l’agent utilisateur commence par "
-"<code>flus/</code>. %s continuera d’envoyer des requêtes à votre serveur, "
-"mais les personnes qui suivent vos flux ne recevront plus vos nouveaux "
-"contenus."
+"<code>flus/</code>. Les requêtes pour vos flux deviendront de moins en moins "
+"fréquentes, puis cesseront au bout d’un mois. Les personnes qui suivent vos "
+"flux ne recevront plus vos nouveaux contenus. %s continuera d’essayer de "
+"récupérer les pages que ses utilisateur·ices enregistrent."
 
 #: views/pages/terms.html.twig:3 views/pages/terms.html.twig:4
 #: views/pages/terms.html.twig:12 views/pages/terms.html.twig:16
