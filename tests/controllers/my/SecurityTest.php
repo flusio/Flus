@@ -14,6 +14,7 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\ApplicationHelper;
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
+    use \Minz\Tests\MailerAsserts;
     use \Minz\Tests\ResponseAsserts;
     use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
@@ -34,6 +35,18 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, 'You can change your login details here');
         $this->assertResponseTemplateName($response, 'my/security/show.html.twig');
+    }
+
+    public function testShowTellsIfTheEmailIsNotValidated(): void
+    {
+        $this->login([
+            'validated_at' => null,
+        ], confirmed_password_at: \Minz\Time::now());
+
+        $response = $this->appRun('GET', '/my/security');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'This address is not validated yet.');
     }
 
     public function testShowRedirectsIfPasswordIsNotConfirmed(): void
@@ -83,6 +96,77 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         $user = $user->reload();
         $this->assertSame($new_email, $user->email);
         $this->assertTrue($user->verifyPassword($new_password));
+    }
+
+    public function testUpdateInvalidatesTheEmailAndSendsAValidationEmailIfEmailChanges(): void
+    {
+        $user = $this->login([
+            'email' => 'alix@example.org',
+            'validated_at' => \Minz\Time::ago(1, 'year'),
+        ], confirmed_password_at: \Minz\Time::now());
+
+        $this->assertEmailsCount(0);
+
+        $response = $this->appRun('POST', '/my/security', [
+            'csrf_token' => $this->csrfToken(forms\security\Credentials::class),
+            'email' => 'charlie@example.org',
+            'password' => '',
+        ]);
+
+        $this->assertResponseCode($response, 302, '/my/security');
+        $user = $user->reload();
+        $this->assertFalse($user->isEmailValidated());
+        $this->assertNotNull($user->validation_token);
+        $this->assertEmailsCount(1);
+        $email_sent = \Minz\Tests\Mailer::take();
+        $this->assertNotNull($email_sent);
+        $this->assertEmailSubject($email_sent, '[Flus] Confirm your account');
+        $this->assertEmailContainsTo($email_sent, 'charlie@example.org');
+        $this->assertEmailContainsBody($email_sent, $user->validation_token);
+    }
+
+    public function testUpdateReplacesTheValidationTokenIfEmailChanges(): void
+    {
+        $token = TokenFactory::create([
+            'expired_at' => \Minz\Time::fromNow(1, 'day'),
+        ]);
+        $user = $this->login([
+            'email' => 'alix@example.org',
+            'validated_at' => null,
+            'validation_token' => $token->token,
+        ], confirmed_password_at: \Minz\Time::now());
+
+        $this->appRun('POST', '/my/security', [
+            'csrf_token' => $this->csrfToken(forms\security\Credentials::class),
+            'email' => 'charlie@example.org',
+            'password' => '',
+        ]);
+
+        $this->assertFalse(models\Token::exists($token->token));
+        $user = $user->reload();
+        $this->assertNotNull($user->validation_token);
+        $this->assertTrue(models\Token::exists($user->validation_token));
+    }
+
+    public function testUpdateKeepsTheEmailValidatedIfEmailDoesNotChange(): void
+    {
+        /** @var string */
+        $new_password = $this->fake('password');
+        $user = $this->login([
+            'email' => 'alix@example.org',
+            'validated_at' => \Minz\Time::ago(1, 'year'),
+        ], confirmed_password_at: \Minz\Time::now());
+
+        $response = $this->appRun('POST', '/my/security', [
+            'csrf_token' => $this->csrfToken(forms\security\Credentials::class),
+            'email' => 'alix@example.org',
+            'password' => $new_password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/my/security');
+        $user = $user->reload();
+        $this->assertTrue($user->isEmailValidated());
+        $this->assertEmailsCount(0);
     }
 
     public function testUpdateDoesNotChangePasswordIfEmpty(): void

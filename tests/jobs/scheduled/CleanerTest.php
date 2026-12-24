@@ -290,6 +290,21 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue(models\User::exists($user->id));
     }
 
+    public function testPerformKeepsOldUsersWithAnInvalidatedEmail(): void
+    {
+        $this->freeze();
+        $cleaner_job = new Cleaner();
+        $user = UserFactory::create([
+            'created_at' => \Minz\Time::ago(1, 'year'),
+            'validated_at' => null,
+            'email_invalidated_at' => \Minz\Time::ago(2, 'months'),
+        ]);
+
+        $cleaner_job->perform();
+
+        $this->assertTrue(models\User::exists($user->id));
+    }
+
     public function testPerformDeletesInactiveAndNotifiedUsers(): void
     {
         $this->freeze();

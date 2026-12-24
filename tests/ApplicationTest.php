@@ -196,6 +196,21 @@ class ApplicationTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, '/my/account/validation');
     }
 
+    public function testRunDoesNotRedirectIfEmailInvalidatedLessThan1DayAgo(): void
+    {
+        $this->login([
+            'created_at' => \Minz\Time::ago(1, 'year'),
+            'validated_at' => null,
+            'email_invalidated_at' => \Minz\Time::ago(2, 'hours'),
+        ]);
+        $request = new \Minz\Request('GET', '/journal');
+
+        $application = new Application();
+        $response = $application->run($request);
+
+        $this->assertResponseCode($response, 200);
+    }
+
     public function testRunRedirectsIfUserSubscriptionIsOverdue(): void
     {
         \App\Configuration::$application['subscriptions_enabled'] = true;

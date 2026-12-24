@@ -39,11 +39,22 @@
                 type="email"
                 value="{{ form.email }}"
                 required
+                {% if not app.user.isEmailValidated %}
+                    aria-describedby="email-caption"
+                {% endif %}
                 {% if form.isInvalid('email') %}
                     aria-errormessage="email-error"
                     aria-invalid="true"
                 {% endif %}
             >
+
+            {% if not app.user.isEmailValidated %}
+                <p id="email-caption" class="form-group__caption">
+                    {{ icon('error') }}
+                    {{ t('This address is not validated yet.') }}
+                    <a href="{{ url('account validation') }}">{{ t('Validate your account.') }}</a>
+                </p>
+            {% endif %}
         </div>
 
         <div class="form-group">

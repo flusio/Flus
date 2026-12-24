@@ -19,6 +19,9 @@ trait EmailValidable
     #[Database\Column]
     public ?string $validation_token = null;
 
+    #[Database\Column]
+    public ?\DateTimeImmutable $email_invalidated_at = null;
+
     /**
      * Mark the email of the user as validated, and delete the validation
      * token if any.
@@ -34,13 +37,39 @@ trait EmailValidable
     }
 
     /**
+     * Mark the email of the user as not validated, and replace the validation
+     * token by a new one.
+     *
+     * The token is saved, but the user is not.
+     */
+    public function invalidateEmail(): void
+    {
+        if ($this->validation_token) {
+            Token::delete($this->validation_token);
+        }
+
+        $token = new Token(1, 'day', 16);
+        $token->save();
+        $this->validation_token = $token->token;
+
+        // The date is kept if the email was not validated, otherwise changing
+        // the email again would extend the delay to validate it.
+        if ($this->isEmailValidated()) {
+            $this->validated_at = null;
+            $this->email_invalidated_at = \Minz\Time::now();
+        }
+    }
+
+    /**
      * Return whether the user must validate its email or not.
      *
-     * Note they has 1 day to test the application before being forced to validate.
+     * They have 1 day to do it, starting from the creation of their account
+     * or from the invalidation of their email.
      */
     public function mustValidateEmail(): bool
     {
-        return !$this->isEmailValidated() && $this->created_at < \Minz\Time::ago(1, 'day');
+        $not_validated_since = $this->email_invalidated_at ?? $this->created_at;
+        return !$this->isEmailValidated() && $not_validated_since < \Minz\Time::ago(1, 'day');
     }
 
     /**
@@ -62,6 +91,7 @@ trait EmailValidable
         $sql = <<<SQL
             SELECT * FROM users
             WHERE validated_at IS NULL
+            AND email_invalidated_at IS NULL
             AND created_at < :since
             AND EXISTS (
                 SELECT 1
@@ -92,6 +122,7 @@ trait EmailValidable
         $sql = <<<SQL
             DELETE FROM users
             WHERE validated_at IS NULL
+            AND email_invalidated_at IS NULL
             AND created_at < :since
             AND NOT EXISTS (
                 SELECT 1

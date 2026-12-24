@@ -5,8 +5,10 @@ namespace App\controllers\my;
 use App\auth;
 use App\controllers\BaseController;
 use App\forms;
+use App\mailers;
 use App\models;
 use App\utils;
+use Minz\Mailer;
 use Minz\Request;
 use Minz\Response;
 
@@ -41,6 +43,9 @@ class Security extends BaseController
     /**
      * Update email and password of the user.
      *
+     * If the email changes, it must be validated again and a validation email
+     * is sent to the new address.
+     *
      * @request_param string email
      * @request_param string password
      * @request_param string csrf_token
@@ -74,9 +79,17 @@ class Security extends BaseController
         $old_password_hash = $user->password_hash;
 
         $user = $form->model();
+
+        $email_changed = $user->email !== $old_email;
+
+        if ($email_changed) {
+            // Nothing proves yet that the new email belongs to the user.
+            $user->invalidateEmail();
+        }
+
         $user->save();
 
-        if ($user->email !== $old_email || $user->password_hash !== $old_password_hash) {
+        if ($email_changed || $user->password_hash !== $old_password_hash) {
             // We make sure to clean token and sessions to prevent attacker to take
             // control back on the account
             if ($user->reset_token) {
@@ -84,6 +97,11 @@ class Security extends BaseController
             }
             $session = auth\CurrentUser::session();
             models\Session::deleteByUser($user, $session);
+        }
+
+        if ($email_changed) {
+            $mailer_job = new Mailer\Job();
+            $mailer_job->performAsap(mailers\Users::class, 'sendAccountValidationEmail', $user->id);
         }
 
         utils\Notification::success(_('Your changes have been successfully saved.'));

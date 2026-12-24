@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-23 18:53+0100\n"
-"PO-Revision-Date: 2026-12-23 18:53+0100\n"
+"POT-Creation-Date: 2026-12-24 09:33+0100\n"
+"PO-Revision-Date: 2026-12-24 09:33+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -93,7 +93,7 @@ msgid "The authorization request is invalid, please try again."
 msgstr "La demande d’autorisation est invalide, veuillez réessayer."
 
 #: controllers/Mastodon.php:243 controllers/my/Preferences.php:80
-#: controllers/my/Security.php:89
+#: controllers/my/Security.php:107
 msgid "Your changes have been successfully saved."
 msgstr "Vos changements ont été sauvegardés avec succès."
 
@@ -857,7 +857,7 @@ msgstr "(max. %d caractères)"
 #: views/my/preferences/edit.html.twig:128 views/my/profile/edit.html.twig:20
 #: views/my/profile/edit.html.twig:51
 #: views/my/security/confirmation.html.twig:40
-#: views/my/security/show.html.twig:31 views/my/security/show.html.twig:59
+#: views/my/security/show.html.twig:31 views/my/security/show.html.twig:70
 #: views/notes/_note_field.html.twig:19
 #: views/organisations/deletion.html.twig:50
 #: views/organisations/edit.html.twig:19
@@ -880,7 +880,7 @@ msgstr "Erreur :"
 msgid "What’s the purpose of this collection?"
 msgstr "Quelle est la raison d’être de cette collection ?"
 
-#: views/collections/_form.html.twig:46 views/my/security/show.html.twig:53
+#: views/collections/_form.html.twig:46 views/my/security/show.html.twig:64
 #: views/notes/_note_field.html.twig:13 views/streams/_form.html.twig:46
 msgid "(optional)"
 msgstr "(optionnel)"
@@ -939,7 +939,7 @@ msgstr "Modification d’une collection"
 #: views/collections/groups/edit.html.twig:99 views/groups/edit.html.twig:43
 #: views/links/edit.html.twig:126 views/mastodon/show.html.twig:96
 #: views/my/preferences/edit.html.twig:202 views/my/profile/edit.html.twig:70
-#: views/my/security/show.html.twig:98 views/organisations/edit.html.twig:41
+#: views/my/security/show.html.twig:109 views/organisations/edit.html.twig:41
 #: views/sources/follows/edit.html.twig:237 views/streams/edit.html.twig:9
 #: views/streams/views/edit.html.twig:12
 msgid "Save changes"
@@ -2546,7 +2546,7 @@ msgstr "Votre mot de passe"
 
 #: views/my/account/deletion.html.twig:110
 #: views/my/security/confirmation.html.twig:65
-#: views/my/security/show.html.twig:84
+#: views/my/security/show.html.twig:95
 #: views/organisations/deletion.html.twig:75
 #: views/organisations/members/deletion.html.twig:115
 #: views/passwords/edit.html.twig:56 views/registrations/new.html.twig:140
@@ -2708,11 +2708,19 @@ msgstr "Vous pouvez changer vos identifiants de connexion ici."
 msgid "Your email address"
 msgstr "Votre adresse courriel"
 
-#: views/my/security/show.html.twig:51
+#: views/my/security/show.html.twig:54
+msgid "This address is not validated yet."
+msgstr "Cette adresse n’est pas encore validée."
+
+#: views/my/security/show.html.twig:55
+msgid "Validate your account."
+msgstr "Valider votre compte."
+
+#: views/my/security/show.html.twig:62
 msgid "New password"
 msgstr "Nouveau mot de passe"
 
-#: views/my/security/show.html.twig:92
+#: views/my/security/show.html.twig:103
 msgid "Leave this field empty if you want to keep your current password."
 msgstr ""
 "Laissez ce champ vide si vous souhaitez conserver votre mot de passe actuel."

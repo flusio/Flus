@@ -55,6 +55,7 @@ CREATE TABLE users (
 
     validated_at TIMESTAMPTZ,
     validation_token TEXT REFERENCES tokens ON DELETE SET NULL ON UPDATE CASCADE,
+    email_invalidated_at TIMESTAMPTZ,
     reset_token TEXT REFERENCES tokens ON DELETE SET NULL ON UPDATE CASCADE,
 
     last_activity_at TIMESTAMPTZ NOT NULL DEFAULT date_trunc('second', NOW()),
