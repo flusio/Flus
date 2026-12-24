@@ -255,6 +255,24 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'Original name: Carnet de Flus');
     }
 
+    public function testShowDisplaysThatAStoppedFeedIsNoLongerUpdated(): void
+    {
+        $user = $this->login();
+        /** @var string */
+        $feed_url = $this->fake('url');
+        $feed = FeedFactory::create([
+            'is_public' => true,
+            'feed_url' => $feed_url,
+            'feed_fetched_stopped_at' => \Minz\Time::ago(1, 'week'),
+        ]);
+        $user->follow($feed);
+
+        $response = $this->appRun('GET', "/collections/{$feed->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'The address of this feed stopped working');
+    }
+
     public function testShowRendersCorrectlyIfPublicAndNotConnected(): void
     {
         $user = UserFactory::create();

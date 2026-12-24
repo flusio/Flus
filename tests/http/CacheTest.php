@@ -211,6 +211,56 @@ class CacheTest extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testSaveResponseWithRetryAfterHeaderAndServiceUnavailable(): void
+    {
+        $this->freeze();
+        $url = 'https://example.com';
+        $retry_after = 60 * 60 * 24;
+        $raw_response = <<<TEXT
+            HTTP/2 503
+            Content-type: text/plain
+            Retry-After: {$retry_after}
+
+            Hello World!
+            TEXT;
+
+        $this->cacheHttpResponse($url, $raw_response);
+
+        $cache_item = self::$http_cache->getItem($url);
+        $this->assertSame($url, $cache_item->getKey());
+        $this->assertTrue($cache_item->isHit());
+        $this->assertEquals(
+            \Minz\Time::fromNow(24, 'hours'),
+            $cache_item->getExpiration(),
+        );
+    }
+
+    public function testSaveResponseWithRetryAfterAndCacheControlMaxAgeHeaders(): void
+    {
+        $this->freeze();
+        $url = 'https://example.com';
+        $retry_after = 60 * 60 * 24;
+        $max_age = 60 * 60;
+        $raw_response = <<<TEXT
+            HTTP/2 429
+            Content-type: text/plain
+            Retry-After: {$retry_after}
+            Cache-Control: max-age={$max_age}
+
+            Hello World!
+            TEXT;
+
+        $this->cacheHttpResponse($url, $raw_response);
+
+        $cache_item = self::$http_cache->getItem($url);
+        $this->assertSame($url, $cache_item->getKey());
+        $this->assertTrue($cache_item->isHit());
+        $this->assertEquals(
+            \Minz\Time::fromNow(24, 'hours'),
+            $cache_item->getExpiration(),
+        );
+    }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('unsupportedStatusCodesProvider')]
     public function testSaveResponseWithUnsupportedStatusCodes(int $code): void
     {

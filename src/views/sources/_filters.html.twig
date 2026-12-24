@@ -100,12 +100,12 @@
         </div>
     </div>
 
-    {% if display_subscription_filters %}
-        <div class="filters__section">
-            <div class="cols cols--gap-small cols--center">
-                <div class="col--size2"></div>
+    <div class="filters__section">
+        <div class="cols cols--gap-small cols--center">
+            <div class="col--size2"></div>
 
-                <div class="col--size10 flow flow--small">
+            <div class="col--size10 flow flow--small">
+                {% if display_subscription_filters %}
                     <div>
                         <input
                             type="checkbox"
@@ -133,8 +133,22 @@
                             {{ t('Only the sources that differ from the recommendation for the journal') }}
                         </label>
                     </div>
+                {% endif %}
+
+                <div>
+                    <input
+                        type="checkbox"
+                        id="{{ id }}-fetch-stopped"
+                        data-filter-target="flag"
+                        value="fetch-stopped"
+                        data-action="filter#filter"
+                    >
+
+                    <label for="{{ id }}-fetch-stopped">
+                        {{ t('Only the inaccessible feeds') }}
+                    </label>
                 </div>
             </div>
         </div>
-    {% endif %}
+    </div>
 </details>

@@ -53,6 +53,12 @@
                     <span title="{{ t('Feed of %s website', [source.feedWebsiteHost]) }}">
                         {{ source.feedWebsiteHost }}
                     </span>
+
+                    {% if source.isStopped %}
+                        <span class="badge badge--warning" title="{{ t('The address of this feed stopped working, so %s no longer checks it.', [app.brand]) }}">
+                            {{ icon('disconnect') }} {{ t('inaccessible') }}
+                        </span>
+                    {% endif %}
                 {% else %}
                     {{ t('By') }}
                     {%- for publisher in source.publishers -%}

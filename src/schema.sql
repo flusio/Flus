@@ -245,6 +245,9 @@ CREATE TABLE collections (
     feed_fetched_at TIMESTAMPTZ,
     feed_fetched_next_at TIMESTAMPTZ,
     feed_fetched_error TEXT,
+    feed_fetched_failures_count INTEGER NOT NULL DEFAULT 0,
+    feed_fetched_failing_since TIMESTAMPTZ,
+    feed_fetched_stopped_at TIMESTAMPTZ,
 
     open_invitation_token TEXT,
 
@@ -254,7 +257,7 @@ CREATE TABLE collections (
 CREATE INDEX idx_collections_user_id ON collections(user_id);
 CREATE INDEX idx_collections_owner_id ON collections(owner_id);
 CREATE UNIQUE INDEX idx_collections_owner_id_journal ON collections(owner_id) WHERE type = 'journal';
-CREATE INDEX idx_collections_feed_fetched_next_at ON collections(feed_fetched_next_at);
+CREATE INDEX idx_collections_feed_fetched_next_at ON collections(feed_fetched_next_at) WHERE feed_fetched_stopped_at IS NULL;
 CREATE INDEX idx_collections_feed_url ON collections USING hash (feed_url);
 CREATE INDEX idx_collections_image_filename_pattern ON collections(image_filename text_pattern_ops) WHERE image_filename IS NOT NULL;
 CREATE UNIQUE INDEX idx_collections_open_invitation_token ON collections(open_invitation_token) WHERE open_invitation_token IS NOT NULL;

@@ -181,6 +181,28 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(3, $links_number);
     }
 
+    public function testSyncRestartsStoppedFeedOnSuccess(): void
+    {
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $this->mockHttpWithFixture($feed_url, 'responses/flus.fr_carnet_feeds_all.atom.xml');
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_failures_count' => 8,
+            'feed_fetched_failing_since' => \Minz\Time::ago(3, 'months'),
+            'feed_fetched_stopped_at' => \Minz\Time::ago(2, 'months'),
+        ]);
+
+        $response = $this->appRun('CLI', '/feeds/sync', [
+            'id' => $feed->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $feed = $feed->reload();
+        $this->assertFalse($feed->isStopped());
+        $this->assertSame(0, $feed->feed_fetched_failures_count);
+        $this->assertNull($feed->feed_fetched_failing_since);
+    }
+
     public function testSyncSavesResponseInCache(): void
     {
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';

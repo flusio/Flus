@@ -163,7 +163,7 @@ class Sources extends BaseController
 
         $feed = $form->feed();
 
-        if (!$feed->isPersisted()) {
+        if (!$feed->isPersisted() || $feed->canBeRestarted()) {
             $feed_fetcher_service = new services\FeedFetcher([
                 'http_timeout' => 10,
                 'ignore_rate_limit' => true,

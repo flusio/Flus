@@ -106,6 +106,12 @@
                             {{ source.feedWebsiteHost }}
                         </a>
                     </span>
+
+                    {% if source.isStopped %}
+                        <span class="badge badge--warning" title="{{ t('The address of this feed stopped working, so %s no longer checks it.', [app.brand]) }}">
+                            {{ icon('disconnect') }} {{ t('inaccessible') }}
+                        </span>
+                    {% endif %}
                 {% endif %}
 
                 {% if source.isCollection %}

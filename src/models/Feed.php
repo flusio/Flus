@@ -42,6 +42,15 @@ class Feed extends Source
     public ?string $feed_fetched_error = null;
 
     #[Database\Column]
+    public int $feed_fetched_failures_count = 0;
+
+    #[Database\Column]
+    public ?\DateTimeImmutable $feed_fetched_failing_since = null;
+
+    #[Database\Column]
+    public ?\DateTimeImmutable $feed_fetched_stopped_at = null;
+
+    #[Database\Column]
     public ?\DateTimeImmutable $image_fetched_at = null;
 
     #[Database\Column]
@@ -98,6 +107,33 @@ class Feed extends Source
     {
         $url = $this->feedWebsiteUrl();
         return utils\Belt::host($url);
+    }
+
+    /**
+     * Return whether the feed is no longer fetched by the FeedsSync job.
+     */
+    public function isStopped(): bool
+    {
+        return $this->feed_fetched_stopped_at !== null;
+    }
+
+    /**
+     * Return whether a stopped feed can be fetched again at the request of a
+     * user.
+     *
+     * It is limited to one attempt a day so that a user cannot make the
+     * fetcher send repeated requests to a server.
+     */
+    public function canBeRestarted(): bool
+    {
+        if (!$this->isStopped()) {
+            return false;
+        }
+
+        return (
+            $this->feed_fetched_at === null ||
+            $this->feed_fetched_at <= \Minz\Time::ago(1, 'day')
+        );
     }
 
     /**
@@ -162,6 +198,7 @@ class Feed extends Source
                 c.feed_fetched_next_at <= :before
                 OR c.feed_fetched_next_at IS NULL
             )
+            AND c.feed_fetched_stopped_at IS NULL
 
             {$clause_serie}
 
