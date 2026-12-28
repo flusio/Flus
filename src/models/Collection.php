@@ -22,22 +22,20 @@ class Collection extends Source
     #[Database\Column]
     public ?string $group_id = null;
 
-    public static function init(
+    public function __construct(
         User $user,
         string $name = '',
         string $description = '',
         bool $is_public = false,
-    ): self {
-        $collection = new self();
+    ) {
+        parent::__construct();
 
-        $collection->type = 'collection';
-        $collection->name = trim($name);
-        $collection->description = trim($description);
-        $collection->is_public = $is_public;
-        $collection->setUser($user);
-        $collection->setOwner($user->owner());
-
-        return $collection;
+        $this->type = 'collection';
+        $this->name = trim($name);
+        $this->description = trim($description);
+        $this->is_public = $is_public;
+        $this->setUser($user);
+        $this->setOwner($user->owner());
     }
 
     /**

@@ -115,7 +115,7 @@ class Feeds extends BaseController
                 'ignore_rate_limit' => true,
             ]);
 
-            $feed = models\Feed::init($feed_url);
+            $feed = new models\Feed($feed_url);
             $feed_fetcher_service->fetch($feed);
         }
 

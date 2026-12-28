@@ -75,7 +75,7 @@ class OpmlImportator
                 if (isset($feeds_by_feed_urls[$feed_url])) {
                     $feed = $feeds_by_feed_urls[$feed_url];
                 } else {
-                    $feed = models\Feed::init($feed_url);
+                    $feed = new models\Feed($feed_url);
                     $feed->created_at = \Minz\Time::now();
 
                     $feeds_to_create[] = $feed;

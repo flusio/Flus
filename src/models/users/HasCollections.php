@@ -14,7 +14,7 @@ trait HasCollections
 {
     public function initCollection(): Collection
     {
-        return Collection::init($this);
+        return new Collection($this);
     }
 
     /**

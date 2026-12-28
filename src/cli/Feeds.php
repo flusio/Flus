@@ -47,7 +47,7 @@ class Feeds
     public function add(Request $request): Response
     {
         $feed_url = $request->parameters->getString('url', '');
-        $feed = models\Feed::init($feed_url);
+        $feed = new models\Feed($feed_url);
 
         if (!$feed->validate()) {
             $errors = implode(' ', $feed->errors());

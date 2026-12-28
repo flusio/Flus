@@ -56,17 +56,15 @@ class Feed extends Source
     #[Database\Column]
     public ?\DateTimeImmutable $locked_at = null;
 
-    public static function init(string $feed_url): self
+    public function __construct(string $feed_url)
     {
-        $feed = new self();
+        parent::__construct();
 
-        $feed->name = utils\Belt::cut($feed_url, self::NAME_MAX_LENGTH);
-        $feed->feed_url = \SpiderBits\Url::sanitize($feed_url);
-        $feed->type = 'feed';
-        $feed->is_public = true;
-        $feed->setOwner(SystemOwner::get());
-
-        return $feed;
+        $this->type = 'feed';
+        $this->name = utils\Belt::cut($feed_url, self::NAME_MAX_LENGTH);
+        $this->feed_url = \SpiderBits\Url::sanitize($feed_url);
+        $this->is_public = true;
+        $this->setOwner(SystemOwner::get());
     }
 
     public static function findOrBuildByUrl(string $feed_url): self
@@ -78,7 +76,7 @@ class Feed extends Source
         ]);
 
         if (!$feed) {
-            $feed = self::init($feed_url);
+            $feed = new self($feed_url);
         }
 
         return $feed;

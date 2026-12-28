@@ -46,7 +46,7 @@ class Collections extends BaseController
 
         $json_request = $this->toJsonRequest($request);
 
-        $collection = models\Collection::init($user);
+        $collection = new models\Collection($user);
         $form = new forms\Collection(model: $collection);
         $form->handleRequest($json_request);
 

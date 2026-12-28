@@ -137,7 +137,7 @@ trait CollectionsSelector
 
         $collections = [];
         foreach ($this->new_collection_names as $name) {
-            $collections[] = models\Collection::init(
+            $collections[] = new models\Collection(
                 $user,
                 $name,
                 description: '',

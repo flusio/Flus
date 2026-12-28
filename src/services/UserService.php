@@ -19,10 +19,10 @@ class UserService
         // Init the default collections.
         $user->journal();
 
-        $favourites = models\Collection::init($user, _('My favourites'), '', false);
+        $favourites = new models\Collection($user, _('My favourites'), '', false);
         $favourites->save();
 
-        $shares = models\Collection::init($user, _('My shares'), '', true);
+        $shares = new models\Collection($user, _('My shares'), '', true);
         $shares->save();
 
         // Load default feeds
