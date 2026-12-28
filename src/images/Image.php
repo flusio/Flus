@@ -26,6 +26,13 @@ class Image
      */
     private const int BYTES_PER_PIXEL = 8;
 
+    /**
+     * The height/width ratio above which a cover is kept whole.
+     *
+     * It includes the pages in A4 (1.41) and US Letter (1.29) formats.
+     */
+    private const float TALL_RATIO = 1.25;
+
     private \GdImage $resource;
 
     private int $width;
@@ -157,6 +164,56 @@ class Image
     }
 
     /**
+     * Resize the current image to a cover of the given size.
+     *
+     * Unlike resize(), the small images are not enlarged, and the tall images
+     * are not cropped. The empty space is transparent.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
+     */
+    public function resizeCover(int $width, int $height): void
+    {
+        $new_resource = imagecreatetruecolor($width, $height);
+
+        if ($new_resource === false) {
+            throw new \Exception('Cannot create a new true color image');
+        }
+
+        $transparent_color = imagecolorallocatealpha($new_resource, 0, 0, 0, 127);
+
+        if ($transparent_color === false) {
+            throw new \Exception('Cannot create a transparent color');
+        }
+
+        imagealphablending($new_resource, false);
+        imagesavealpha($new_resource, true);
+        imagefill($new_resource, 0, 0, $transparent_color);
+
+        [$src_rect, $dst_rect] = self::coverRectangles(
+            [$this->width, $this->height],
+            [$width, $height]
+        );
+
+        imagecopyresampled(
+            $new_resource,
+            $this->resource,
+            $dst_rect['x'],
+            $dst_rect['y'],
+            $src_rect['x'],
+            $src_rect['y'],
+            $dst_rect['width'],
+            $dst_rect['height'],
+            $src_rect['width'],
+            $src_rect['height']
+        );
+
+        $this->resource = $new_resource;
+        $this->width = $width;
+        $this->height = $height;
+    }
+
+    /**
      * Save the image on disk.
      */
     public function save(string $filepath): bool
@@ -213,6 +270,57 @@ class Image
             'y' => (int)$src_y,
             'width' => (int)$src_width,
             'height' => (int)$src_height,
+        ];
+    }
+
+    /**
+     * Get the src and dst rectangles to be used to generate a cover.
+     *
+     * @see self::resizeCover
+     *
+     * @param array{int, int} $initial_size
+     * @param array{int, int} $destination_size
+     *
+     * @return array{
+     *     array{'x': int, 'y': int, 'width': int, 'height': int},
+     *     array{'x': int, 'y': int, 'width': int, 'height': int},
+     * } The src and dst rectangles to use in imagecopyresampled.
+     */
+    public static function coverRectangles(array $initial_size, array $destination_size): array
+    {
+        [$initial_width, $initial_height] = $initial_size;
+        [$destination_width, $destination_height] = $destination_size;
+
+        $width_scale = $destination_width / $initial_width;
+        $height_scale = $destination_height / $initial_height;
+
+        if ($initial_height / $initial_width > self::TALL_RATIO) {
+            $scale = min($width_scale, $height_scale);
+        } else {
+            $scale = max($width_scale, $height_scale);
+        }
+
+        // Never enlarge the image.
+        $scale = min(1, $scale);
+
+        $dst_width = max(1, min($destination_width, (int) round($initial_width * $scale)));
+        $dst_height = max(1, min($destination_height, (int) round($initial_height * $scale)));
+        $src_width = min($initial_width, (int) round($dst_width / $scale));
+        $src_height = min($initial_height, (int) round($dst_height / $scale));
+
+        return [
+            [
+                'x' => intdiv($initial_width - $src_width, 2),
+                'y' => intdiv($initial_height - $src_height, 2),
+                'width' => $src_width,
+                'height' => $src_height,
+            ],
+            [
+                'x' => intdiv($destination_width - $dst_width, 2),
+                'y' => intdiv($destination_height - $dst_height, 2),
+                'width' => $dst_width,
+                'height' => $dst_height,
+            ],
         ];
     }
 }
