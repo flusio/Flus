@@ -220,7 +220,7 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
     {
         // HTML spec says that ISO-8859-1 should be treated as Windows-1252
         // encoding. See https://encoding.spec.whatwg.org/#names-and-labels
-        $content = 'Test œ'; // btw, "œ" cannot be encoded in iso-8859-1
+        $content = 'Test œ';
         $content = mb_convert_encoding($content, 'Windows-1252', 'UTF-8');
         $text = <<<TEXT
         HTTP/2 200 OK\r
@@ -231,6 +231,26 @@ class ResponseTest extends \PHPUnit\Framework\TestCase
         $response = Response::fromText($text);
         $encoding = $response->encoding();
         $this->assertSame('windows-1252', $encoding);
+
+        $data = $response->utf8Data();
+
+        $this->assertSame('Test œ', $data);
+    }
+
+    public function testUtf8DataWithWindows1252ConvertedToUtf8AsIso88591(): void
+    {
+        // "œ" is encoded as 0x9C in Windows-1252, which is a control
+        // character in ISO-8859-1.
+        $content = 'Test œ';
+        $content = mb_convert_encoding($content, 'Windows-1252', 'UTF-8');
+        $content = mb_convert_encoding($content, 'UTF-8', 'ISO-8859-1');
+        $text = <<<TEXT
+        HTTP/2 200 OK\r
+        Content-Type: application/rss+xml; charset="UTF-8"\r
+        \r
+        {$content}
+        TEXT;
+        $response = Response::fromText($text);
 
         $data = $response->utf8Data();
 

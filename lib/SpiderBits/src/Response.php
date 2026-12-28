@@ -8,6 +8,40 @@ namespace SpiderBits;
  */
 class Response implements \Stringable
 {
+    /**
+     * The C1 control characters and the characters that Windows-1252 encodes
+     * with the same code.
+     */
+    private const array C1_CONTROLS_TO_WINDOWS_1252 = [
+        "\u{0080}" => '€',
+        "\u{0082}" => '‚',
+        "\u{0083}" => 'ƒ',
+        "\u{0084}" => '„',
+        "\u{0085}" => '…',
+        "\u{0086}" => '†',
+        "\u{0087}" => '‡',
+        "\u{0088}" => 'ˆ',
+        "\u{0089}" => '‰',
+        "\u{008A}" => 'Š',
+        "\u{008B}" => '‹',
+        "\u{008C}" => 'Œ',
+        "\u{008E}" => 'Ž',
+        "\u{0091}" => '‘',
+        "\u{0092}" => '’',
+        "\u{0093}" => '“',
+        "\u{0094}" => '”',
+        "\u{0095}" => '•',
+        "\u{0096}" => '–',
+        "\u{0097}" => '—',
+        "\u{0098}" => '˜',
+        "\u{0099}" => '™',
+        "\u{009A}" => 'š',
+        "\u{009B}" => '›',
+        "\u{009C}" => 'œ',
+        "\u{009E}" => 'ž',
+        "\u{009F}" => 'Ÿ',
+    ];
+
     public int $status;
 
     public string $data;
@@ -159,6 +193,11 @@ class Response implements \Stringable
      * encoding from the Content-Type header and/or, for HTML, from the meta
      * tags.
      *
+     * The C1 control characters are replaced by the characters having the
+     * same code in Windows-1252: if these characters are present in a UTF-8
+     * response, it most probably means that Windows-1252 has been encoded to
+     * UTF-8 as if it was ISO-8859-1.
+     *
      * If the content fails to be decoded, an empty string is returned.
      */
     public function utf8Data(): string
@@ -173,7 +212,7 @@ class Response implements \Stringable
             return '';
         }
 
-        return $data;
+        return strtr($data, self::C1_CONTROLS_TO_WINDOWS_1252);
     }
 
     /**
