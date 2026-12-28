@@ -5,6 +5,7 @@ namespace App\controllers\links;
 use App\forms;
 use App\jobs;
 use App\models;
+use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
 use tests\factories\MastodonAccountFactory;
 use tests\factories\NoteFactory;
@@ -79,10 +80,16 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     public function testNewCreatesALinkOwnedByTheUserIfNecessary(): void
     {
         $user = $this->login();
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'owner_id' => UserFactory::create()->owner()->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
             'access_token' => 'a token',
@@ -192,10 +199,16 @@ class MastodonThreadsTest extends \PHPUnit\Framework\TestCase
     public function testCreateCreatesALinkOwnedByTheUserIfNecessary(): void
     {
         $user = $this->login();
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'owner_id' => UserFactory::create()->owner()->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         MastodonAccountFactory::create([
             'user_id' => $user->id,
             'access_token' => 'a token',

@@ -154,6 +154,61 @@ trait InLists
         $this->unmemoizePrefixed('collections_');
         $this->unmemoizePrefixed('number_collections_');
         $this->unmemoizePrefixed('shared_with_');
+        $this->unmemoize('in_public_collection');
+    }
+
+    /**
+     * Return whether the link is in at least one public collection.
+     */
+    public function isInPublicCollection(): bool
+    {
+        return $this->memoize('in_public_collection', function (): bool {
+            $ids = self::listIdsInPublicCollections([$this]);
+            return in_array($this->id, $ids);
+        });
+    }
+
+    /**
+     * Set whether the link is in a public collection.
+     */
+    public function setInPublicCollection(bool $is_in_public_collection): void
+    {
+        $this->memoizeValue('in_public_collection', $is_in_public_collection);
+    }
+
+    /**
+     * Return the ids of the given links that are in at least one public
+     * collection.
+     *
+     * @param self[] $links
+     *
+     * @return string[]
+     */
+    public static function listIdsInPublicCollections(array $links): array
+    {
+        if (!$links) {
+            return [];
+        }
+
+        $link_ids = array_column($links, 'id');
+        $ids_as_question_marks = array_fill(0, count($link_ids), '?');
+        $ids_as_question_marks = implode(', ', $ids_as_question_marks);
+
+        $sql = <<<SQL
+            SELECT DISTINCT lc.link_id
+            FROM links_to_collections lc, collections c
+
+            WHERE lc.link_id IN ({$ids_as_question_marks})
+            AND lc.collection_id = c.id
+            AND c.type = 'collection'
+            AND c.is_public = true
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute($link_ids);
+
+        return array_map(strval(...), $statement->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     /**
@@ -239,6 +294,65 @@ trait InLists
                 CollectionShare::existsForUserAndLink($user, $this, $access_type)
             )
         );
+    }
+
+    /**
+     * Set whether the link is shared with the given user, whatever the type
+     * of access.
+     */
+    public function setSharedWith(User $user, bool $is_shared): void
+    {
+        $this->memoizeValue(['shared_with', $user, 'any'], $is_shared);
+    }
+
+    /**
+     * Return the ids of the given links that are shared with the user (i.e.
+     * they are attached to a shared collection or to an owned collection).
+     *
+     * It must be kept in sync with sharedWith().
+     *
+     * @param self[] $links
+     *
+     * @return string[]
+     */
+    public static function listIdsSharedWith(User $user, array $links): array
+    {
+        if (!$links) {
+            return [];
+        }
+
+        $link_ids = array_column($links, 'id');
+        $ids_as_question_marks = array_fill(0, count($link_ids), '?');
+        $ids_as_question_marks = implode(', ', $ids_as_question_marks);
+
+        $sql = <<<SQL
+            SELECT DISTINCT lc.link_id
+            FROM links_to_collections lc, collections c
+
+            WHERE lc.link_id IN ({$ids_as_question_marks})
+            AND lc.collection_id = c.id
+            AND c.type = 'collection'
+
+            AND (
+                c.owner_id = ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM collection_shares cs
+
+                    WHERE cs.collection_id = c.id
+                    AND cs.user_id = ?
+                )
+            )
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute(array_merge($link_ids, [
+            $user->owner()->id,
+            $user->id,
+        ]));
+
+        return array_map(strval(...), $statement->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     /**

@@ -56,10 +56,17 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
     public function testLabelFromOriginWithLinkUrl(): void
     {
         $user = UserFactory::create();
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
             'title' => 'My link',
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         $formatter = new OriginFormatter($user);
         $origin = \Minz\Url::absoluteFor('link', ['id' => $link->id]);
 
@@ -234,9 +241,15 @@ class OriginFormatterTest extends \PHPUnit\Framework\TestCase
         $user = UserFactory::create();
         $other_user = UserFactory::create(['username' => 'Alix']);
         $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
             'title' => 'My link',
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         $link_origin = \Minz\Url::absoluteFor('link', ['id' => $link->id]);
         $profile_origin = \Minz\Url::absoluteFor('profile', ['id' => $other_user->id]);
         $link_via_link = LinkFactory::create(['origin' => $link_origin]);

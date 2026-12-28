@@ -12,19 +12,20 @@ class LinksAccess
 {
     public static function canView(?models\User $user, models\Link $link): bool
     {
+        if ($user && $user->isOwningLink($link)) {
+            return true;
+        }
+
         if (!$link->is_hidden) {
-            return true;
+            // The links of the feeds are always public. The other ones are
+            // public only if their owner published them in a collection.
+            $is_feed_link = $link->owner_id === models\SystemOwner::ID;
+            if ($is_feed_link || $link->isInPublicCollection()) {
+                return true;
+            }
         }
 
-        if (!$user) {
-            return false;
-        }
-
-        if ($user->isOwningLink($link)) {
-            return true;
-        }
-
-        return $link->sharedWith($user);
+        return $user && $link->sharedWith($user);
     }
 
     public static function canViewOrigin(?models\User $user, models\Link $link): bool

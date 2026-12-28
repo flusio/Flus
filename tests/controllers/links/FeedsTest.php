@@ -2,8 +2,10 @@
 
 namespace App\controllers\links;
 
+use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\UserFactory;
 
 class FeedsTest extends \PHPUnit\Framework\TestCase
 {
@@ -16,10 +18,17 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
     {
         /** @var string */
         $title = $this->fake('words', 3, true);
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
             'title' => $title,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         NoteFactory::create([
             'link_id' => $link->id,
             'content' => '**foo bar**',

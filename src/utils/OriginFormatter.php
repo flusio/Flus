@@ -150,6 +150,10 @@ class OriginFormatter
             $models_by_types[$origin_type] = array_column($models, null, 'id');
         }
 
+        // The access to the links depends on their visibility.
+        $link_models = array_values($models_by_types['link'] ?? []);
+        models\links\Preloader::for($link_models)->visibilityFor($this->context_user);
+
         $collections = [];
 
         // Check the access permissions and memoize the model values.

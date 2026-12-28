@@ -77,6 +77,7 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         ]);
         $collection_not_owned = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
         ]);
         $collection_owned = CollectionFactory::create([
             'owner_id' => $user->owner()->id,

@@ -276,10 +276,16 @@ class LinksTest extends \PHPUnit\Framework\TestCase
     public function testShowReturnsTheLink(): void
     {
         $user = $this->login();
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
-            'owner_id' => UserFactory::create()->owner()->id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
 
         $response = $this->apiRun('GET', "/api/v1/links/{$link->id}");
 

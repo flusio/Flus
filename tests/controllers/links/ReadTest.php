@@ -121,17 +121,23 @@ class ReadTest extends \PHPUnit\Framework\TestCase
     public function testCreateSetsOriginFromTheRefererIfSourceIsNotViewable(): void
     {
         $user = $this->login();
+        $other_user = UserFactory::create();
         $source = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
             'is_public' => false,
+        ]);
+        $public_collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
         ]);
         /** @var string */
         $url = $this->fake('url');
         $link = LinkFactory::create([
-            'owner_id' => $source->owner_id,
+            'owner_id' => $other_user->owner()->id,
             'is_hidden' => false,
             'url' => $url,
         ]);
-        $source->addLinks([$link], by: $source->user());
+        $link->addCollections([$source, $public_collection], by: $other_user);
         $from = \Minz\Url::absoluteFor('journal');
 
         $response = $this->appRun('POST', "/links/{$link->id}/read", [
@@ -394,6 +400,11 @@ class ReadTest extends \PHPUnit\Framework\TestCase
             'url' => $url,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
 
         $response = $this->appRun('POST', "/links/{$link->id}/dismiss", [
             'csrf_token' => $this->csrfToken(forms\links\MarkLinkAsDismissed::class),
@@ -423,6 +434,11 @@ class ReadTest extends \PHPUnit\Framework\TestCase
             'url' => $url,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
         $journal_link = LinkFactory::create([
             'owner_id' => $user->owner()->id,
             'url' => $url,

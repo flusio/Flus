@@ -6,6 +6,7 @@ use App\models\Collection;
 use App\models\Link;
 use App\models\Note;
 use App\models\Source;
+use App\models\SystemOwner;
 use App\models\UrlStatus;
 use App\models\User;
 use App\utils\OriginFormatter;
@@ -118,6 +119,55 @@ class Preloader
 
         foreach ($this->links as $link) {
             $link->preloadNumberNotes($numbers_by_link_ids[$link->id] ?? 0);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Preload what tells if the given user can view the links that they
+     * don't own: whether the links are in a public collection, or in a
+     * collection shared with the user otherwise.
+     */
+    public function visibilityFor(?User $user): self
+    {
+        // Some links accessibility can be checked without additional information:
+        // filter them first to avoid unnecessary database calls.
+        $links = array_filter($this->links, function (Link $link) use ($user): bool {
+            $is_feed_link = $link->owner_id === SystemOwner::ID;
+            if ($is_feed_link) {
+                return false;
+            }
+
+            // The ownership is checked last as it loads the owners of the user.
+            $is_owned = $user && $user->isOwningLink($link);
+            return !$is_owned;
+        });
+
+        if (!$links) {
+            return $this;
+        }
+
+        // A hidden link is never public, whatever its collections.
+        $visible_links = array_filter($links, fn(Link $link): bool => !$link->is_hidden);
+        $ids_in_public_collections = Link::listIdsInPublicCollections($visible_links);
+
+        foreach ($visible_links as $link) {
+            $link->setInPublicCollection(in_array($link->id, $ids_in_public_collections));
+        }
+
+        if (!$user) {
+            return $this;
+        }
+
+        // The access to the remaining links depends on their sharing.
+        $private_links = array_filter($links, fn(Link $link): bool => (
+            $link->is_hidden || !$link->isInPublicCollection()
+        ));
+        $ids_shared = Link::listIdsSharedWith($user, $private_links);
+
+        foreach ($private_links as $link) {
+            $link->setSharedWith($user, in_array($link->id, $ids_shared));
         }
 
         return $this;

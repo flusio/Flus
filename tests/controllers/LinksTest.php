@@ -217,15 +217,22 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, '<strong>foo bar</strong>');
     }
 
-    public function testShowRendersCorrectlyIfNotHiddenAndNotConnected(): void
+    public function testShowRendersCorrectlyIfInPublicCollectionAndNotConnected(): void
     {
         /** @var string */
         $title = $this->fake('words', 3, true);
+        $other_user = UserFactory::create();
         $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
             'fetched_at' => \Minz\Time::now(),
             'title' => $title,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
 
         $response = $this->appRun('GET', "/links/{$link->id}");
 
@@ -234,7 +241,7 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseTemplateName($response, 'links/show.html.twig');
     }
 
-    public function testShowRendersCorrectlyIfNotHiddenAndDoesNotOwnTheLink(): void
+    public function testShowRendersCorrectlyIfInPublicCollectionAndDoesNotOwnTheLink(): void
     {
         $this->login();
         /** @var string */
@@ -246,6 +253,11 @@ class LinksTest extends \PHPUnit\Framework\TestCase
             'title' => $title,
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
 
         $response = $this->appRun('GET', "/links/{$link->id}");
 
@@ -783,6 +795,46 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseContains($response, 'The name must be less than 100 characters');
         $this->assertSame(0, models\Link::count());
         $this->assertSame(0, models\Collection::count());
+    }
+
+    public function testShowFailsIfNotHiddenButOnlyInPrivateCollection(): void
+    {
+        $this->login();
+        $other_user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => false,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 403);
+    }
+
+    public function testShowFailsIfHiddenAndInPublicCollection(): void
+    {
+        $this->login();
+        $other_user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => true,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $other_user);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 403);
     }
 
     public function testEditRendersCorrectly(): void
