@@ -41,7 +41,7 @@ class NewFeed extends BaseForm
     #[Form\OnHandleRequest]
     public function setAutodiscovering(Request $request): void
     {
-        $link = models\Link::findOrBuildByUrl($this->url);
+        $link = models\Link::findOrBuildByUrl($this->url, models\SystemOwner::get(), by: null);
 
         if (!$link->validate()) {
             return;

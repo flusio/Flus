@@ -232,7 +232,7 @@ class FeedFetcher
             } else {
                 // The URL is not associated to the feed in database yet,
                 // so we create a new link.
-                $link = new models\Link($url);
+                $link = new models\Link($url, models\SystemOwner::get(), by: null);
                 $entry_title = trim($entry->title);
                 if ($entry_title) {
                     $link->title = $entry_title;

@@ -117,7 +117,7 @@ class Pocket
             } else {
                 // The user didn't added this link yet, so we'll need to create
                 // it. First, initiate a new model
-                $link = new models\Link($url, $user, false);
+                $link = new models\Link($url, $user->owner(), by: $user);
 
                 if ($item['title']) {
                     $link->title = $item['title'];

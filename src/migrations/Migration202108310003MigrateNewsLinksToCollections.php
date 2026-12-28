@@ -43,7 +43,7 @@ class Migration202108310003MigrateNewsLinksToCollections
             if ($existing_link) {
                 $link = $existing_link;
             } else {
-                $link = new models\Link($url, $user, false);
+                $link = new models\Link($url, $user->owner(), by: $user);
             }
 
             // Update the new "via_*" info of the link

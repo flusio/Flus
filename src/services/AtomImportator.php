@@ -91,7 +91,7 @@ class AtomImportator
                 $link = $owned_links_by_url_hashes[$url_hash];
             } else {
                 // The URL is not known yet, so we create a new link.
-                $link = new models\Link($url, $source_user, false);
+                $link = new models\Link($url, $source->owner(), by: $source_user);
                 $entry_title = trim($entry->title);
                 if ($entry_title) {
                     $link->title = $entry_title;
@@ -156,7 +156,7 @@ class AtomImportator
                 $link = $links_by_url_hashes[$url_hash];
             } else {
                 // The URL is not known yet, so we create a new link.
-                $link = new models\Link($url, $user, false);
+                $link = new models\Link($url, $user->owner(), by: $user);
                 $entry_title = trim($entry->title);
                 if ($entry_title) {
                     $link->title = $entry_title;

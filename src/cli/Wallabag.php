@@ -128,7 +128,8 @@ class Wallabag
             } else {
                 // The user didn't added this link yet, so we'll need to create
                 // it. First, initiate a new model
-                $link = new models\Link($url, $user, is_hidden: !$item['is_public']);
+                $link = new models\Link($url, $user->owner(), by: $user);
+                $link->is_hidden = !$item['is_public'];
 
                 if ($item['title']) {
                     $link->title = $item['title'];

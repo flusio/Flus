@@ -2,7 +2,7 @@
 
 namespace App\models\links;
 
-use App\models\SystemOwner;
+use App\models\Owner;
 use App\models\User;
 use App\utils\Belt;
 use Minz\Database;
@@ -24,26 +24,24 @@ trait AddedByUser
     public ?string $user_id = null;
 
     /**
-     * Return a link with the given URL owned by the user. Any matching link
-     * that already exists in the database is returned.
-     *
-     * If no users are passed, the method looks for a link of the system owner.
+     * Return a link with the given URL belonging to the owner. Any matching
+     * link that already exists in the database is returned. Otherwise, the
+     * link is built as added by the given user, if any.
      *
      * The URL is sanitized before being searched, so you don't have to do it
      * yourself.
      */
-    public static function findOrBuildByUrl(string $url, ?User $user = null): self
+    public static function findOrBuildByUrl(string $url, Owner $owner, ?User $by): self
     {
         $url = \SpiderBits\Url::sanitize($url);
-        $owner_id = $user ? $user->owner()->id : SystemOwner::ID;
 
         $link = self::findBy([
-            'owner_id' => $owner_id,
+            'owner_id' => $owner->id,
             'url_hash' => Belt::hashUrl($url),
         ]);
 
         if (!$link) {
-            $link = new self($url, $user, is_hidden: false);
+            $link = new self($url, $owner, $by);
         }
 
         return $link;
@@ -58,7 +56,7 @@ trait AddedByUser
      */
     public static function copy(self $link, User $user): self
     {
-        $link_copied = new self($link->url, $user, false);
+        $link_copied = new self($link->url, $user->owner(), by: $user);
 
         $link_copied->url = $link->url;
         $link_copied->url_hash = $link->url_hash;

@@ -111,7 +111,12 @@ class Link
     #[Database\Column(computed: true)]
     public string $url_hash;
 
-    public function __construct(string $url, ?User $user = null, bool $is_hidden = false)
+    /**
+     * Initialize a visible link belonging to the given owner.
+     *
+     * The $by user is the person who adds the link, if any.
+     */
+    public function __construct(string $url, Owner $owner, ?User $by)
     {
         $url = \SpiderBits\Url::sanitize($url);
 
@@ -119,14 +124,9 @@ class Link
         $this->title = $url;
         $this->url = $url;
         $this->url_hash = utils\Belt::hashUrl($url);
-        $this->is_hidden = $is_hidden;
-        $this->setUser($user);
-
-        if ($user) {
-            $this->setOwner($user->owner());
-        } else {
-            $this->setOwner(SystemOwner::get());
-        }
+        $this->is_hidden = false;
+        $this->setOwner($owner);
+        $this->setUser($by);
     }
 
     /**

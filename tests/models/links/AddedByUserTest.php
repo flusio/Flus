@@ -23,9 +23,12 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
         $link_url_2 = $this->fake('url');
         /** @var string */
         $link_url_3 = $this->fake('url');
-        $link_1 = new models\Link($link_url_1, $user, true);
-        $link_2 = new models\Link($link_url_2, $user, true);
-        $link_3 = new models\Link($link_url_3, $user, false);
+        $link_1 = new models\Link($link_url_1, $user->owner(), by: $user);
+        $link_1->is_hidden = true;
+        $link_2 = new models\Link($link_url_2, $user->owner(), by: $user);
+        $link_2->is_hidden = true;
+        $link_3 = new models\Link($link_url_3, $user->owner(), by: $user);
+        $link_3->is_hidden = false;
         /** @var \DateTimeImmutable */
         $created_at = $this->fake('dateTime');
         $link_1->created_at = $created_at;

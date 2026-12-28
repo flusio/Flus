@@ -134,7 +134,7 @@ trait HasLinks
      */
     public function findOrBuildLink(string $url): Link
     {
-        return Link::findOrBuildByUrl($url, $this);
+        return Link::findOrBuildByUrl($url, $this->owner(), by: $this);
     }
 
     /**
