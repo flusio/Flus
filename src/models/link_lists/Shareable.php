@@ -6,6 +6,7 @@ use App\models\CollectionShare;
 use App\models\Invitation;
 use App\models\invitations\Preloader as InvitationsPreloader;
 use App\models\Owner;
+use App\models\TeamOwner;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Sorter;
@@ -104,9 +105,16 @@ trait Shareable
      * Share the collection with the given user.
      *
      * @param ShareType $access_type
+     *
+     * @throws \LogicException
+     *     If the collection belongs to a team.
      */
     public function shareWith(User $user, string $access_type = 'read'): CollectionShare
     {
+        if ($this->owner() instanceof TeamOwner) {
+            throw new \LogicException('The collection of a team cannot be shared.');
+        }
+
         $collection_share = new CollectionShare($user, $this, $access_type);
         $collection_share->save();
 

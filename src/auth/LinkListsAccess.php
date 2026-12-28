@@ -134,6 +134,15 @@ class LinkListsAccess
         );
     }
 
+    public static function canShare(?models\User $user, models\LinkList $link_list): bool
+    {
+        return (
+            self::canUpdate($user, $link_list) &&
+            // The collections of the teams cannot be shared.
+            $link_list->owner() instanceof models\UserOwner
+        );
+    }
+
     public static function canLeave(?models\User $user, models\LinkList $link_list): bool
     {
         if (!$user || !($link_list instanceof models\Collection)) {
@@ -150,6 +159,12 @@ class LinkListsAccess
     public static function canJoin(?models\User $user, models\LinkList $link_list): bool
     {
         if (!$user || !($link_list instanceof models\Collection)) {
+            return false;
+        }
+
+        // These LinkLists cannot be shared if it belongs to a team, but still:
+        // we better be sure that no one joins it.
+        if ($link_list->owner() instanceof models\TeamOwner) {
             return false;
         }
 

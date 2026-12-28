@@ -205,7 +205,9 @@
                     {{ icon('pencil') }}
                     {{ t('Edit') }}
                 </button>
+            {% endif %}
 
+            {% if can(app.user, 'share', source) %}
                 <a class="button" href="{{ url('collection shares', { id: source.id }) }}">
                     {{ icon('users') }}
                     {{ t('Access') }}
