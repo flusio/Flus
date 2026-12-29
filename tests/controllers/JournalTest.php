@@ -358,6 +358,7 @@ class JournalTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 301, '/journal');
     }
+
     public function testIndexIncludesRefreshAboveNonEmptyJournal(): void
     {
         $user = $this->login();
@@ -461,5 +462,33 @@ class JournalTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', '/journal/candidates.json');
         $this->assertResponseCode($response, 200);
         $this->assertResponseContains($response, '"candidates":true');
+    }
+
+    public function testCreateKeepsJournalWhenSameUrlIsPublishedByTwoSources(): void
+    {
+        $user = $this->login();
+        foreach ([3, 1] as $days) {
+            $other_user = UserFactory::create();
+            $collection = CollectionFactory::create([
+                'owner_id' => $other_user->owner()->id,
+                'is_public' => true,
+            ]);
+            $link = LinkFactory::create([
+                'owner_id' => $other_user->owner()->id,
+                'url' => 'https://example.com/same',
+                'is_hidden' => false,
+            ]);
+            $collection->addLinks([$link], by: $other_user, at: \Minz\Time::ago($days, 'days'));
+            $user->follow($collection);
+        }
+        $journal = $user->journal();
+
+        $response = $this->appRun('POST', '/journal', [
+            'csrf_token' => $this->csrfToken(forms\FillJournal::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/journal');
+        $this->assertCount(1, $journal->links());
+        $this->assertFalse($journal->hasCandidates());
     }
 }

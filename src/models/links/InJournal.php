@@ -144,6 +144,13 @@ trait InJournal
                     '-infinity'::timestamp
                 )
 
+                AND NOT EXISTS (
+                    SELECT 1 FROM links_to_collections jlc, links jl
+                    WHERE jlc.collection_id = :journal_id
+                    AND jl.id = jlc.link_id
+                    AND jl.url_hash = l.url_hash
+                )
+
                 AND us.read_at IS NULL
                 AND us.read_later_at IS NULL
                 AND us.dismissed_at IS NULL

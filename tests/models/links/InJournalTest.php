@@ -12,6 +12,7 @@ use tests\factories\UserFactory;
 
 class InJournalTest extends \PHPUnit\Framework\TestCase
 {
+    use \Minz\Tests\ApplicationHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
@@ -511,6 +512,7 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
 
         $this->assertFalse($result);
     }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('candidatePublicationDates')]
     public function testAnyCandidateForJournalMustBeNewerThanLatestEntry(int $days, bool $expected): void
     {
