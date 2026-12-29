@@ -108,7 +108,8 @@ trait InJournal
 
     /**
      * Return whether there are any links that can be added to the given
-     * journal.
+     * journal, published after its most recent link (or any candidate when
+     * the journal is empty).
      *
      * @see self::listCandidatesForJournal
      */
@@ -116,6 +117,7 @@ trait InJournal
     {
         $values = [
             ':owner_id' => $journal->owner_id,
+            ':journal_id' => $journal->id,
             ':user_id' => $journal->user()->id,
             ':until_hard_limit' => \Minz\Time::ago(1, 'year')->format(Database\Column::DATETIME_FORMAT),
             ':until_strict' => \Minz\Time::ago(1, 'day')->format(Database\Column::DATETIME_FORMAT),
@@ -135,6 +137,12 @@ trait InJournal
 
                 AND lc.link_id = l.id
                 AND lc.collection_id = c.id
+
+                AND lc.created_at > COALESCE(
+                    (SELECT MAX(jlc.created_at) FROM links_to_collections jlc
+                     WHERE jlc.collection_id = :journal_id),
+                    '-infinity'::timestamp
+                )
 
                 AND us.read_at IS NULL
                 AND us.read_later_at IS NULL

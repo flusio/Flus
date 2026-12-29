@@ -358,4 +358,108 @@ class JournalTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 301, '/journal');
     }
+    public function testIndexIncludesRefreshAboveNonEmptyJournal(): void
+    {
+        $user = $this->login();
+        $link = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $user->journal()->addLinks([$link], by: $user);
+
+        $response = $this->appRun('GET', '/journal');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'New links are available.');
+        $this->assertResponseContains($response, 'data-journal-refresher-replace-value="true"');
+        $this->assertResponseNotContains($response, 'Note: you will need to clear the journal');
+    }
+
+    public function testCreateReplacesJournalWithoutChangingOldStatuses(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $old = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'url' => 'https://example.com/old',
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$old], by: $other_user, at: \Minz\Time::ago(2, 'days'));
+        $user->follow($collection);
+        $journal = $user->journal();
+        $journal->fill(max: 50);
+        $old_copy = $journal->links()[0];
+
+        for ($i = 0; $i < 51; $i++) {
+            $link = LinkFactory::create([
+                'owner_id' => $other_user->owner()->id,
+                'url' => 'https://example.com/new/' . $i,
+                'is_hidden' => false,
+            ]);
+            $collection->addLinks([$link], by: $other_user, at: \Minz\Time::ago(1, 'day'));
+        }
+
+        $response = $this->appRun('POST', '/journal', [
+            'csrf_token' => $this->csrfToken(forms\FillJournal::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/journal');
+        $this->assertCount(50, $journal->links());
+        $this->assertFalse($journal->hasLink($old_copy));
+        $this->assertTrue(models\Link::exists($old_copy->id));
+        $status = models\UrlStatus::findOrBuild($user, $old_copy);
+        $this->assertFalse($status->isRead());
+        $this->assertFalse($status->isReadLater());
+        $this->assertFalse($status->isDismissed());
+        $candidates = models\Link::listCandidatesForJournal($journal, max: 100);
+        $this->assertContains($old->url, array_column($candidates, 'url'));
+    }
+
+    public function testCreateKeepsJournalWhenNoNewerCandidateExists(): void
+    {
+        $user = $this->login();
+        $journal = $user->journal();
+        $link = LinkFactory::create(['owner_id' => $user->owner()->id]);
+        $journal->addLinks([$link], by: $user);
+
+        $response = $this->appRun('POST', '/journal', [
+            'csrf_token' => $this->csrfToken(forms\FillJournal::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/journal');
+        $this->assertCount(1, $journal->links());
+        $this->assertTrue($journal->hasLink($link));
+    }
+
+    public function testCandidatesEndpointDetectsNewerLinks(): void
+    {
+        $user = $this->login();
+        $other_user = UserFactory::create();
+        $collection = CollectionFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $other_user, at: \Minz\Time::ago(2, 'days'));
+        $user->follow($collection);
+        $user->journal()->fill(max: 50);
+
+        $response = $this->appRun('GET', '/journal/candidates.json');
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, '"candidates":false');
+
+        $new_link = LinkFactory::create([
+            'owner_id' => $other_user->owner()->id,
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$new_link], by: $other_user, at: \Minz\Time::ago(1, 'day'));
+
+        $response = $this->appRun('GET', '/journal/candidates.json');
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, '"candidates":true');
+    }
 }

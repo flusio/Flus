@@ -3,6 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
     static values = {
         url: String,
+        replace: Boolean,
     };
 
     static get targets () {
@@ -21,6 +22,9 @@ export default class extends Controller {
     async checkCandidates () {
         const response = await fetch(this.urlValue);
         const data = await response.json();
+        if (this.replaceValue) {
+            this.element.hidden = !data.candidates;
+        }
         if (data.candidates) {
             this.buttonTarget.classList.add('button--primary');
         } else {
