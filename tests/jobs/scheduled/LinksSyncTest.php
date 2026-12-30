@@ -239,6 +239,31 @@ class LinksSyncTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($link->fetched_at);
     }
 
+    public function testPerformLimitsMobileYoutubeToOneRequestPerMinute(): void
+    {
+        $this->freeze();
+        $url = 'https://m.youtube.com/watch?v=abc';
+        $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
+        FetchLogFactory::create([
+            'created_at' => \Minz\Time::ago(30, 'seconds'),
+            'url' => $url,
+            'host' => 'm.youtube.com',
+            'type' => 'link',
+        ]);
+        $link = LinkFactory::create([
+            'url' => $url,
+            'title' => $url,
+            'fetched_at' => null,
+        ]);
+        $links_fetcher_job = new LinksSync();
+
+        $links_fetcher_job->perform();
+
+        $link = $link->reload();
+        $this->assertSame($url, $link->title);
+        $this->assertNull($link->fetched_at);
+    }
+
     public function testPerformDoesNotFetchLinksIfFetchedRetryAtIsAfterNow(): void
     {
         $this->freeze();

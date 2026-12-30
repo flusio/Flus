@@ -207,6 +207,7 @@ class Fetcher
         return (
             $host === 'youtube.com' ||
             $host === 'www.youtube.com' ||
+            $host === 'm.youtube.com' ||
             $host === 'youtu.be'
         );
     }
