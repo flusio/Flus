@@ -5,6 +5,7 @@ namespace App\controllers\api\v1;
 use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\GroupFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class CollectionsTest extends \PHPUnit\Framework\TestCase
@@ -40,6 +41,21 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
             $collection1->toJson($user),
             $collection2->toJson($user),
         ]);
+    }
+
+    public function testIndexDoesNotReturnCollectionsOfOrganisations(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+
+        $response = $this->apiRun('GET', '/api/v1/collections');
+
+        $this->assertResponseCode($response, 200);
+        $this->assertApiResponse($response, []);
     }
 
     public function testIndexFailsIfNotConnected(): void

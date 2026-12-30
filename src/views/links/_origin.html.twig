@@ -21,5 +21,11 @@
             <img class="avatar avatar--mini" alt="" src="{{ url_avatar(origin_owner_user.avatar_filename) }}">
             {{- origin_owner.name -}}
         </a>
+    {% elseif origin_owner and origin_owner.type == 'team' %}
+        {{ t('by') }}
+        <span class="username">
+            {{ include('organisations/_logo.html.twig', { organisation: origin_owner.team.organisation, size: 'mini' }) }}
+            {{- origin_owner.name -}}
+        </span>
     {% endif %}
 {% endif %}

@@ -98,6 +98,7 @@ class Sources extends BaseController
             ->publishers();
 
         models\links\Preloader::for($links)
+            ->owners()
             ->visibilityFor($user)
             ->originsFor($user)
             ->urlStatusesFor($user)
@@ -105,11 +106,19 @@ class Sources extends BaseController
             ->numberNotes()
             ->featuredNotes();
 
+        // The members of an organisation browse its collections in its context.
+        $organisation = null;
+        $owner = $source->owner();
+        if ($user && $owner instanceof models\TeamOwner && $owner->team()->hasMember($user)) {
+            $organisation = $owner->team()->organisation();
+        }
+
         return Response::ok('sources/show.html.twig', [
             'source' => $source,
             'topics' => $topics,
             'links' => $links,
             'pagination' => $pagination,
+            'organisation' => $organisation,
         ]);
     }
 }

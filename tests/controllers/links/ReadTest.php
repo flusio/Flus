@@ -9,6 +9,7 @@ use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
 use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -79,6 +80,47 @@ class ReadTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($new_link);
         $this->assertNotSame($link->id, $new_link->id);
         $origin = \Minz\Url::absoluteFor('source', ['id' => $other_collection->id]);
+        $this->assertSame($origin, $new_link->origin);
+    }
+
+    public function testCreateCopiesLinksOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $team_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        /** @var string */
+        $url = $this->fake('url');
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_hidden' => false,
+            'url' => $url,
+        ]);
+        $team_collection->addLinks([$link], by: $user);
+        $from = \Minz\Url::for('source', ['id' => $team_collection->id]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/read", [
+            'csrf_token' => $this->csrfToken(forms\links\MarkLinkAsRead::class),
+        ], headers: [
+            'Referer' => $from,
+        ]);
+
+        $this->assertResponseCode($response, 302, $from);
+        $this->assertTrue($user->hasRead($link));
+        // The link of the organisation still belongs to it, and the user has
+        // their own copy.
+        $link = $link->reload();
+        $this->assertSame($team_owner->id, $link->owner_id);
+        $new_link = models\Link::findBy([
+            'owner_id' => $user->owner()->id,
+            'url' => $url,
+        ]);
+        $this->assertNotNull($new_link);
+        $origin = \Minz\Url::absoluteFor('source', ['id' => $team_collection->id]);
         $this->assertSame($origin, $new_link->origin);
     }
 

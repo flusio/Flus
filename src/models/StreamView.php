@@ -189,6 +189,7 @@ class StreamView
         $links = $this->stream->links($links_options);
 
         links\Preloader::for($links)
+            ->owners()
             ->visibilityFor($this->context_user)
             ->sources()
             ->urlStatusesFor($this->context_user)

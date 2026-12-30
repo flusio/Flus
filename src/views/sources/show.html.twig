@@ -24,6 +24,10 @@
     {% set current_tab = can_update ? 'links' : 'reading' %}
 {% endif %}
 
+{% if organisation %}
+    {% set current_tab = 'curation' %}
+{% endif %}
+
 {% block title %}{{ source_name }}{% endblock %}
 {% block canonical %}{{ url_full('source', current_url_params) }}{% endblock %}
 
@@ -138,6 +142,11 @@
                                 <img class="avatar avatar--mini" alt="" src="{{ url_avatar(publisher_user.avatar_filename) }}">
                                 {{- publisher.name -}}
                             </a>
+                        {% elseif publisher.type == 'team' %}
+                            <span class="username">
+                                {{ include('organisations/_logo.html.twig', { organisation: publisher.team.organisation, size: 'mini' }) }}
+                                {{- publisher.name -}}
+                            </span>
                         {% else %}
                             <span class="username">{{- publisher.name -}}</span>
                         {% endif %}
@@ -196,7 +205,9 @@
                     {{ icon('pencil') }}
                     {{ t('Edit') }}
                 </button>
+            {% endif %}
 
+            {% if can(app.user, 'share', source) %}
                 <a class="button" href="{{ url('collection shares', { id: source.id }) }}">
                     {{ icon('users') }}
                     {{ t('Access') }}

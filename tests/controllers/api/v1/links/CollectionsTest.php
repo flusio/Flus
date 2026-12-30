@@ -4,6 +4,7 @@ namespace App\controllers\api\v1\links;
 
 use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class CollectionsTest extends \PHPUnit\Framework\TestCase
@@ -26,6 +27,25 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 200);
         $this->assertTrue($collection->hasLink($link));
         $this->assertSame($user->id, $collection->linkAddedBy($link)?->id);
+    }
+
+    public function testCreateWorksIfLinkAndCollectionAreOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertTrue($collection->hasLink($link));
     }
 
     public function testCreateFailsIfTheLinkIsNotOwned(): void
@@ -96,6 +116,62 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         ]);
     }
 
+    public function testCreateFailsIfTheLinkIsOwnedByOrganisationAndNotTheCollection(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+
+        $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 400);
+        $this->assertFalse($collection->hasLink($link));
+        $this->assertApiResponse($response, [
+            'errors' => [
+                '@base' => [
+                    [
+                        'code' => 'incompatible_owners',
+                        'description' => 'The link and the collection must belong to the same team.',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    public function testCreateFailsIfTheCollectionIsOwnedByOrganisationAndNotTheLink(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+
+        $response = $this->apiRun('PUT', "/api/v1/links/{$link->id}/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 400);
+        $this->assertFalse($collection->hasLink($link));
+        $this->assertApiResponse($response, [
+            'errors' => [
+                '@base' => [
+                    [
+                        'code' => 'incompatible_owners',
+                        'description' => 'The link and the collection must belong to the same team.',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
     public function testCreateFailsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -123,6 +199,26 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         ]);
         $collection = CollectionFactory::create([
             'owner_id' => $user->owner()->id,
+        ]);
+        $link->addCollection($collection, by: $user);
+
+        $response = $this->apiRun('DELETE', "/api/v1/links/{$link->id}/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertFalse($collection->hasLink($link));
+    }
+
+    public function testDeleteWorksIfLinkAndCollectionAreOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
         ]);
         $link->addCollection($collection, by: $user);
 

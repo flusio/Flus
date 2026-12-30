@@ -371,6 +371,26 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($collection->sharedWith($user, 'write'));
     }
 
+    public function testJoinFailsIfCollectionIsOwnedByOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'is_public' => false,
+        ]);
+        $collection->resetOpenInvitation();
+
+        $response = $this->appRun('POST', "/join/{$collection->open_invitation_token}", [
+            'csrf_token' => $this->csrfToken(forms\invitations\JoinWithOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertFalse($collection->sharedWith($user));
+    }
+
     public function testJoinFailsIfLinkIsDisabled(): void
     {
         $user = $this->login();

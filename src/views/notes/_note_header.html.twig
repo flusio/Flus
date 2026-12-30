@@ -5,7 +5,12 @@
 
 <header class="notepad__header cols cols--always cols--center cols--gap-smaller">
     <div class="col--extend">
-        {% if note_user %}
+        {% if note.isWrittenByFormerTeamMember %}
+            <span class="username username--pill">
+                <img class="avatar avatar--mini" alt="" src="{{ url_avatar(null) }}">
+                {{- t('Former member') -}}
+            </span>
+        {% elseif note_user %}
             <a class="username username--pill" href="{{ url('profile', { id: note_user.id }) }}">
                 <img class="avatar avatar--mini" alt="" src="{{ url_avatar(note_user.avatar_filename) }}">
                 {{- note_user.username -}}

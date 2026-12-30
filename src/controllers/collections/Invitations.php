@@ -37,14 +37,14 @@ class Invitations extends BaseController
      * @throws \Minz\Errors\MissingRecordError
      *     If the collection doesn't exist.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function create(Request $request): Response
     {
         $user = auth\CurrentUser::require();
         $collection = models\Collection::requireFromRequest($request);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $invitation = new models\Invitation($user, $collection);
         $form = new forms\invitations\Invite(model: $invitation);
@@ -97,7 +97,7 @@ class Invitations extends BaseController
      *     If the collection or the invitation doesn't exist, or if the invitation
      *     doesn't concern the collection.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function resend(Request $request): Response
     {
@@ -105,7 +105,7 @@ class Invitations extends BaseController
         $collection = models\Collection::requireFromRequest($request);
         $invitation = $this->requireInvitation($request, $collection);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $invitation->setUser($user);
         $form = new forms\invitations\ResendInvitation(model: $invitation);
@@ -151,7 +151,7 @@ class Invitations extends BaseController
      *     If the collection or the invitation doesn't exist, or if the invitation
      *     doesn't concern the collection.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function cancel(Request $request): Response
     {
@@ -159,7 +159,7 @@ class Invitations extends BaseController
         $collection = models\Collection::requireFromRequest($request);
         $invitation = $this->requireInvitation($request, $collection);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $form = new forms\invitations\CancelInvitation();
         $form->handleRequest($request);

@@ -51,7 +51,9 @@ class Collections extends BaseController
             $link = $existing_link;
         }
 
-        if (auth\LinksAccess::canUpdate($user, $link)) {
+        // For now, this page only allows to store a link in the personal
+        // collections of a user.
+        if ($user->isOwningLink($link, 'user')) {
             $collection_ids = array_column($link->collectionsFor($user), 'id');
         } else {
             $collection_ids = [];
@@ -110,7 +112,11 @@ class Collections extends BaseController
 
         $link_is_new = false;
 
-        if (!auth\LinksAccess::canUpdate($user, $link)) {
+        // Only the links of the personal owner of the user are changed: the
+        // other ones are copied, even if the user can update them (i.e. the
+        // links of their teams). Otherwise, the collections of the teams
+        // would be replaced by personal ones.
+        if (!$user->isOwningLink($link, 'user')) {
             $link = $user->obtainLink($link);
             // The origin is only set on links that the user doesn't own yet:
             // if they already have a copy of the link, it keeps its origin.

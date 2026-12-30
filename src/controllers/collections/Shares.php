@@ -24,14 +24,14 @@ class Shares extends BaseController
      * @throws \Minz\Errors\MissingRecordError
      *     If the collection doesn't exist.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function index(Request $request): Response
     {
         $user = auth\CurrentUser::require();
         $collection = models\Collection::requireFromRequest($request);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         models\link_lists\Preloader::for([$collection])->shares();
 
@@ -61,7 +61,7 @@ class Shares extends BaseController
      *     If the collection or the share doesn't exist, or if the share
      *     doesn't concern the collection.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function update(Request $request): Response
     {
@@ -73,7 +73,7 @@ class Shares extends BaseController
             throw new \Minz\Errors\MissingRecordError('The share doesn’t concern this collection.');
         }
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $form = new forms\collections\EditCollectionShare(model: $collection_share);
         $form->handleRequest($request);
@@ -111,14 +111,14 @@ class Shares extends BaseController
      * @throws \Minz\Errors\MissingRecordError
      *     If the collection doesn't exist.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function delete(Request $request): Response
     {
         $user = auth\CurrentUser::require();
         $collection = models\Collection::requireFromRequest($request);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $form = new forms\collections\UnshareCollection();
         $form->handleRequest($request);

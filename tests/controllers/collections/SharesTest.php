@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\InvitationFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class SharesTest extends \PHPUnit\Framework\TestCase
@@ -103,6 +104,20 @@ class SharesTest extends \PHPUnit\Framework\TestCase
         $other_user = UserFactory::create();
         $collection = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
+        ]);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}/shares");
+
+        $this->assertResponseCode($response, 403);
+    }
+
+    public function testIndexFailsIfCollectionIsOwnedByOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
         ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}/shares");

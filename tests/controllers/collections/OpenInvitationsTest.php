@@ -5,6 +5,7 @@ namespace App\controllers\collections;
 use App\forms;
 use App\utils;
 use tests\factories\CollectionFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
@@ -103,6 +104,27 @@ class OpenInvitationsTest extends \PHPUnit\Framework\TestCase
             'open_invitation_token' => null,
         ]);
         $collection->shareWith($user, 'read');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/open-invitation", [
+            'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $collection = $collection->reload();
+        $this->assertNull($collection->open_invitation_token);
+    }
+
+    public function testUpdateFailsIfCollectionIsOwnedByOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'open_invitation_token' => null,
+        ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/open-invitation", [
             'csrf_token' => $this->csrfToken(forms\invitations\ResetOpenInvitation::class),

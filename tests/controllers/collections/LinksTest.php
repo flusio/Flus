@@ -7,6 +7,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class LinksTest extends \PHPUnit\Framework\TestCase
@@ -219,6 +220,69 @@ class LinksTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 302, "/collections/{$collection->id}/links/new");
         $this->assertTrue($collection->hasLink($link));
+    }
+
+    public function testCreateCreatesLinkOwnedByOrganisationIfCollectionIsOwnedByOrganisation(): void
+    {
+        $user = $this->login();
+        $url = 'https://flus.fr/carnet/';
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/links/new", [
+            'url' => $url,
+            'csrf_token' => $this->csrfToken(forms\collections\AddLinkToCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/links/new");
+        $this->assertSame(1, models\Link::count());
+        $link = models\Link::take();
+        $this->assertNotNull($link);
+        $this->assertSame($url, $link->url);
+        $this->assertSame($team_owner->id, $link->owner_id);
+        $this->assertSame($user->id, $link->user_id);
+        $this->assertTrue($collection->hasLink($link));
+    }
+
+    public function testCreateDoesNotCreateLinkIfItExistsInOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $url = 'https://flus.fr/carnet/';
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $other_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'user_id' => $other_member->id,
+            'url' => $url,
+        ]);
+        $other_collection->addLinks([$link], by: $other_member);
+
+        $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/links/new", [
+            'url' => $url,
+            'csrf_token' => $this->csrfToken(forms\collections\AddLinkToCollection::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/collections/{$collection->id}/links/new");
+        $this->assertSame(1, models\Link::count());
+        $this->assertTrue($collection->hasLink($link));
+        $this->assertTrue($other_collection->hasLink($link));
     }
 
     public function testCreateRedirectsIfNotConnected(): void

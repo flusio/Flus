@@ -403,6 +403,8 @@ class Organisation
             $database->rollBack();
             throw $exception;
         }
+
+        $this->unmemoize('memberships');
     }
 
     /**
@@ -576,9 +578,7 @@ class Organisation
     public function memberships(): array
     {
         return $this->memoize('memberships', function (): array {
-            $memberships = TeamMembership::listBy([
-                'team_id' => $this->defaultTeam()->id,
-            ]);
+            $memberships = array_values($this->defaultTeam()->memberships());
 
             $users = User::listBy([
                 'id' => array_column($memberships, 'user_id'),

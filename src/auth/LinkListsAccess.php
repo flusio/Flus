@@ -54,6 +54,12 @@ class LinkListsAccess
                 {$alias}.is_public = true
                 OR {$alias}.owner_id = :access_owner_id
                 OR EXISTS (
+                    SELECT 1 FROM owners access_o, team_memberships access_tm
+                    WHERE access_o.id = {$alias}.owner_id
+                    AND access_tm.team_id = access_o.team_id
+                    AND access_tm.user_id = :access_user_id
+                )
+                OR EXISTS (
                     SELECT 1 FROM collection_shares access_cs
                     WHERE access_cs.user_id = :access_user_id
                     AND access_cs.collection_id = {$alias}.id
@@ -128,6 +134,15 @@ class LinkListsAccess
         );
     }
 
+    public static function canShare(?models\User $user, models\LinkList $link_list): bool
+    {
+        return (
+            self::canUpdate($user, $link_list) &&
+            // The collections of the teams cannot be shared.
+            $link_list->owner() instanceof models\UserOwner
+        );
+    }
+
     public static function canLeave(?models\User $user, models\LinkList $link_list): bool
     {
         if (!$user || !($link_list instanceof models\Collection)) {
@@ -144,6 +159,12 @@ class LinkListsAccess
     public static function canJoin(?models\User $user, models\LinkList $link_list): bool
     {
         if (!$user || !($link_list instanceof models\Collection)) {
+            return false;
+        }
+
+        // These LinkLists cannot be shared if it belongs to a team, but still:
+        // we better be sure that no one joins it.
+        if ($link_list->owner() instanceof models\TeamOwner) {
             return false;
         }
 

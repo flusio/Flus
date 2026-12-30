@@ -6,6 +6,7 @@ use App\forms;
 use App\utils;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class FeaturedTest extends \PHPUnit\Framework\TestCase
@@ -48,6 +49,31 @@ class FeaturedTest extends \PHPUnit\Framework\TestCase
         );
         $featured_note = $featured_note->reload();
         $this->assertNull($featured_note->featured_at);
+    }
+
+    public function testCreateWorksIfNoteIsWrittenByAnotherMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $other_member->id,
+            'link_id' => $link->id,
+            'featured_at' => null,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/featured", [
+            'csrf_token' => $this->csrfToken(forms\notes\FeatureNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $note = $note->reload();
+        $this->assertNotNull($note->featured_at);
     }
 
     public function testCreateRedirectsIfNotConnected(): void

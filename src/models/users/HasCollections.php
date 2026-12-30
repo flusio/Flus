@@ -14,7 +14,7 @@ trait HasCollections
 {
     public function initCollection(): Collection
     {
-        return new Collection($this);
+        return new Collection($this->owner(), by: $this);
     }
 
     /**

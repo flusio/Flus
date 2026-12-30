@@ -24,6 +24,8 @@ class Collections extends BaseController
      *     If the user cannot update the link or add links to the collection.
      * @response 404
      *     If the collection or the link do not exist.
+     * @response 400
+     *     If the link and the collection are incompatible.
      * @response 200
      */
     public function create(Request $request): Response
@@ -58,7 +60,15 @@ class Collections extends BaseController
             ]);
         }
 
-        $link->addCollection($collection, by: $user);
+        try {
+            $link->addCollection($collection, by: $user);
+        } catch (\DomainException) {
+            return $this->badRequest([
+                '@base' => [
+                    ['incompatible_owners', 'The link and the collection must belong to the same team.'],
+                ],
+            ]);
+        }
 
         return Response::json(200, []);
     }

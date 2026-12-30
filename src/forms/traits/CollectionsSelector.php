@@ -137,12 +137,10 @@ trait CollectionsSelector
 
         $collections = [];
         foreach ($this->new_collection_names as $name) {
-            $collections[] = new models\Collection(
-                $user,
-                $name,
-                description: '',
-                is_public: false,
-            );
+            $collection = $user->initCollection();
+            $collection->name = $name;
+
+            $collections[] = $collection;
         }
 
         return $collections;

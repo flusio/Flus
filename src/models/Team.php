@@ -18,6 +18,7 @@ use Minz\Database;
 class Team
 {
     use Database\Recordable;
+    use Database\Resource;
     use utils\Memoizer;
 
     public const VALID_TYPES = ['default'];
@@ -64,6 +65,36 @@ class Team
     }
 
     /**
+     * Initialize a collection owned by the team and created by the given user.
+     */
+    public function initCollection(User $by): Collection
+    {
+        return new Collection($this->owner(), $by);
+    }
+
+    /**
+     * Return the collections owned by the team.
+     *
+     * @return Collection[]
+     */
+    public function collections(): array
+    {
+        return Collection::listBy([
+            'owner_id' => $this->owner()->id,
+        ]);
+    }
+
+    /**
+     * Return a link with the given URL owned by the team. Any matching link
+     * that already exists in the database is returned. Otherwise, the link is
+     * built as added by the given user.
+     */
+    public function findOrBuildLink(string $url, User $by): Link
+    {
+        return Link::findOrBuildByUrl($url, $this->owner(), $by);
+    }
+
+    /**
      * Make the given user a member of the team.
      *
      * @param value-of<TeamMembership::VALID_ROLES> $role
@@ -72,7 +103,7 @@ class Team
     {
         $membership = new TeamMembership($this, $user, $role);
         $membership->save();
-        $this->memoizeValue(['membership', $user], $membership);
+        $this->unmemoize('memberships');
     }
 
     /**
@@ -80,12 +111,23 @@ class Team
      */
     public function membership(User $user): ?TeamMembership
     {
-        return $this->memoize(['membership', $user], fn(): ?TeamMembership => (
-            TeamMembership::findBy([
+        return $this->memberships()[$user->id] ?? null;
+    }
+
+    /**
+     * Return the memberships of the team, indexed by the ids of their users.
+     *
+     * @return array<string, TeamMembership>
+     */
+    public function memberships(): array
+    {
+        return $this->memoize('memberships', function (): array {
+            $memberships = TeamMembership::listBy([
                 'team_id' => $this->id,
-                'user_id' => $user->id,
-            ])
-        ));
+            ]);
+
+            return array_column($memberships, null, 'user_id');
+        });
     }
 
     /**

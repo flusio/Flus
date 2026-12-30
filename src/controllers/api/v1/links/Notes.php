@@ -45,7 +45,10 @@ class Notes extends BaseController
             ]);
         }
 
-        return Response::json(200, array_map(fn(models\Note $note): array => $note->toJson(), $link->notes()));
+        $notes = $link->notes();
+        models\notes\Preloader::for($notes)->authors();
+
+        return Response::json(200, array_map(fn(models\Note $note): array => $note->toJson(), $notes));
     }
 
     /**

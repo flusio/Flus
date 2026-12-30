@@ -9,6 +9,7 @@ use tests\factories\FeedFactory;
 use tests\factories\ImportationFactory;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -376,6 +377,83 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseTemplateName($response, 'sources/show.html.twig');
     }
 
+    public function testShowRendersCorrectlyIfSourceIsPrivateAndOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        /** @var string */
+        $link_title = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'title' => $link_title,
+            'is_hidden' => true,
+        ]);
+        $collection->addLinks([$link], by: $user);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, $link_title);
+        $this->assertResponseTemplateName($response, 'sources/show.html.twig');
+    }
+
+    public function testShowAttributesSourceOfOrganisationToTheOrganisation(): void
+    {
+        $creator = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($creator, 'member', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $creator->id,
+            'description' => 'Some papers about #privacy',
+            'is_public' => true,
+        ]);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Acme Corp');
+        $this->assertResponseContains($response, '#privacy');
+        $this->assertResponseNotContains($response, 'Alix Hambourg');
+        $this->assertResponseNotContains($response, "/p/{$creator->id}");
+    }
+
+    public function testShowHidesHiddenLinksOfOrganisationToNonMembers(): void
+    {
+        $this->login();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($member, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        /** @var string */
+        $link_title = $this->fake('words', 3, true);
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'title' => $link_title,
+            'is_hidden' => true,
+        ]);
+        $collection->addLinks([$link], by: $member);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseNotContains($response, $link_title);
+    }
+
     public function testShowHidesHiddenLinksInPublicSources(): void
     {
         $user = UserFactory::create();
@@ -453,6 +531,24 @@ class SourcesTest extends \PHPUnit\Framework\TestCase
             'owner_id' => $other_user->owner()->id,
         ]);
         $collection->addLinks([$link], by: $other_user);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}");
+
+        $this->assertResponseCode($response, 403);
+    }
+
+    public function testShowFailsIfPrivateAndNoLongerMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->removeMember($user, $admin);
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'is_public' => false,
+        ]);
 
         $response = $this->appRun('GET', "/collections/{$collection->id}");
 

@@ -186,15 +186,22 @@
         <div class="link__annotations flow flow--small">
             {% if link.tags %}
                 <div class="stack stack--gap-smaller">
+                    {% set is_team_link = link.owner.type == 'team' %}
                     {% for tag in link.tags %}
-                        {% if tag_filter_mode === 'search' %}
-                            {% set tag_url = url('links', { q: "#" ~ tag }) %}
+                        {% if is_team_link %}
+                            <span class="badge badge--tag">
+                                #{{ tag }}
+                            </span>
                         {% else %}
-                            {% set tag_url = url('profile links', { id: link.user_id, tag: tag }) %}
+                            {% if tag_filter_mode === 'search' %}
+                                {% set tag_url = url('links', { q: "#" ~ tag }) %}
+                            {% else %}
+                                {% set tag_url = url('profile links', { id: link.user_id, tag: tag }) %}
+                            {% endif %}
+                            <a class="badge badge--tag" href="{{ tag_url }}">
+                                #{{ tag }}
+                            </a>
                         {% endif %}
-                        <a class="badge badge--tag" href="{{ tag_url }}">
-                            #{{ tag }}
-                        </a>
                     {% endfor %}
                 </div>
             {% endif %}

@@ -5,6 +5,7 @@ namespace App\controllers\api\v1;
 use App\auth;
 use App\models;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class SearchesTest extends \PHPUnit\Framework\TestCase
@@ -66,6 +67,31 @@ class SearchesTest extends \PHPUnit\Framework\TestCase
             'links' => [$link->toJson($user)],
             'feeds' => [],
         ]);
+    }
+
+    public function testCreateDoesNotReuseLinksOfOrganisations(): void
+    {
+        $user = $this->login();
+        $url = 'https://flus.fr/carnet/';
+        $this->mockHttpWithFixture($url, 'responses/flus.fr_carnet_index.html');
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'url' => $url,
+        ]);
+
+        $response = $this->apiRun('POST', '/api/v1/search', [
+            'url' => $url,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $link = models\Link::findBy([
+            'owner_id' => $user->owner()->id,
+            'url' => $url,
+        ]);
+        $this->assertNotNull($link);
+        $this->assertNotSame($team_link->id, $link->id);
     }
 
     public function testCreateFailsIfUrlIsInvalid(): void

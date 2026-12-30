@@ -6,6 +6,7 @@ use App\auth;
 use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class LinksTest extends \PHPUnit\Framework\TestCase
@@ -40,6 +41,32 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertApiResponse($response, [
             $link1->toJson($user),
             $link2->toJson($user),
+        ]);
+    }
+
+    public function testIndexReturnsTheHiddenLinksOfCollectionsOfOrganisationToMembers(): void
+    {
+        $this->freeze();
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_hidden' => true,
+        ]);
+        $link->addCollection($collection, by: $user, at: \Minz\Time::ago(5, 'minutes'));
+
+        $response = $this->apiRun('GET', "/api/v1/links?collection={$collection->id}");
+
+        $this->assertResponseCode($response, 200);
+        $link->published_at = \Minz\Time::ago(5, 'minutes');
+        $this->assertApiResponse($response, [
+            $link->toJson($user),
         ]);
     }
 

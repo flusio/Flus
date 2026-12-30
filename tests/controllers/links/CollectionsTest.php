@@ -9,6 +9,7 @@ use tests\factories\CollectionShareFactory;
 use tests\factories\FeedFactory;
 use tests\factories\FeedLinkFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\StreamFactory;
 use tests\factories\UserFactory;
 
@@ -422,6 +423,50 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($origin, $new_link->origin);
         $this->assertFalse($other_collection->hasLink($new_link));
         $this->assertTrue($owned_collection->hasLink($new_link));
+    }
+
+    public function testUpdateCopiesLinksOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        /** @var string */
+        $url = $this->fake('url');
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'url' => $url,
+            'is_hidden' => false,
+        ]);
+        $team_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $owned_collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $team_collection->addLinks([$link], by: $user);
+        $from = \Minz\Url::for('source', ['id' => $team_collection->id]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'collection_ids' => [$owned_collection->id],
+        ], headers: [
+            'Referer' => $from,
+        ]);
+
+        $this->assertResponseCode($response, 302, $from);
+        // The link of the organisation didn't change collections
+        $this->assertTrue($team_collection->hasLink($link));
+        $this->assertFalse($owned_collection->hasLink($link));
+        // But the user has a copy of the link in their collection
+        $collection_links = $owned_collection->links();
+        $this->assertSame(1, count($collection_links));
+        $new_link = $collection_links[0];
+        $this->assertSame($user->owner()->id, $new_link->owner_id);
+        $this->assertSame($url, $new_link->url);
+        $origin = \Minz\Url::absoluteFor('source', ['id' => $team_collection->id]);
+        $this->assertSame($origin, $new_link->origin);
     }
 
     public function testUpdateSetsOriginFromTheSource(): void

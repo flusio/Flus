@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\CollectionFactory;
 use tests\factories\InvitationFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class InvitationsTest extends \PHPUnit\Framework\TestCase
@@ -180,6 +181,26 @@ class InvitationsTest extends \PHPUnit\Framework\TestCase
         $collection = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
             'is_public' => true,
+        ]);
+
+        $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [
+            'email' => 'alix@example.org',
+            'csrf_token' => $this->csrfToken(forms\invitations\Invite::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertSame(0, models\Invitation::count());
+    }
+
+    public function testCreateFailsIfCollectionIsOwnedByOrganisation(): void
+    {
+        $user = $this->login([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
         ]);
 
         $response = $this->appRun('POST', "/collections/{$collection->id}/invitations", [

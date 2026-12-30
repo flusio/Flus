@@ -35,14 +35,14 @@ class OpenInvitations extends BaseController
      * @throws \Minz\Errors\MissingRecordError
      *     If the collection doesn't exist.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function update(Request $request): Response
     {
         $user = auth\CurrentUser::require();
         $collection = models\Collection::requireFromRequest($request);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $form = new forms\invitations\ResetOpenInvitation(options: [
             'user' => $user,
@@ -76,14 +76,14 @@ class OpenInvitations extends BaseController
      * @throws \Minz\Errors\MissingRecordError
      *     If the collection doesn't exist.
      * @throws auth\AccessDeniedError
-     *     If the user cannot update the collection.
+     *     If the user cannot share the collection.
      */
     public function delete(Request $request): Response
     {
         $user = auth\CurrentUser::require();
         $collection = models\Collection::requireFromRequest($request);
 
-        auth\Access::require($user, 'update', $collection);
+        auth\Access::require($user, 'share', $collection);
 
         $form = new forms\invitations\DisableOpenInvitation();
         $form->handleRequest($request);

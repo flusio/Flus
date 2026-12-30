@@ -81,7 +81,16 @@ class Links extends BaseController
 
         $url = $request->parameters->getString('url', '');
 
-        $link = $user->findOrBuildLink($url);
+        $collection_owner = $collection->owner();
+        if ($collection_owner instanceof models\TeamOwner) {
+            // The link belongs to the owner of the collection when it is a team.
+            $link = $collection_owner->team()->findOrBuildLink($url, by: $user);
+        } else {
+            // Otherwise, the collection can be shared by different users and
+            // the owner stays the connected user.
+            $link = $user->findOrBuildLink($url);
+        }
+
         $form = new forms\collections\AddLinkToCollection(model: $link);
 
         $form->handleRequest($request);

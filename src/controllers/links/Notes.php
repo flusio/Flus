@@ -61,6 +61,9 @@ class Notes extends BaseController
         $form->handleRequest($request);
 
         if (!$form->validate()) {
+            $notes = $link->notes();
+            models\notes\Preloader::for($notes)->authors();
+
             return Response::badRequest('links/show.html.twig', [
                 'link' => $link,
                 'form' => $form,

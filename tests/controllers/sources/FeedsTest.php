@@ -5,6 +5,8 @@ namespace App\controllers\sources;
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
+use tests\factories\UserFactory;
 
 class FeedsTest extends \PHPUnit\Framework\TestCase
 {
@@ -92,6 +94,28 @@ class FeedsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseNotContains($response, $link_title);
+    }
+
+    public function testShowAttributesCollectionOfOrganisationToTheOrganisation(): void
+    {
+        $creator = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($creator, 'member', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $creator->id,
+            'is_public' => true,
+        ]);
+
+        $response = $this->appRun('GET', "/collections/{$collection->id}/feed.atom.xml");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Acme Corp');
+        $this->assertResponseNotContains($response, 'Alix Hambourg');
     }
 
     public function testShowRedirectsToOriginIfSourceIsFeed(): void
