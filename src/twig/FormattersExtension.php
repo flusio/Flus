@@ -54,6 +54,62 @@ class FormattersExtension
     }
 
     /**
+     * Format the time elapsed since the given date (e.g. "3 hours ago").
+     */
+    #[AsTwigFilter('format_relative_time')]
+    public static function formatRelativeTime(\DateTimeInterface $date): string
+    {
+        $interval = $date->diff(\Minz\Time::now());
+
+        if ($interval->y > 0) {
+            return \Minz\Template\TwigExtension::translate(
+                '%d year ago',
+                '%d years ago',
+                $interval->y,
+                [$interval->y],
+            );
+        }
+
+        if ($interval->m > 0) {
+            return \Minz\Template\TwigExtension::translate(
+                '%d month ago',
+                '%d months ago',
+                $interval->m,
+                [$interval->m],
+            );
+        }
+
+        if ($interval->d > 0) {
+            return \Minz\Template\TwigExtension::translate(
+                '%d day ago',
+                '%d days ago',
+                $interval->d,
+                [$interval->d],
+            );
+        }
+
+        if ($interval->h > 0) {
+            return \Minz\Template\TwigExtension::translate(
+                '%d hour ago',
+                '%d hours ago',
+                $interval->h,
+                [$interval->h],
+            );
+        }
+
+        if ($interval->i > 0) {
+            return \Minz\Template\TwigExtension::translate(
+                '%d minute ago',
+                '%d minutes ago',
+                $interval->i,
+                [$interval->i],
+            );
+        }
+
+        return _('just now');
+    }
+
+    /**
      * Format a publication frequency.
      *
      * It displays the frequency in priority by day, then week, month or year,

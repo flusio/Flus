@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block body %}
-    <div class="flow flow--large text--center">
+    <div class="flow flow--large">
         {% if organisation.isWithoutAdmin %}
             <div class="panel panel--danger panel--rounded stack stack--center stack--gap">
                 <p class="text--bold">
@@ -26,30 +26,27 @@
             </div>
         {% endif %}
 
-        {% if can(app.user, 'update', organisation) %}
-            <button
-                class="button--edit-image"
-                data-controller="modal-opener"
-                data-action="modal-opener#fetch"
-                data-modal-opener-selector-value="{{ url('edit image organisation', { id: organisation.id }) }}"
-                aria-haspopup="dialog"
-                aria-controls="modal"
-                title="{{ t('Change the logo') }}"
-            >
+        <div class="text--center flow">
+            {% if can(app.user, 'update', organisation) %}
+                <button
+                    class="button--edit-image"
+                    data-controller="modal-opener"
+                    data-action="modal-opener#fetch"
+                    data-modal-opener-selector-value="{{ url('edit image organisation', { id: organisation.id }) }}"
+                    aria-haspopup="dialog"
+                    aria-controls="modal"
+                    title="{{ t('Change the logo') }}"
+                >
+                    {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
+                </button>
+            {% else %}
                 {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
-            </button>
-        {% else %}
-            {{ include('organisations/_logo.html.twig', { size: 'max' }) }}
-        {% endif %}
+            {% endif %}
 
-        <h1>{{ organisation.name }}</h1>
+            <h1>{{ organisation.name }}</h1>
+        </div>
 
         <div class="stack stack--center stack--gap-small">
-            <a class="button" href="{{ url('organisation activity', { id: organisation.id }) }}">
-                {{ icon('clock') }}
-                {{ t('Activity') }}
-            </a>
-
             <a class="button" href="{{ url('organisation members', { id: organisation.id }) }}">
                 {{ icon('users') }}
                 {{ t('Members') }}
@@ -99,8 +96,54 @@
             {% endembed %}
         </div>
 
-        <p class="text--secondary">
-            {{ t('The streams of the organisation will be listed here.') }}
-        </p>
+        <section class="wrapper wrapper--small wrapper--center flow">
+            <div class="cols cols--always cols--center cols--gap">
+                <h2 class="col--extend">{{ t('Recent activity') }}</h2>
+
+                <div>
+                    <a class="button button--small" href="{{ url('organisation activity', { id: organisation.id }) }}">
+                        {{ t('View all') }}
+                    </a>
+                </div>
+            </div>
+
+            <ul class="list--nostyle flow">
+                {% for entry in activity_entries %}
+                    {% set day = date(entry.created_at).format('Y-m-d') %}
+
+                    <li class="activity activity--stacked">
+                        <div class="activity__header">
+                            <p class="activity__time">
+                                {{ include('organisations/activity/_icon.html.twig', { entry: entry }) }}
+
+                                <time datetime="{{ entry.created_at | date_iso }}" title="{{ d(entry.created_at, 'd MMM y') }}, {{ entry.created_at | format_time }}">
+                                    {%- if day == today -%}
+                                        {{ entry.created_at | format_relative_time }}
+                                    {%- elseif day | slice(0, 4) == today | slice(0, 4) -%}
+                                        {{ d(entry.created_at, 'd MMM') }}
+                                    {%- else -%}
+                                        {{ d(entry.created_at, 'd MMM y') }}
+                                    {%- endif -%}
+                                </time>
+                            </p>
+
+                            <div class="activity__avatar">
+                                {% if entry.author %}
+                                    <a href="{{ url('profile', { id: entry.author.id }) }}">
+                                        <img class="avatar avatar--mini" src="{{ url_avatar(entry.author.avatar_filename) }}" alt="{{ t('Profile of %s', [entry.author.username]) }}">
+                                    </a>
+                                {% else %}
+                                    <img class="avatar avatar--mini" src="{{ url_avatar(null) }}" alt="">
+                                {% endif %}
+                            </div>
+
+                            <p class="activity__sentence">
+                                {{ include('organisations/activity/_sentence.html.twig', { entry: entry }) }}
+                            </p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
     </div>
 {% endblock %}

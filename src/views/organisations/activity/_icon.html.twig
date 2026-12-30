@@ -1,0 +1,9 @@
+{# The icon representing the type of an activity entry. #}
+{% set icons_by_types = {
+    link_added: 'link',
+    note_added: 'notepad',
+    collection_created: 'collection',
+    member_joined: 'users',
+} %}
+
+{{ icon(icons_by_types[entry.type]) }}

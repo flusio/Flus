@@ -1,14 +1,7 @@
-{% set icons_by_types = {
-    link_added: 'link',
-    note_added: 'notepad',
-    collection_created: 'collection',
-    member_joined: 'users',
-} %}
-
 <div class="activity">
     <div class="activity__header">
         <p class="activity__time">
-            {{ icon(icons_by_types[entry.type]) }}
+            {{ include('organisations/activity/_icon.html.twig', { entry: entry }) }}
 
             <time datetime="{{ entry.created_at | date_iso }}">
                 {{- entry.created_at | format_time -}}

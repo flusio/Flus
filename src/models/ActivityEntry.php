@@ -73,6 +73,20 @@ class ActivityEntry
     }
 
     /**
+     * Return the most recent entries of the given team.
+     *
+     * @return self[]
+     */
+    public static function listByTeam(Team $team, int $limit): array
+    {
+        $additions = self::listAdditions($team, before: null);
+        $grouped_additions = self::groupAdditions($additions);
+        $grouped_additions = array_slice($grouped_additions, 0, $limit);
+
+        return self::buildEntries($grouped_additions);
+    }
+
+    /**
      * Return a batch of whole days of activity of the given team, from the
      * most recent to the oldest, and the date to pass as $before to get the
      * next batch (null if there are no older days).

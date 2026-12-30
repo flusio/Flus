@@ -39,6 +39,8 @@ class Organisations extends BaseController
 
         return Response::ok('organisations/show.html.twig', [
             'organisation' => $organisation,
+            'activity_entries' => models\ActivityEntry::listByTeam($organisation->defaultTeam(), limit: 10),
+            'today' => \Minz\Time::now()->format('Y-m-d'),
         ]);
     }
 

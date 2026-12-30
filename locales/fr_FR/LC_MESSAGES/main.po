@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-30 21:12+0100\n"
-"PO-Revision-Date: 2026-12-30 21:35+0100\n"
+"POT-Creation-Date: 2026-12-31 09:41+0100\n"
+"PO-Revision-Date: 2026-12-31 09:41+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -97,7 +97,7 @@ msgstr "La demande d’autorisation est invalide, veuillez réessayer."
 msgid "Your changes have been successfully saved."
 msgstr "Vos changements ont été sauvegardés avec succès."
 
-#: controllers/Organisations.php:185
+#: controllers/Organisations.php:187
 msgid "The organisation and its data are now deleted."
 msgstr "L’organisation et ses données sont désormais supprimées."
 
@@ -718,35 +718,74 @@ msgstr "%s&nbsp;min"
 msgid "h:mm a"
 msgstr "H' h 'mm"
 
-#: twig/FormattersExtension.php:71
+#: twig/FormattersExtension.php:66
+#, php-format
+msgid "%d year ago"
+msgid_plural "%d years ago"
+msgstr[0] "il y a %d an"
+msgstr[1] "il y a %d ans"
+
+#: twig/FormattersExtension.php:75
+#, php-format
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "il y a %d mois"
+msgstr[1] "il y a %d mois"
+
+#: twig/FormattersExtension.php:84
+#, php-format
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] "il y a %d jour"
+msgstr[1] "il y a %d jours"
+
+#: twig/FormattersExtension.php:93
+#, php-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] "il y a %d heure"
+msgstr[1] "il y a %d heures"
+
+#: twig/FormattersExtension.php:102
+#, php-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] "il y a %d minute"
+msgstr[1] "il y a %d minutes"
+
+#: twig/FormattersExtension.php:109
+msgid "just now"
+msgstr "à l’instant"
+
+#: twig/FormattersExtension.php:127
 #, php-format
 msgid "%d link per day"
 msgid_plural "%d links per day"
 msgstr[0] "%d lien par jour"
 msgstr[1] "%d liens par jour"
 
-#: twig/FormattersExtension.php:80
+#: twig/FormattersExtension.php:136
 #, php-format
 msgid "%d link per week"
 msgid_plural "%d links per week"
 msgstr[0] "%d lien par semaine"
 msgstr[1] "%d liens par semaine"
 
-#: twig/FormattersExtension.php:89
+#: twig/FormattersExtension.php:145
 #, php-format
 msgid "%d link per month"
 msgid_plural "%d links per month"
 msgstr[0] "%d lien par mois"
 msgstr[1] "%d liens par mois"
 
-#: twig/FormattersExtension.php:98
+#: twig/FormattersExtension.php:154
 #, php-format
 msgid "%d link per year"
 msgid_plural "%d links per year"
 msgstr[0] "%d lien par an"
 msgstr[1] "%d liens par an"
 
-#: twig/FormattersExtension.php:105
+#: twig/FormattersExtension.php:161
 msgid "Inactive"
 msgstr "Inactif"
 
@@ -1372,7 +1411,7 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:257 views/links/show.html.twig:261
 #: views/notes/_note_header.html.twig:76 views/notes/_note_header.html.twig:82
 #: views/open_invitations/_section.html.twig:42
-#: views/organisations/show.html.twig:79 views/profiles/layout.html.twig:88
+#: views/organisations/show.html.twig:76 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:221
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
@@ -1806,7 +1845,7 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:301 views/links/show.html.twig:305
-#: views/notes/_note_header.html.twig:132 views/organisations/show.html.twig:94
+#: views/notes/_note_header.html.twig:132 views/organisations/show.html.twig:91
 #: views/sources/show.html.twig:283 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
@@ -3176,12 +3215,13 @@ msgstr "Continuer vers le fil"
 msgid "Continue to the organisation"
 msgstr "Continuer vers l’organisation"
 
-#: views/organisations/activity/_entry.html.twig:21
+#: views/organisations/activity/_entry.html.twig:14
+#: views/organisations/show.html.twig:133
 #, php-format
 msgid "Profile of %s"
 msgstr "Profil de %s"
 
-#: views/organisations/activity/_entry.html.twig:67
+#: views/organisations/activity/_entry.html.twig:60
 #, php-format
 msgid "%s more"
 msgid_plural "%s more"
@@ -3458,7 +3498,7 @@ msgid "Member"
 msgstr "Membre"
 
 #: views/organisations/members/index.html.twig:51
-#: views/organisations/show.html.twig:87
+#: views/organisations/show.html.twig:84
 msgid "Leave"
 msgstr "Quitter"
 
@@ -3485,29 +3525,29 @@ msgstr "L’organisation « %s » n’a plus d’admin"
 msgid "Contact support"
 msgstr "Contacter le support"
 
-#: views/organisations/show.html.twig:37
+#: views/organisations/show.html.twig:38
 msgid "Change the logo"
 msgstr "Changer le logo"
 
-#: views/organisations/show.html.twig:50
-msgid "Activity"
-msgstr "Activité"
-
-#: views/organisations/show.html.twig:55
+#: views/organisations/show.html.twig:52
 msgid "Members"
 msgstr "Membres"
 
-#: views/organisations/show.html.twig:67
+#: views/organisations/show.html.twig:64
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:72
+#: views/organisations/show.html.twig:69
 msgid "Administration log"
 msgstr "Historique d’administration"
 
-#: views/organisations/show.html.twig:103
-msgid "The streams of the organisation will be listed here."
-msgstr "Les fils de l’organisation seront listés ici."
+#: views/organisations/show.html.twig:101
+msgid "Recent activity"
+msgstr "Activité récente"
+
+#: views/organisations/show.html.twig:105
+msgid "View all"
+msgstr "Tout afficher"
 
 #: views/pages/about.html.twig:19
 #, php-format

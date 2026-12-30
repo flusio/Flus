@@ -8,6 +8,9 @@
     --activity-icon-size: 1.35rem;
     --activity-icon-top: 0rem;
 
+    /* The space between two entries, set by their parent. */
+    --activity-gap: var(--space-large);
+
     /* The space on the left of the avatar: on mobile, the width of the icon
      * and its gap, so that the avatar is aligned on the time. */
     --activity-avatar-offset: calc(var(--activity-icon-size) + var(--space-smaller));
@@ -29,7 +32,7 @@
 
     position: absolute;
     top: calc(var(--activity-icon-top) + var(--activity-icon-size) + var(--space-smaller));
-    bottom: calc(var(--space-smaller) - var(--space-large) - var(--activity-icon-top));
+    bottom: calc(var(--space-smaller) - var(--activity-gap) - var(--activity-icon-top));
     left: calc(var(--activity-icon-size) / 2 - 0.5px);
 
     display: block;
@@ -143,4 +146,39 @@
     flex-shrink: 0;
 
     color: var(--color-grey-text);
+}
+
+/* The time stays above the avatar and the sentence on all the screens. */
+.activity--stacked {
+    --activity-avatar-size: 1.3rem;
+    --activity-icon-top: 0rem;
+    --activity-gap: var(--space-medium);
+    --activity-avatar-offset: calc(var(--activity-icon-size) + var(--space-smaller));
+}
+
+.activity--stacked .activity__header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.activity--stacked .activity__time {
+    min-height: 0;
+
+    flex-basis: 100%;
+}
+
+.activity--stacked .activity__avatar {
+    display: flex;
+    height: 1lh;
+    margin-left: var(--activity-avatar-offset);
+
+    align-items: center;
+}
+
+.activity--stacked .avatar {
+    display: block;
+}
+
+.activity--stacked .activity__sentence {
+    font-weight: normal;
 }

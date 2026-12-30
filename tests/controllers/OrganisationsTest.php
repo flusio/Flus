@@ -16,6 +16,7 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
     use \Minz\Tests\CsrfHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\ResponseAsserts;
+    use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
     use \tests\LoginHelper;
 
@@ -32,6 +33,33 @@ class OrganisationsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'organisations/show.html.twig');
         $this->assertResponseContains($response, 'Flus Corp');
+    }
+
+    public function testShowListsTheLastActivityEntries(): void
+    {
+        $this->freeze(new \DateTimeImmutable('2026-11-11 08:30'));
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        foreach (range(1, 10) as $number) {
+            CollectionFactory::create([
+                'owner_id' => $organisation->defaultTeam()->owner()->id,
+                'user_id' => $user->id,
+                'name' => "Watch number {$number}",
+                'created_at' => \Minz\Time::ago($number, 'hours'),
+            ]);
+        }
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}");
+
+        $this->assertResponseCode($response, 200);
+        // The first entry is the arrival of the user.
+        $this->assertResponseContains($response, 'joined the organisation');
+        $this->assertResponseContains($response, 'Watch number 1');
+        $this->assertResponseContains($response, 'Watch number 9');
+        $this->assertResponseContains($response, '8 hours ago');
+        $this->assertResponseContains($response, '10 Nov');
+        $this->assertResponseNotContains($response, 'Watch number 10');
     }
 
     public function testShowWarnsTheMembersIfTheOrganisationHasNoAdmin(): void
