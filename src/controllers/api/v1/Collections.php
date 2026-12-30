@@ -5,6 +5,7 @@ namespace App\controllers\api\v1;
 use App\auth;
 use App\forms\api as forms;
 use App\models;
+use App\utils;
 use Minz\Request;
 use Minz\Response;
 
@@ -23,9 +24,11 @@ class Collections extends BaseController
     {
         $user = auth\CurrentUser::require();
 
+        $collections = utils\Sorter::localeSort($user->collections(), 'name');
+
         return Response::json(200, array_map(
             fn(models\Collection $collection): array => $collection->toJson(context_user: $user),
-            $user->collections()
+            $collections
         ));
     }
 
