@@ -88,6 +88,17 @@ class FileCacheTest extends \PHPUnit\Framework\TestCase
         $this->assertFalse(self::$cache->hasItem('bar'));
     }
 
+    public function testDeleteItemsContinuesAfterAFailure(): void
+    {
+        $this->blockItem('blocked');
+        self::$cache->save(self::$cache->getItem('foo'));
+
+        $result = self::$cache->deleteItems(['blocked', 'foo']);
+
+        $this->assertFalse($result);
+        $this->assertFalse(self::$cache->hasItem('foo'));
+    }
+
     public function testClear(): void
     {
         $cache_item = self::$cache->getItem('foo');
@@ -118,5 +129,30 @@ class FileCacheTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($result);
         $this->assertFalse(self::$cache->hasItem('expired'));
         $this->assertTrue(self::$cache->hasItem('not expired'));
+    }
+
+    public function testClearExpiredItemsContinuesAfterAFailure(): void
+    {
+        $this->blockItem('blocked');
+        $keys = array_map(fn(int $i): string => "expired {$i}", range(1, 20));
+        foreach ($keys as $key) {
+            $cache_item = self::$cache->getItem($key);
+            $cache_item->expiresAt(\Minz\Time::ago(1, 'day'));
+            self::$cache->save($cache_item);
+        }
+
+        $result = self::$cache->clearExpiredItems();
+
+        $this->assertFalse($result);
+        $remaining_keys = array_filter($keys, self::$cache->hasItem(...));
+        $this->assertSame([], $remaining_keys);
+    }
+
+    /**
+     * Put a directory in place of the item file, so unlink() fails.
+     */
+    private function blockItem(string $key): void
+    {
+        mkdir(self::$cache->keyToFullpath($key), recursive: true);
     }
 }
