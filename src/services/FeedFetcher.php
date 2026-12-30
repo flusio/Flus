@@ -195,7 +195,9 @@ class FeedFetcher
             }
 
             if ($entry->published_at) {
-                $published_at = $entry->published_at;
+                // A date in the future would keep the link at the top of the
+                // journal until this date.
+                $published_at = min($entry->published_at, \Minz\Time::now());
             } else {
                 $published_at = \Minz\Time::now();
             }
