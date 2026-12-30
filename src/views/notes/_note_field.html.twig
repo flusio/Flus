@@ -1,7 +1,6 @@
 {% set required = required ?? false %}
 {% set autofocus = autofocus ?? false %}
 {% set display_submit = display_submit ?? false %}
-{% set display_privacy = display_privacy ?? false %}
 {% set cancel_url = cancel_url ?? '' %}
 {% set cancel_turbo_frame = cancel_turbo_frame ?? '' %}
 
@@ -38,13 +37,6 @@
 
         {% if display_submit %}
             <div class="cols cols--always cols--center cols--gap-small">
-                {% if display_privacy %}
-                    <span class="notepad__privacy" title="{{ t('This link being hidden, the notes are private.') }}">
-                        {{ icon('eye-hide') }}
-                        {{ t('Private') }}
-                    </span>
-                {% endif %}
-
                 {% if cancel_url %}
                     <a
                         class="button button--ghost"

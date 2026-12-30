@@ -81,11 +81,6 @@
     gap: var(--space-small);
 }
 
-.notepad__privacy {
-    color: var(--color-grey-text);
-    font-size: var(--font-size-small);
-}
-
 .notepad turbo-frame {
     display: block;
 }
