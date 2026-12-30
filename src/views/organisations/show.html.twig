@@ -45,6 +45,11 @@
         <h1>{{ organisation.name }}</h1>
 
         <div class="stack stack--center stack--gap-small">
+            <a class="button" href="{{ url('organisation activity', { id: organisation.id }) }}">
+                {{ icon('clock') }}
+                {{ t('Activity') }}
+            </a>
+
             <a class="button" href="{{ url('organisation members', { id: organisation.id }) }}">
                 {{ icon('users') }}
                 {{ t('Members') }}

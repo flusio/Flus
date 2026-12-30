@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-30 15:51+0100\n"
-"PO-Revision-Date: 2026-12-30 15:51+0100\n"
+"POT-Creation-Date: 2026-12-30 21:12+0100\n"
+"PO-Revision-Date: 2026-12-30 21:35+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -1372,7 +1372,7 @@ msgstr "Expire le %s"
 #: views/links/show.html.twig:257 views/links/show.html.twig:261
 #: views/notes/_note_header.html.twig:76 views/notes/_note_header.html.twig:82
 #: views/open_invitations/_section.html.twig:42
-#: views/organisations/show.html.twig:74 views/profiles/layout.html.twig:88
+#: views/organisations/show.html.twig:79 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:221
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
@@ -1806,7 +1806,7 @@ msgid "Repair"
 msgstr "Réparer"
 
 #: views/links/_link.html.twig:301 views/links/show.html.twig:305
-#: views/notes/_note_header.html.twig:132 views/organisations/show.html.twig:89
+#: views/notes/_note_header.html.twig:132 views/organisations/show.html.twig:94
 #: views/sources/show.html.twig:283 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
@@ -2111,6 +2111,7 @@ msgstr "Notes sur %s"
 
 #: views/links/feeds/show.atom.xml.twig:27
 #: views/notes/_note_header.html.twig:11
+#: views/organisations/activity/_sentence.html.twig:5
 msgid "Former member"
 msgstr "Ancien·ne membre"
 
@@ -3175,6 +3176,70 @@ msgstr "Continuer vers le fil"
 msgid "Continue to the organisation"
 msgstr "Continuer vers l’organisation"
 
+#: views/organisations/activity/_entry.html.twig:21
+#, php-format
+msgid "Profile of %s"
+msgstr "Profil de %s"
+
+#: views/organisations/activity/_entry.html.twig:67
+#, php-format
+msgid "%s more"
+msgid_plural "%s more"
+msgstr[0] "%s autre"
+msgstr[1] "%s autres"
+
+#: views/organisations/activity/_sentence.html.twig:8
+#, php-format
+msgid "%s added %s link to <a href=\"%s\">%s</a>"
+msgid_plural "%s added %s links to <a href=\"%s\">%s</a>"
+msgstr[0] "%s a ajouté %s lien à <a href=\"%s\">%s</a>"
+msgstr[1] "%s a ajouté %s liens à <a href=\"%s\">%s</a>"
+
+#: views/organisations/activity/_sentence.html.twig:20
+#, php-format
+msgid "%s annotated <a href=\"%s\">%s</a>"
+msgstr "%s a annoté <a href=\"%s\">%s</a>"
+
+#: views/organisations/activity/_sentence.html.twig:26
+#, php-format
+msgid "%s created the collection <a href=\"%s\">%s</a>"
+msgstr "%s a créé la collection <a href=\"%s\">%s</a>"
+
+#: views/organisations/activity/_sentence.html.twig:32
+#, php-format
+msgid "%s joined the organisation"
+msgstr "%s a rejoint l’organisation"
+
+#: views/organisations/activity/index.html.twig:3
+#, php-format
+msgid "Activity of %s"
+msgstr "Activité de %s"
+
+#: views/organisations/activity/index.html.twig:35
+#, php-format
+msgid "No activity for %s day"
+msgid_plural "No activity for %s days"
+msgstr[0] "Aucune activité pendant %s jour"
+msgstr[1] "Aucune activité pendant %s jours"
+
+#: views/organisations/activity/index.html.twig:44
+#, php-format
+msgid "Today, %s"
+msgstr "Aujourd’hui, %s"
+
+#: views/organisations/activity/index.html.twig:46
+#, php-format
+msgid "Yesterday, %s"
+msgstr "Hier, %s"
+
+#: views/organisations/activity/index.html.twig:79
+msgid "View the previous days"
+msgstr "Afficher les jours précédents"
+
+#: views/organisations/activity/index.html.twig:85
+msgid "🌱 This is the beginning of your organisation."
+msgstr "🌱 C’est ici que commence votre organisation."
+
 #: views/organisations/deletion.html.twig:3
 #: views/organisations/deletion.html.twig:11
 #: views/organisations/deletion.html.twig:19
@@ -3393,7 +3458,7 @@ msgid "Member"
 msgstr "Membre"
 
 #: views/organisations/members/index.html.twig:51
-#: views/organisations/show.html.twig:82
+#: views/organisations/show.html.twig:87
 msgid "Leave"
 msgstr "Quitter"
 
@@ -3425,18 +3490,22 @@ msgid "Change the logo"
 msgstr "Changer le logo"
 
 #: views/organisations/show.html.twig:50
+msgid "Activity"
+msgstr "Activité"
+
+#: views/organisations/show.html.twig:55
 msgid "Members"
 msgstr "Membres"
 
-#: views/organisations/show.html.twig:62
+#: views/organisations/show.html.twig:67
 msgid "Settings"
 msgstr "Paramètres"
 
-#: views/organisations/show.html.twig:67
+#: views/organisations/show.html.twig:72
 msgid "Administration log"
 msgstr "Historique d’administration"
 
-#: views/organisations/show.html.twig:98
+#: views/organisations/show.html.twig:103
 msgid "The streams of the organisation will be listed here."
 msgstr "Les fils de l’organisation seront listés ici."
 

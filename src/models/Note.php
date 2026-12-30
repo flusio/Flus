@@ -160,6 +160,23 @@ class Note
     }
 
     /**
+     * Return the excerpt of the content as plain text, on a single line.
+     *
+     * @see self::excerpt
+     */
+    public function excerptAsText(int $max_length = 500): string
+    {
+        $html = $this->excerpt($max_length, ellipsis: ' […]')['html'];
+
+        if ($html === '') {
+            return '';
+        }
+
+        $text = \SpiderBits\Dom::fromText($html)->text();
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+    }
+
+    /**
      * Return whether the excerpt of the content is truncated or not.
      *
      * @see self::excerpt
@@ -181,9 +198,9 @@ class Note
      *
      * @return array{html: string, truncated: bool}
      */
-    private function excerpt(int $max_length): array
+    private function excerpt(int $max_length, string $ellipsis = '…'): array
     {
-        return $this->memoize(['excerpt', $max_length], function () use ($max_length): array {
+        return $this->memoize(['excerpt', $max_length, $ellipsis], function () use ($max_length, $ellipsis): array {
             $lines = preg_split('/\R/u', trim($this->content)) ?: [];
             $last_line = (string) end($lines);
             $last_line_without_tags = preg_replace(utils\Tag::TAG_REGEX, '', $last_line) ?? $last_line;
@@ -207,7 +224,7 @@ class Note
                 return ['html' => '', 'truncated' => false];
             }
 
-            return \SpiderBits\DomExtractor::excerpt($dom, $max_length);
+            return \SpiderBits\DomExtractor::excerpt($dom, $max_length, $ellipsis);
         });
     }
 

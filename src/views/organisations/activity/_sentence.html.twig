@@ -1,0 +1,33 @@
+{# The sentence describing an activity entry.
+ #
+ # The names and titles are escaped before being inserted in the translated
+ # strings, as these contain HTML. #}
+{% set author_name = entry.author ? entry.author.username : t('Former member') %}
+
+{% if entry.type == 'link_added' %}
+    {{- t(
+        '%s added %s link to <a href="%s">%s</a>',
+        '%s added %s links to <a href="%s">%s</a>',
+        entry.count_additions,
+        [
+            author_name | escape,
+            entry.count_additions | format_number,
+            url('source', { id: entry.target.id }) | escape,
+            entry.target.name | escape,
+        ],
+    ) | raw -}}
+{% elseif entry.type == 'note_added' %}
+    {{- t('%s annotated <a href="%s">%s</a>', [
+        author_name | escape,
+        url('link', { id: entry.target.id }) | escape,
+        entry.target.title | escape,
+    ]) | raw -}}
+{% elseif entry.type == 'collection_created' %}
+    {{- t('%s created the collection <a href="%s">%s</a>', [
+        author_name | escape,
+        url('source', { id: entry.target.id }) | escape,
+        entry.target.name | escape,
+    ]) | raw -}}
+{% elseif entry.type == 'member_joined' %}
+    {{- t('%s joined the organisation', [author_name]) -}}
+{% endif %}

@@ -1,0 +1,93 @@
+{% extends 'layouts/application.html.twig' %}
+
+{% set title = t('Activity of %s', [organisation.name]) %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block canonical %}{{ url_full('organisation activity', { id: organisation.id }) }}{% endblock %}
+
+{% block layout_header %}
+    {{ include('layouts/_header.html.twig', { page: 'organisation activity' }) }}
+{% endblock %}
+
+{% block back %}
+    {{ include('layouts/_back.html.twig', { title: title }) }}
+{% endblock %}
+
+{% block body %}
+    <div class="wrapper wrapper--small wrapper--center flow flow--large">
+        <h1 class="text--center">{{ title }}</h1>
+
+        {# The days are loaded by the frame having the same id at the end of the previous batch. #}
+        {% if before %}
+            <turbo-frame id="activity-before-{{ before.format('Y-m-d') }}" class="activity__batch flow flow--large" target="_top">
+        {% endif %}
+
+        {# The "before" day is the last one of the previous batch. #}
+        {% set previous_day = before ? before.format('Y-m-d') : null %}
+
+        {% for day, entries in entries_by_days %}
+            {% set date = (entries | first).created_at %}
+            {% set count_inactive_days = previous_day ? date(day).diff(date(previous_day)).days - 1 : 0 %}
+            {% set previous_day = day %}
+
+            {% if count_inactive_days > 0 %}
+                <p class="text--secondary text--small">
+                    {{ t('No activity for %s day', 'No activity for %s days', count_inactive_days, [count_inactive_days | format_number]) }}
+                </p>
+            {% endif %}
+
+            <section class="group flow">
+                <header class="group__header">
+                    <h2 class="group__title">
+                        <time datetime="{{ day }}">
+                            {%- if day == today -%}
+                                {{ t('Today, %s', [d(date, 'EEEE d MMMM')]) }}
+                            {%- elseif day == yesterday -%}
+                                {{ t('Yesterday, %s', [d(date, 'EEEE d MMMM')]) }}
+                            {%- elseif day | slice(0, 4) == today | slice(0, 4) -%}
+                                {{ d(date, 'EEEE d MMMM') }}
+                            {%- else -%}
+                                {{ d(date, 'EEEE d MMMM y') }}
+                            {%- endif -%}
+                        </time>
+                    </h2>
+
+                    <div class="group__separator"></div>
+                </header>
+
+                <div class="group__body flow flow--large">
+                    {% for entry in entries %}
+                        {{ include('organisations/activity/_entry.html.twig', { entry: entry }) }}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+
+        {% if next_before %}
+            {% set next_before_day = next_before.format('Y-m-d') %}
+            {% set next_url = url('organisation activity', { id: organisation.id, before: next_before_day }) %}
+
+            <turbo-frame
+                id="activity-before-{{ next_before_day }}"
+                class="activity__batch flow flow--large"
+                src="{{ next_url }}"
+                loading="lazy"
+                target="_top"
+            >
+                <p class="text--center">
+                    <a class="button" href="{{ next_url }}" data-turbo-frame="activity-before-{{ next_before_day }}">
+                        {{ t('View the previous days') }}
+                    </a>
+                </p>
+            </turbo-frame>
+        {% else %}
+            <p class="text--center">
+                {{ t('🌱 This is the beginning of your organisation.') }}
+            </p>
+        {% endif %}
+
+        {% if before %}
+            </turbo-frame>
+        {% endif %}
+    </div>
+{% endblock %}

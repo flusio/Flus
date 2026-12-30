@@ -408,6 +408,12 @@ class Router
             'organisations/Collections#index',
             'organisation collections',
         );
+        $router->addRoute(
+            'GET',
+            '/organisations/:id/activity',
+            'organisations/Activity#index',
+            'organisation activity',
+        );
         $router->addRoute('GET', '/organisations/:id/events', 'organisations/Events#index', 'organisation events');
         $router->addRoute('GET', '/organisations/:id/members', 'organisations/Members#index', 'organisation members');
         $router->addRoute(

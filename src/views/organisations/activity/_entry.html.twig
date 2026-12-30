@@ -1,0 +1,73 @@
+{% set icons_by_types = {
+    link_added: 'link',
+    note_added: 'notepad',
+    collection_created: 'collection',
+    member_joined: 'users',
+} %}
+
+<div class="activity">
+    <div class="activity__header">
+        <p class="activity__time">
+            {{ icon(icons_by_types[entry.type]) }}
+
+            <time datetime="{{ entry.created_at | date_iso }}">
+                {{- entry.created_at | format_time -}}
+            </time>
+        </p>
+
+        <div class="activity__avatar">
+            {% if entry.author %}
+                <a href="{{ url('profile', { id: entry.author.id }) }}">
+                    <img class="avatar" src="{{ url_avatar(entry.author.avatar_filename) }}" alt="{{ t('Profile of %s', [entry.author.username]) }}">
+                </a>
+            {% else %}
+                <img class="avatar" src="{{ url_avatar(null) }}" alt="">
+            {% endif %}
+        </div>
+
+        <p class="activity__sentence">
+            {{ include('organisations/activity/_sentence.html.twig', { entry: entry }) }}
+        </p>
+    </div>
+
+    {% if entry.contents %}
+        <ul class="activity__contents">
+            {% for content in entry.contents %}
+                {% if entry.type == 'link_added' %}
+                    <li>
+                        <a class="activity__content activity__content--link" href="{{ content.url }}" target="_blank" rel="noopener noreferrer">
+                            {{ icon('link') }}
+
+                            <span>
+                                {{ content.title }}
+                                <span class="text--secondary">· {{ content.host }}</span>
+                            </span>
+                        </a>
+                    </li>
+                {% elseif content.excerptAsText(200) %}
+                    <li>
+                        <a class="activity__content" href="{{ url('link', { id: content.link_id }) }}#note-{{ content.id }}">
+                            {{- content.excerptAsText(200) -}}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if entry.countOtherContents > 0 %}
+                <li>
+                    <a
+                        class="activity__content {{ entry.type == 'link_added' ? 'activity__content--link' }}"
+                        href="{{ entry.type == 'link_added' ? url('source', { id: entry.target.id }) : url('link', { id: entry.target.id }) }}"
+                    >
+                        {# The hidden icon aligns the text on the titles of the links. #}
+                        {% if entry.type == 'link_added' %}
+                            {{ icon('link', 'invisible') }}
+                        {% endif %}
+
+                        <span class="text--secondary">{{ t('%s more', '%s more', entry.countOtherContents, [entry.countOtherContents | format_number]) }}</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    {% endif %}
+</div>

@@ -55,4 +55,22 @@ class NoteTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('', $excerpt);
         $this->assertFalse($note->isExcerptTruncated());
     }
+
+    public function testExcerptAsTextRemovesTheFormatting(): void
+    {
+        $note = new Note(new User(), "Read **the study**\n\nThe section 4 matters");
+
+        $excerpt = $note->excerptAsText();
+
+        $this->assertSame('Read the study The section 4 matters', $excerpt);
+    }
+
+    public function testExcerptAsTextIndicatesThatTheContentIsTruncated(): void
+    {
+        $note = new Note(new User(), 'The section 4 sums up the whole debate');
+
+        $excerpt = $note->excerptAsText(max_length: 20);
+
+        $this->assertSame('The section 4 sums […]', $excerpt);
+    }
 }

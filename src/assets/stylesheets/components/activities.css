@@ -1,0 +1,146 @@
+.activity__batch {
+    display: block;
+}
+
+.activity {
+    --activity-avatar-size: 2.5rem;
+    --activity-time-size: 5rem;
+    --activity-icon-size: 1.35rem;
+    --activity-icon-top: 0rem;
+
+    /* The space on the left of the avatar: on mobile, the width of the icon
+     * and its gap, so that the avatar is aligned on the time. */
+    --activity-avatar-offset: calc(var(--activity-icon-size) + var(--space-smaller));
+
+    position: relative;
+}
+
+@media (min-width: 800px) {
+    .activity {
+        /* The icon is centered on the avatar. */
+        --activity-icon-top: calc((var(--activity-avatar-size) - var(--activity-icon-size)) / 2);
+        --activity-avatar-offset: calc(var(--activity-time-size) + var(--space-small));
+    }
+}
+
+/* The line connects the icon to the one of the next entry. */
+.activity::before {
+    content: " ";
+
+    position: absolute;
+    top: calc(var(--activity-icon-top) + var(--activity-icon-size) + var(--space-smaller));
+    bottom: calc(var(--space-smaller) - var(--space-large) - var(--activity-icon-top));
+    left: calc(var(--activity-icon-size) / 2 - 0.5px);
+
+    display: block;
+
+    border-left: 1px solid var(--color-grey-line);
+}
+
+.activity:last-child::before {
+    bottom: 0;
+}
+
+/* On mobile, the time takes the whole first line. */
+.activity__header {
+    display: flex;
+
+    gap: var(--space-smaller) var(--space-small);
+
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+@media (min-width: 800px) {
+    .activity__header {
+        flex-wrap: nowrap;
+    }
+}
+
+.activity__time {
+    display: flex;
+
+    column-gap: var(--space-smaller);
+
+    flex: 0 0 100%;
+    align-items: center;
+
+    color: var(--color-grey-text);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+}
+
+@media (min-width: 800px) {
+    /* Center the time on the avatar. */
+    .activity__time {
+        min-height: var(--activity-avatar-size);
+
+        flex-basis: var(--activity-time-size);
+    }
+}
+
+.activity__avatar {
+    margin-left: var(--activity-avatar-offset);
+
+    flex-shrink: 0;
+}
+
+@media (min-width: 800px) {
+    /* The time already takes the space on the left of the avatar. */
+    .activity__avatar {
+        margin-left: 0;
+    }
+}
+
+.activity__sentence {
+    min-width: 0;
+
+    flex: 1;
+
+    overflow-wrap: anywhere;
+
+    font-weight: 600;
+}
+
+.activity__contents {
+    margin-top: var(--space-smaller);
+    padding-left: var(--activity-avatar-offset);
+
+    font-size: var(--font-size-small);
+
+    list-style: none;
+}
+
+.activity__content {
+    display: block;
+    margin-left: calc(-1 * var(--space-small));
+    padding: var(--space-smaller) var(--space-small);
+
+    color: currentcolor;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    border-radius: var(--border-radius-small);
+
+    transition: background-color 0.2s ease-in-out;
+}
+
+.activity__content:hover,
+.activity__content:focus {
+    background-color: var(--color-grey-bg-subtle);
+}
+
+.activity__content--link {
+    display: flex;
+
+    column-gap: var(--space-smaller);
+}
+
+/* The icon is centered on the first line of the title. */
+.activity__content--link .icon {
+    height: 1lh;
+
+    flex-shrink: 0;
+
+    color: var(--color-grey-text);
+}
