@@ -12,6 +12,7 @@ use tests\factories\UserFactory;
 
 class InJournalTest extends \PHPUnit\Framework\TestCase
 {
+    use \Minz\Tests\ApplicationHelper;
     use \Minz\Tests\InitializerHelper;
     use \Minz\Tests\TimeHelper;
     use \tests\FakerHelper;
@@ -510,5 +511,78 @@ class InJournalTest extends \PHPUnit\Framework\TestCase
         $result = models\Link::anyCandidateForJournal($this->user->journal());
 
         $this->assertFalse($result);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('candidatePublicationDates')]
+    public function testAnyCandidateForJournalMustBeNewerThanLatestEntry(int $days, bool $expected): void
+    {
+        $this->freeze(\Minz\Time::now());
+        $journal = $this->user->journal();
+        $current = LinkFactory::create(['owner_id' => $this->user->owner()->id]);
+        $journal->addLinks([$current], by: $this->user, at: \Minz\Time::ago(2, 'days'));
+        $older = LinkFactory::create(['owner_id' => $this->user->owner()->id]);
+        $journal->addLinks([$older], by: $this->user, at: \Minz\Time::ago(4, 'days'));
+        $collection = CollectionFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $this->other_user, at: \Minz\Time::ago($days, 'days'));
+        $this->user->follow($collection);
+
+        $this->assertSame($expected, models\Link::anyCandidateForJournal($journal));
+    }
+
+    /**
+     * @return array<string, array{int, bool}>
+     */
+    public static function candidatePublicationDates(): array
+    {
+        return [
+            'newer' => [1, true],
+            'same date' => [2, false],
+            'older than latest, newer than oldest' => [3, false],
+        ];
+    }
+
+    public function testAnyCandidateForJournalIgnoresCurrentEntries(): void
+    {
+        $collection = CollectionFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $this->other_user, at: \Minz\Time::ago(1, 'day'));
+        $this->user->follow($collection);
+        $journal = $this->user->journal();
+        $journal->fill(max: 50);
+
+        $this->assertFalse(models\Link::anyCandidateForJournal($journal));
+    }
+
+    public function testAnyCandidateForJournalIgnoresNewerReadLinks(): void
+    {
+        $collection = CollectionFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $this->other_user->owner()->id,
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $this->other_user, at: \Minz\Time::ago(1, 'day'));
+        $this->user->follow($collection);
+        models\UrlStatus::markAsRead($this->user, $link);
+        $journal = $this->user->journal();
+        $current = LinkFactory::create(['owner_id' => $this->user->owner()->id]);
+        $journal->addLinks([$current], by: $this->user, at: \Minz\Time::ago(2, 'days'));
+
+        $this->assertFalse(models\Link::anyCandidateForJournal($journal));
     }
 }

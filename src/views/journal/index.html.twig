@@ -21,6 +21,8 @@
     <div class="flow flow--larger">
         <div class="flow flow--large">
             {% if not links_timeline.empty %}
+                {{ include('journal/_refresh.html.twig', { replace: true }) }}
+
                 <p class="text--center text--secondary">
                     {% set count_links = links_timeline.count %}
                     {{ t('%s link', '%s links', count_links, [count_links | format_number]) }}
@@ -160,9 +162,6 @@
                         {% endblock %}
                     {% endembed %}
 
-                    <p class="wrapper wrapper--small wrapper--center text--secondary">
-                        {{ t('Note: you will need to clear the journal before you can refresh it. Mark the links as read, to be read later, or remove them with the appropriate actions.') }}
-                    </p>
                 </div>
             {% else %}
                 <p class="text--center">
@@ -176,27 +175,7 @@
                         }) }}
                     {% endif %}
 
-                    <form
-                        method="post"
-                        action="{{ url('fill journal') }}"
-                        data-controller="journal-refresher"
-                        data-journal-refresher-url-value="{{ url('journal candidates') }}"
-                    >
-                        {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
-
-                        <div class="text--center">
-                            <button
-                                class="button--big"
-                                data-action="journal-refresher#refresh"
-                                data-journal-refresher-target="button"
-                            >
-                                {{ icon('sync') }}
-                                {{ t('Refresh the journal') }}
-                            </button>
-                        </div>
-
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
-                    </form>
+                    {{ include('journal/_refresh.html.twig', { replace: false }) }}
                 </div>
             {% endif %}
         </div>

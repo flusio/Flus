@@ -82,7 +82,7 @@ class Journal extends BaseController
         }
 
         $journal = $user->journal();
-        $count = $journal->fill(max: 50);
+        $count = $journal->refresh(max: 50);
 
         if ($count === 0) {
             \Minz\Flash::set('no_candidates', true);

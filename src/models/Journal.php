@@ -44,7 +44,7 @@ class Journal extends LinkList
     }
 
     /**
-     * Return whether there are links that can be added to the journal.
+     * Return whether there are candidates newer than the journal’s latest link.
      *
      * @see Link::listCandidatesForJournal
      */
@@ -95,6 +95,34 @@ class Journal extends LinkList
         Link::groupLinksBySources($this);
 
         return count($links);
+    }
+
+    /**
+     * Replace the journal with up to $max candidates when newer links exist.
+     * Old entries are detached without changing their reading statuses.
+     */
+    public function refresh(int $max): int
+    {
+        $database = Database::get();
+        $database->beginTransaction();
+
+        try {
+            // Serialize refreshes so a second request sees the refreshed journal.
+            $statement = $database->prepare('SELECT id FROM collections WHERE id = ? FOR UPDATE');
+            $statement->execute([$this->id]);
+
+            if ($this->hasCandidates()) {
+                LinkToList::deleteBy(['collection_id' => $this->id]);
+            }
+
+            $count = $this->fill($max);
+            $database->commit();
+        } catch (\Throwable $error) {
+            $database->rollBack();
+            throw $error;
+        }
+
+        return $count;
     }
 
     /**

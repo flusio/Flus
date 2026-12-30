@@ -1,0 +1,30 @@
+<form
+    class="flow flow--small"
+    method="post"
+    action="{{ url('fill journal') }}"
+    data-controller="journal-refresher"
+    data-journal-refresher-replace-value="{{ replace ? 'true' : 'false' }}"
+    {% if replace %}hidden{% endif %}
+    data-journal-refresher-url-value="{{ url('journal candidates') }}"
+>
+    {% if replace %}
+        <p class="wrapper wrapper--small wrapper--center text--center text--secondary">
+            {{ t('New links are available. Refresh your journal to replace its contents without marking the previous links as read.') }}
+        </p>
+    {% endif %}
+
+    {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
+
+    <div class="text--center">
+        <button
+            {% if not replace %}class="button--big"{% endif %}
+            data-action="journal-refresher#refresh"
+            data-journal-refresher-target="button"
+        >
+            {{ icon('sync') }}
+            {{ t('Refresh the journal') }}
+        </button>
+    </div>
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
+</form>
