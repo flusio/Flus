@@ -109,6 +109,7 @@ class ReadLater extends BaseController
         $links = $read_later_list->links($pagination);
 
         models\links\Preloader::for($links)
+            ->owners()
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)

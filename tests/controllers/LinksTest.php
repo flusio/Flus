@@ -318,6 +318,105 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseTemplateName($response, 'links/show.html.twig');
     }
 
+    public function testShowRendersCorrectlyIfLinkOfOrganisationIsInPublicCollection(): void
+    {
+        $member = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($member, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => true,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'user_id' => $member->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $member);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Acme Corp');
+        $this->assertResponseContains($response, 'Alix Hambourg');
+        $this->assertResponseContains($response, "/p/{$member->id}");
+    }
+
+    public function testShowNamesTheOrganisationOwningTheOrigin(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $collection = CollectionFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'name' => 'Annual reports',
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'user_id' => $user->id,
+            'origin' => \Minz\Url::absoluteFor('source', ['id' => $collection->id]),
+            'fetched_at' => \Minz\Time::now(),
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Annual reports');
+        $this->assertResponseContains($response, 'Acme Corp');
+    }
+
+    public function testShowDoesNotNameFormerMembersOfOrganisation(): void
+    {
+        $user = $this->login();
+        $former_member = UserFactory::create([
+            'username' => 'Alix Hambourg',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($former_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $former_member->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+        $organisation->removeMember($former_member, $user);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Added by a former member');
+        $this->assertResponseNotContains($response, 'Alix Hambourg');
+        $this->assertResponseNotContains($response, "/p/{$former_member->id}");
+    }
+
+    public function testShowDisplaysFormerMemberIfAccountOfTheMemberIsDeleted(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => null,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Added by a former member');
+    }
+
     public function testShowRedirectsIfHiddenAndNotConnected(): void
     {
         $user = UserFactory::create();
@@ -837,6 +936,44 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 403);
     }
 
+    public function testShowFailsIfLinkOfOrganisationIsOnlyInPrivateCollection(): void
+    {
+        $this->login();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($member, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'is_public' => false,
+        ]);
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+        $collection->addLinks([$link], by: $member);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 403);
+    }
+
+    public function testShowFailsIfLinkOfOrganisationIsInNoCollection(): void
+    {
+        $this->login();
+        $organisation = OrganisationFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'fetched_at' => \Minz\Time::now(),
+            'is_hidden' => false,
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 403);
+    }
+
     public function testEditRendersCorrectly(): void
     {
         $user = $this->login();
@@ -1130,6 +1267,26 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertResponseCode($response, 302, '/links');
+        $this->assertFalse(models\Link::exists($link->id));
+    }
+
+    public function testDeleteRedirectsToOrganisationIfLinkOfOrganisationIsDeletedFromItsOwnPage(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $from = \Minz\Url::absoluteFor('link', ['id' => $link->id]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\links\DeleteLink::class),
+        ], headers: [
+            'Referer' => $from,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/organisations/{$organisation->id}/collections");
         $this->assertFalse(models\Link::exists($link->id));
     }
 

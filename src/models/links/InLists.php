@@ -44,6 +44,9 @@ trait InLists
      * The given user is the person who adds the link to the collections.
      *
      * @param Collection[] $collections
+     *
+     * @throws \DomainException
+     *     If the link cannot be put in one of the collections.
      */
     public function setCollections(
         array $collections,
@@ -51,6 +54,8 @@ trait InLists
         ?\DateTimeImmutable $at = null,
         bool $sync_publication_frequency = true,
     ): void {
+        LinkToList::requireCompatibleOwners([$this], $collections);
+
         $previous_collections = Collection::listByLink($this);
 
         [$attached_collections, $detached_collections] = LinkToList::set(
@@ -80,6 +85,9 @@ trait InLists
      * The given user is the person who adds the link to the collections.
      *
      * @param Collection[] $collections
+     *
+     * @throws \DomainException
+     *     If the link cannot be put in one of the collections.
      */
     public function addCollections(
         array $collections,
@@ -87,6 +95,8 @@ trait InLists
         ?\DateTimeImmutable $at = null,
         bool $sync_publication_frequency = true,
     ): void {
+        LinkToList::requireCompatibleOwners([$this], $collections);
+
         LinkToList::attach([$this], $collections, [
             'created_at' => $at,
             'user_id' => $by->id,

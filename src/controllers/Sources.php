@@ -98,6 +98,7 @@ class Sources extends BaseController
             ->publishers();
 
         models\links\Preloader::for($links)
+            ->owners()
             ->visibilityFor($user)
             ->originsFor($user)
             ->urlStatusesFor($user)

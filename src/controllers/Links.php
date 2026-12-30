@@ -72,6 +72,7 @@ class Links extends BaseController
             }
 
             models\links\Preloader::for($links)
+                ->owners()
                 ->originsFor($user)
                 ->urlStatusesFor($user)
                 ->numberCollectionsFor($user)
@@ -364,7 +365,10 @@ class Links extends BaseController
             return Response::found($from);
         }
 
-        $user->unmark($link);
+        if ($user->isOwningLink($link, 'user')) {
+            $user->unmark($link);
+        }
+
         $link->remove();
 
         utils\Notification::success(\Minz\Template\TwigExtension::translate(
@@ -376,7 +380,14 @@ class Links extends BaseController
         if ($origin_type === 'link' && $origin_id === $link->id) {
             // Redirect to the links page if the link was deleted from its own
             // page as it no longer exists.
-            return Response::redirect('links');
+            $owner = $link->owner();
+            if ($owner instanceof models\TeamOwner) {
+                return Response::redirect('organisation collections', [
+                    'id' => $owner->team()->organisation_id,
+                ]);
+            } else {
+                return Response::redirect('links');
+            }
         }
 
         return Response::found($from);

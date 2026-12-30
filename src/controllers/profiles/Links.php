@@ -51,6 +51,7 @@ class Links extends BaseController
         ]);
 
         models\links\Preloader::for($links)
+            ->owners()
             ->visibilityFor($current_user)
             ->urlStatusesFor($current_user)
             ->numberCollectionsFor($current_user)

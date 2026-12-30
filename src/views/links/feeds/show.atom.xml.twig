@@ -8,10 +8,10 @@
     <link href="{{ link.url }}" rel="via" type="text/html" />
 
     <id>{{ link.tagUri }}</id>
-    {% set link_user = link.user %}
-    {% if link_user %}
+    {% set link_owner = link.owner %}
+    {% if link_owner.type != 'system' %}
         <author>
-            <name>{{ link_user.username }}</name>
+            <name>{{ link_owner.name }}</name>
         </author>
     {% endif %}
     <generator>{{ app.user_agent }}</generator>

@@ -480,6 +480,18 @@ $ curl -H "Content-Type: application/json" \
 {}
 ```
 
+`400 Bad Request` if the link or the collection belongs to a team, and the other one doesn’t belong to the same team:
+
+```json
+{
+    "errors": {
+        "@base": [
+            {"code": "incompatible_owners", "description": "The link and the collection must belong to the same team."}
+        ]
+    }
+}
+```
+
 `401 Unauthorized` if the request is not authenticated:
 
 ```json
@@ -513,6 +525,7 @@ $ curl -H "Content-Type: application/json" \
 ### Changelog
 
 - 2.0.0: added
+- 3.1.0: `400 Bad Request` added
 
 ## Remove a collection from a link
 

@@ -35,10 +35,7 @@ class Feeds extends BaseController
 
         auth\Access::require($user, 'view', $link);
 
-        $link_user = $link->user();
-        if ($link_user) {
-            utils\Locale::setCurrentLocale($link_user->locale);
-        }
+        utils\Locale::setCurrentLocale($link->owner()->locale());
 
         return Response::ok('links/feeds/show.atom.xml.twig', [
             'link' => $link,

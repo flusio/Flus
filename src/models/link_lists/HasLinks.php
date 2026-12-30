@@ -52,9 +52,14 @@ trait HasLinks
      * only for feeds (no one add links to them).
      *
      * @param Link[] $links
+     *
+     * @throws \DomainException
+     *     If one of the links cannot be put in the list.
      */
     public function addLinks(array $links, ?User $by, ?\DateTimeImmutable $at = null): void
     {
+        LinkToList::requireCompatibleOwners($links, [$this]);
+
         LinkToList::attach($links, [$this], [
             'created_at' => $at,
             'user_id' => $by?->id,

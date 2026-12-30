@@ -85,6 +85,16 @@ class Team
     }
 
     /**
+     * Return a link with the given URL owned by the team. Any matching link
+     * that already exists in the database is returned. Otherwise, the link is
+     * built as added by the given user.
+     */
+    public function findOrBuildLink(string $url, User $by): Link
+    {
+        return Link::findOrBuildByUrl($url, $this->owner(), $by);
+    }
+
+    /**
      * Make the given user a member of the team.
      *
      * @param value-of<TeamMembership::VALID_ROLES> $role

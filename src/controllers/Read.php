@@ -40,6 +40,7 @@ class Read extends BaseController
         $links = $read_list->links($pagination);
 
         models\links\Preloader::for($links)
+            ->owners()
             ->originsFor($user)
             ->urlStatusesFor($user)
             ->numberCollectionsFor($user)

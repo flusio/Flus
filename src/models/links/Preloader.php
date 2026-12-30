@@ -5,6 +5,7 @@ namespace App\models\links;
 use App\models\Collection;
 use App\models\Link;
 use App\models\Note;
+use App\models\Owner;
 use App\models\Source;
 use App\models\SystemOwner;
 use App\models\UrlStatus;
@@ -119,6 +120,35 @@ class Preloader
 
         foreach ($this->links as $link) {
             $link->preloadNumberNotes($numbers_by_link_ids[$link->id] ?? 0);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Preload the owners of the links.
+     */
+    public function owners(): self
+    {
+        $owner_ids = array_column($this->links, 'owner_id');
+        $owner_ids = array_unique($owner_ids);
+
+        $owners_by_ids = [];
+
+        // The system owner is created if it doesn't exist yet: it is loaded
+        // apart from the other owners.
+        if (in_array(SystemOwner::ID, $owner_ids)) {
+            $owners_by_ids[SystemOwner::ID] = SystemOwner::get();
+        }
+
+        $other_owner_ids = array_diff($owner_ids, [SystemOwner::ID]);
+        if ($other_owner_ids) {
+            $owners = Owner::listBy(['id' => array_values($other_owner_ids)]);
+            $owners_by_ids += array_column($owners, null, 'id');
+        }
+
+        foreach ($this->links as $link) {
+            $link->setOwner($owners_by_ids[$link->owner_id]);
         }
 
         return $this;
