@@ -83,7 +83,7 @@ class FileCache
         $ok = true;
 
         foreach ($keys as $key) {
-            $ok = $ok && $this->deleteItem($key);
+            $ok = $this->deleteItem($key) && $ok;
         }
 
         return $ok;
@@ -164,7 +164,7 @@ class FileCache
                 $cache_item = $this->getItemFromPath($item_fullpath);
 
                 if (!$cache_item || $cache_item->hasExpired()) {
-                    $ok = $ok && @unlink($item_fullpath);
+                    $ok = @unlink($item_fullpath) && $ok;
                 }
             }
         }
