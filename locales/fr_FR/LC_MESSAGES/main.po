@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-24 17:17+0100\n"
-"PO-Revision-Date: 2026-12-24 17:18+0100\n"
+"POT-Creation-Date: 2026-12-30 15:51+0100\n"
+"PO-Revision-Date: 2026-12-30 15:51+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -79,7 +79,7 @@ msgstr "Vous avez désormais accès à « %s »."
 msgid "The invitation has been refused."
 msgstr "L’invitation a été refusée."
 
-#: controllers/Links.php:371
+#: controllers/Links.php:378
 #, php-format
 msgid "The link “%s” has been deleted."
 msgstr "Le lien « %s » a été supprimé."
@@ -334,7 +334,7 @@ msgstr "Le captcha est invalide, veuillez retenter de valider le formulaire."
 msgid "Shared with me"
 msgstr "Partagées avec moi"
 
-#: forms/traits/CollectionsSelector.php:178
+#: forms/traits/CollectionsSelector.php:176
 msgid "One of the associated collection doesn’t exist."
 msgstr "L’une des collections associées n’existe pas."
 
@@ -697,11 +697,11 @@ msgstr "Sources de %s"
 msgid "%s’s collections"
 msgstr "Collections de %s"
 
-#: services/UserService.php:22
+#: services/UserService.php:23
 msgid "My favourites"
 msgstr "Mes favoris"
 
-#: services/UserService.php:25
+#: services/UserService.php:27
 msgid "My shares"
 msgstr "Mes partages"
 
@@ -796,12 +796,12 @@ msgid "By %s"
 msgstr "Par %s"
 
 #: views/collections/_collection.html.twig:42
-#: views/collections/_selector.html.twig:90 views/sources/show.html.twig:119
+#: views/collections/_selector.html.twig:90 views/sources/show.html.twig:123
 #: views/streams/show.html.twig:94
 msgid "public"
 msgstr "publique"
 
-#: views/collections/_collection.html.twig:44 views/sources/show.html.twig:119
+#: views/collections/_collection.html.twig:44 views/sources/show.html.twig:123
 #: views/streams/show.html.twig:94
 msgid "private"
 msgstr "privée"
@@ -810,7 +810,7 @@ msgstr "privée"
 #: views/feeds/_feed_follow.html.twig:26 views/sources/_details.html.twig:15
 #: views/streams/_stream.html.twig:12 views/streams/show.html.twig:99
 #: views/streams/sources/_selector.html.twig:32
-#: views/streams/sources/_source.html.twig:80
+#: views/streams/sources/_source.html.twig:85
 msgid "Publication frequency"
 msgstr "Fréquence de publication"
 
@@ -862,7 +862,7 @@ msgstr "(max. %d caractères)"
 #: views/my/profile/edit.html.twig:51
 #: views/my/security/confirmation.html.twig:40
 #: views/my/security/show.html.twig:31 views/my/security/show.html.twig:70
-#: views/notes/_note_field.html.twig:19
+#: views/notes/_note_field.html.twig:18
 #: views/organisations/deletion.html.twig:50
 #: views/organisations/edit.html.twig:19
 #: views/organisations/members/deletion.html.twig:57
@@ -885,7 +885,7 @@ msgid "What’s the purpose of this collection?"
 msgstr "Quelle est la raison d’être de cette collection ?"
 
 #: views/collections/_form.html.twig:46 views/my/security/show.html.twig:64
-#: views/notes/_note_field.html.twig:13 views/streams/_form.html.twig:46
+#: views/notes/_note_field.html.twig:12 views/streams/_form.html.twig:46
 msgid "(optional)"
 msgstr "(optionnel)"
 
@@ -907,7 +907,7 @@ msgstr "Sélectionner une collection"
 
 #: views/collections/_selector.html.twig:12
 #: views/collections/groups/edit.html.twig:91
-#: views/layouts/_header-connected.html.twig:91
+#: views/layouts/_header-connected.html.twig:107
 #: views/links/searches/show.html.twig:3 views/links/searches/show.html.twig:11
 #: views/links/searches/show.html.twig:18
 msgid "New"
@@ -918,7 +918,7 @@ msgid "What do you want to name the collection?"
 msgstr "Comment voulez-vous nommer la collection ?"
 
 #: views/collections/_selector.html.twig:54
-#: views/invitations/_items.html.twig:64 views/notes/_note_field.html.twig:56
+#: views/invitations/_items.html.twig:64 views/notes/_note_field.html.twig:48
 #: views/sources/_bulk_bar.html.twig:54
 msgid "Cancel"
 msgstr "Annuler"
@@ -988,11 +988,11 @@ msgstr ""
 msgid "New link"
 msgstr "Nouveau lien"
 
-#: views/collections/new.html.twig:3
+#: views/collections/new.html.twig:3 views/teams/collections/new.html.twig:3
 msgid "New collection"
 msgstr "Nouvelle collection"
 
-#: views/collections/new.html.twig:9
+#: views/collections/new.html.twig:9 views/teams/collections/new.html.twig:9
 msgid "Create the collection"
 msgstr "Créer la collection"
 
@@ -1201,7 +1201,7 @@ msgid "Feed %s"
 msgstr "Flux %s"
 
 #: views/feeds/_feed_follow.html.twig:33 views/sources/_source.html.twig:98
-#: views/sources/show.html.twig:111 views/streams/sources/_source.html.twig:58
+#: views/sources/show.html.twig:115 views/streams/sources/_source.html.twig:58
 #, php-format
 msgid "The address of this feed stopped working, so %s no longer checks it."
 msgstr ""
@@ -1209,13 +1209,13 @@ msgstr ""
 
 #: views/feeds/_feed_follow.html.twig:34 views/links/_link.html.twig:76
 #: views/links/_link.html.twig:94 views/links/_link_row.html.twig:56
-#: views/links/show.html.twig:74 views/sources/_source.html.twig:99
-#: views/sources/show.html.twig:112 views/streams/sources/_source.html.twig:59
+#: views/links/show.html.twig:78 views/sources/_source.html.twig:99
+#: views/sources/show.html.twig:116 views/streams/sources/_source.html.twig:59
 msgid "inaccessible"
 msgstr "inaccessible"
 
-#: views/feeds/_feed_follow.html.twig:51 views/sources/_source.html.twig:145
-#: views/sources/show.html.twig:181
+#: views/feeds/_feed_follow.html.twig:51 views/sources/_source.html.twig:150
+#: views/sources/show.html.twig:190
 msgid "Follow"
 msgstr "Suivre"
 
@@ -1266,7 +1266,7 @@ msgid "Read on the website"
 msgstr "Lire sur le site"
 
 #: views/feeds/index.html.twig:3 views/feeds/index.html.twig:11
-#: views/feeds/index.html.twig:15 views/layouts/_header-connected.html.twig:76
+#: views/feeds/index.html.twig:15 views/layouts/_header-connected.html.twig:92
 msgid "Feeds"
 msgstr "Flux"
 
@@ -1286,10 +1286,10 @@ msgstr "Aller aux sources"
 msgid "New feed"
 msgstr "Nouveau flux"
 
-#: views/groups/_group.html.twig:20 views/links/_link.html.twig:270
-#: views/links/show.html.twig:269 views/notes/_note_header.html.twig:56
-#: views/notes/_note_header.html.twig:61 views/profiles/layout.html.twig:81
-#: views/sources/show.html.twig:197 views/streams/show.html.twig:143
+#: views/groups/_group.html.twig:20 views/links/_link.html.twig:277
+#: views/links/show.html.twig:289 views/notes/_note_header.html.twig:61
+#: views/notes/_note_header.html.twig:66 views/profiles/layout.html.twig:81
+#: views/sources/show.html.twig:206 views/streams/show.html.twig:143
 msgid "Edit"
 msgstr "Modifier"
 
@@ -1367,13 +1367,13 @@ msgstr "Expire le %s"
 
 #: views/invitations/_items.html.twig:44 views/journal/index.html.twig:53
 #: views/journal/index.html.twig:107 views/journal/index.html.twig:153
-#: views/links/_link.html.twig:225 views/links/_link.html.twig:231
+#: views/links/_link.html.twig:232 views/links/_link.html.twig:238
 #: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
-#: views/links/show.html.twig:237 views/links/show.html.twig:241
-#: views/notes/_note_header.html.twig:71 views/notes/_note_header.html.twig:77
+#: views/links/show.html.twig:257 views/links/show.html.twig:261
+#: views/notes/_note_header.html.twig:76 views/notes/_note_header.html.twig:82
 #: views/open_invitations/_section.html.twig:42
 #: views/organisations/show.html.twig:74 views/profiles/layout.html.twig:88
-#: views/sources/index.html.twig:48 views/sources/show.html.twig:210
+#: views/sources/index.html.twig:48 views/sources/show.html.twig:221
 #: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
 #: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
 #: views/streams/sources/index.html.twig:44
@@ -1478,11 +1478,11 @@ msgstr ""
 "l’adresse à laquelle l’invitation a été envoyée."
 
 #: views/invitations/show.html.twig:73
-#: views/layouts/_header-connected.html.twig:188
+#: views/layouts/_header-connected.html.twig:204
 msgid "Log out"
 msgstr "Se déconnecter"
 
-#: views/journal/_popup_actions.html.twig:21 views/sources/show.html.twig:242
+#: views/journal/_popup_actions.html.twig:21 views/sources/show.html.twig:253
 #: views/streams/_popup_actions.html.twig:28
 msgid "Mark all as read"
 msgstr "Tout marquer comme lu"
@@ -1492,7 +1492,7 @@ msgstr "Tout marquer comme lu"
 msgid "Read the links later"
 msgstr "Lire les liens plus tard"
 
-#: views/journal/_popup_actions.html.twig:41 views/sources/show.html.twig:249
+#: views/journal/_popup_actions.html.twig:41 views/sources/show.html.twig:260
 #: views/streams/_popup_actions.html.twig:48
 msgid "Ignore the links"
 msgstr "Ignorer les liens"
@@ -1576,41 +1576,45 @@ msgid "Validate"
 msgstr "Valider"
 
 #: views/layouts/_header-connected.html.twig:54
+msgid "Curation"
+msgstr "Veille"
+
+#: views/layouts/_header-connected.html.twig:70
 msgid "Reading"
 msgstr "Lecture"
 
-#: views/layouts/_header-connected.html.twig:65 views/links/index.html.twig:3
+#: views/layouts/_header-connected.html.twig:81 views/links/index.html.twig:3
 #: views/links/index.html.twig:11 views/links/index.html.twig:19
 msgid "My links"
 msgstr "Mes liens"
 
-#: views/layouts/_header-connected.html.twig:101
-#: views/layouts/_header-connected.html.twig:107
+#: views/layouts/_header-connected.html.twig:117
+#: views/layouts/_header-connected.html.twig:123
 #, php-format
 msgid "Menu of %s"
 msgstr "Menu de %s"
 
-#: views/layouts/_header-connected.html.twig:146
+#: views/layouts/_header-connected.html.twig:162
 #, php-format
 msgid "Invitations (%d)"
 msgstr "Invitations (%d)"
 
-#: views/layouts/_header-connected.html.twig:156
+#: views/layouts/_header-connected.html.twig:172
 #: views/my/preferences/edit.html.twig:3 views/my/preferences/edit.html.twig:11
 #: views/my/preferences/edit.html.twig:15
 msgid "Preferences"
 msgstr "Préférences"
 
-#: views/layouts/_header-connected.html.twig:163
+#: views/layouts/_header-connected.html.twig:179
 msgid "Account & data"
 msgstr "Compte & données"
 
-#: views/layouts/_header-connected.html.twig:172 views/pages/addons.html.twig:3
+#: views/layouts/_header-connected.html.twig:188 views/pages/addons.html.twig:3
 #: views/pages/addons.html.twig:11 views/pages/addons.html.twig:15
 msgid "Add-ons"
 msgstr "Extensions"
 
-#: views/layouts/_header-connected.html.twig:179 views/support/show.html.twig:3
+#: views/layouts/_header-connected.html.twig:195 views/support/show.html.twig:3
 #: views/support/show.html.twig:11 views/support/show.html.twig:15
 msgid "Help & support"
 msgstr "Aide & support"
@@ -1729,12 +1733,12 @@ msgid "Trackers have been detected in this link, you should repair it."
 msgstr "Des pisteurs ont été détectés dans ce lien, vous devriez le réparer."
 
 #: views/links/_link.html.twig:86 views/links/_link.html.twig:104
-#: views/links/_link_row.html.twig:62 views/links/show.html.twig:80
+#: views/links/_link_row.html.twig:62 views/links/show.html.twig:84
 msgid "trackers"
 msgstr "pisteurs"
 
 #: views/links/_link.html.twig:93 views/links/_link_row.html.twig:55
-#: views/links/show.html.twig:73
+#: views/links/show.html.twig:77
 msgid ""
 "This link seems to be inaccessible, you may have difficulties to access it."
 msgstr ""
@@ -1742,7 +1746,7 @@ msgstr ""
 "accéder."
 
 #: views/links/_link.html.twig:103 views/links/_link_row.html.twig:61
-#: views/links/show.html.twig:79
+#: views/links/show.html.twig:83
 msgid ""
 "Trackers have been detected in this link, your privacy might not be "
 "respected if you click on it."
@@ -1759,83 +1763,83 @@ msgid "hidden"
 msgstr "masqué"
 
 #: views/links/_link.html.twig:158 views/links/_link_row.html.twig:76
-#: views/links/show.html.twig:103
+#: views/links/show.html.twig:107
 msgid "You read this link."
 msgstr "Vous avez lu ce lien."
 
 #: views/links/_link.html.twig:162 views/links/_link_row.html.twig:80
-#: views/links/show.html.twig:107
+#: views/links/show.html.twig:111
 msgid "You marked this link to be read."
 msgstr "Vous avez marqué ce lien à lire."
 
 #: views/links/_link.html.twig:169 views/links/_link_row.html.twig:91
-#: views/links/show.html.twig:125
+#: views/links/show.html.twig:135
 msgid "ongoing synchronisation…"
 msgstr "synchronisation en cours…"
 
-#: views/links/_link.html.twig:210
+#: views/links/_link.html.twig:217
 msgid "View full note"
 msgstr "Voir la note complète"
 
-#: views/links/_link.html.twig:241 views/links/_link_row.html.twig:118
+#: views/links/_link.html.twig:248 views/links/_link_row.html.twig:118
 msgid "Ignore the link"
 msgstr "Ignorer le lien"
 
-#: views/links/_link.html.twig:252 views/links/_link_row.html.twig:129
+#: views/links/_link.html.twig:259 views/links/_link_row.html.twig:129
 msgid "Copy the external link"
 msgstr "Copier le lien externe"
 
-#: views/links/_link.html.twig:258 views/links/_link_row.html.twig:135
-#: views/links/show.html.twig:228
+#: views/links/_link.html.twig:265 views/links/_link_row.html.twig:135
+#: views/links/show.html.twig:248
 msgid "Share on Mastodon"
 msgstr "Partager vers Mastodon"
 
-#: views/links/_link.html.twig:276 views/links/show.html.twig:47
-#: views/links/show.html.twig:56 views/sources/show.html.twig:71
-#: views/sources/show.html.twig:80 views/streams/show.html.twig:68
+#: views/links/_link.html.twig:283 views/links/show.html.twig:51
+#: views/links/show.html.twig:60 views/sources/show.html.twig:75
+#: views/sources/show.html.twig:84 views/streams/show.html.twig:68
 #: views/streams/show.html.twig:77
 msgid "Change the illustration"
 msgstr "Changer l’illustration"
 
-#: views/links/_link.html.twig:284 views/links/show.html.twig:275
+#: views/links/_link.html.twig:291 views/links/show.html.twig:295
 msgid "Repair"
 msgstr "Réparer"
 
-#: views/links/_link.html.twig:294 views/links/show.html.twig:285
-#: views/notes/_note_header.html.twig:127 views/organisations/show.html.twig:89
-#: views/sources/show.html.twig:272 views/streams/show.html.twig:189
+#: views/links/_link.html.twig:301 views/links/show.html.twig:305
+#: views/notes/_note_header.html.twig:132 views/organisations/show.html.twig:89
+#: views/sources/show.html.twig:283 views/streams/show.html.twig:189
 msgid "Delete"
 msgstr "Supprimer"
 
-#: views/links/_link.html.twig:297 views/links/show.html.twig:288
+#: views/links/_link.html.twig:304 views/links/show.html.twig:308
 msgid "Are you sure that you want to delete this link?"
 msgstr "Êtes-vous sur·e de vouloir supprimer ce lien ?"
 
-#: views/links/_link.html.twig:307 views/links/_link.html.twig:310
-#: views/links/show.html.twig:300
+#: views/links/_link.html.twig:314 views/links/_link.html.twig:317
+#: views/links/show.html.twig:320
 msgid "Notepad"
 msgstr "Bloc-note"
 
-#: views/links/_link.html.twig:314
+#: views/links/_link.html.twig:321
 #, php-format
 msgid "%d note"
 msgid_plural "%d notes"
 msgstr[0] "%d note"
 msgstr[1] "%d notes"
 
-#: views/links/_link.html.twig:325 views/links/_link.html.twig:328
+#: views/links/_link.html.twig:332 views/links/_link.html.twig:335
 #: views/links/_link_row.html.twig:146 views/links/_link_row.html.twig:149
-#: views/links/show.html.twig:186
+#: views/links/show.html.twig:206
 msgid "Mark as read"
 msgstr "Marquer comme lu"
 
-#: views/links/_link.html.twig:342 views/links/_link.html.twig:345
+#: views/links/_link.html.twig:349 views/links/_link.html.twig:352
 msgid "Remove from read list"
 msgstr "Retirer des liens lus"
 
-#: views/links/_link.html.twig:355 views/links/_link.html.twig:358
+#: views/links/_link.html.twig:362 views/links/_link.html.twig:365
 #: views/links/_link_row.html.twig:163 views/links/_link_row.html.twig:166
-#: views/links/show.html.twig:197
+#: views/links/show.html.twig:217
 msgid "Read later"
 msgstr "Lire plus tard"
 
@@ -1853,7 +1857,7 @@ msgstr "via <strong><a href=\"%s\">%s</a></strong>"
 msgid "via <strong>%s</strong>"
 msgstr "via <strong>%s</strong>"
 
-#: views/links/_origin.html.twig:19
+#: views/links/_origin.html.twig:19 views/links/_origin.html.twig:25
 msgid "by"
 msgstr "par"
 
@@ -2041,6 +2045,9 @@ msgid "Storing a link"
 msgstr "Rangement d’un lien"
 
 #: views/links/collections/index.html.twig:22 views/links/new.html.twig:54
+#: views/organisations/collections/index.html.twig:3
+#: views/organisations/collections/index.html.twig:11
+#: views/organisations/collections/index.html.twig:16
 #: views/profiles/_navigation.html.twig:15
 msgid "Collections"
 msgstr "Collections"
@@ -2049,7 +2056,7 @@ msgstr "Collections"
 msgid "You already annoted this link."
 msgstr "Vous avez déjà annoté ce lien."
 
-#: views/links/collections/index.html.twig:67 views/links/show.html.twig:350
+#: views/links/collections/index.html.twig:67 views/links/show.html.twig:370
 msgid "What do you retain from this content?"
 msgstr "Que retenez-vous de ce contenu ?"
 
@@ -2086,13 +2093,13 @@ msgid "Display this information publicly"
 msgstr "Afficher cette information publiquement"
 
 #: views/links/exportation.atom.xml.twig:27
-#: views/links/feeds/show.atom.xml.twig:26
-#: views/notes/_note_header.html.twig:16
+#: views/links/feeds/show.atom.xml.twig:29
+#: views/notes/_note_header.html.twig:21
 msgid "Deleted account"
 msgstr "Compte supprimé"
 
 #: views/links/exportation.atom.xml.twig:29
-#: views/links/feeds/show.atom.xml.twig:28
+#: views/links/feeds/show.atom.xml.twig:32
 #, php-format
 msgid "Notes by %s"
 msgstr "Notes par %s"
@@ -2101,6 +2108,11 @@ msgstr "Notes par %s"
 #, php-format
 msgid "Notes on %s"
 msgstr "Notes sur %s"
+
+#: views/links/feeds/show.atom.xml.twig:27
+#: views/notes/_note_header.html.twig:11
+msgid "Former member"
+msgstr "Ancien·ne membre"
 
 #: views/links/images/edit.html.twig:3
 msgid "Link illustration"
@@ -2111,6 +2123,7 @@ msgid "Organize your links in your thematic collections."
 msgstr "Organisez vos liens dans vos collections thématiques."
 
 #: views/links/index.html.twig:37
+#: views/organisations/collections/index.html.twig:28
 msgid "Create a collection"
 msgstr "Créer une collection"
 
@@ -2225,67 +2238,75 @@ msgstr[1] "%s résultats (« %s »)"
 msgid "What’s the address of the link or feed?"
 msgstr "Quelle est l’adresse du lien ou du flux ?"
 
-#: views/links/show.html.twig:13
+#: views/links/show.html.twig:17
 #, php-format
 msgid "Syndication feed of notes on %s"
 msgstr "Flux de syndication de notes sur %s"
 
-#: views/links/show.html.twig:18
+#: views/links/show.html.twig:22
 #, php-format
 msgid "Shared on %s: %s"
 msgstr "Partagé sur %s : %s"
 
-#: views/links/show.html.twig:19
+#: views/links/show.html.twig:23
 #, php-format
 msgid "A link shared by %s on %s."
 msgstr "Un lien partagé par %s sur %s."
 
-#: views/links/show.html.twig:131
+#: views/links/show.html.twig:141
+msgid "Added by a former member"
+msgstr "Ajouté par un·e ancien·ne membre"
+
+#: views/links/show.html.twig:143
 msgid "Added by"
 msgstr "Ajouté par"
 
-#: views/links/show.html.twig:147
+#: views/links/show.html.twig:151
+msgid "for"
+msgstr "pour"
+
+#: views/links/show.html.twig:167
 msgid "See also"
 msgstr "Voir aussi"
 
-#: views/links/show.html.twig:174
+#: views/links/show.html.twig:194
 msgid "Read"
 msgstr "Lire"
 
-#: views/links/show.html.twig:177
+#: views/links/show.html.twig:197
 msgid "(open a new window)"
 msgstr "(ouvre une nouvelle fenêtre)"
 
-#: views/links/show.html.twig:215
+#: views/links/show.html.twig:235
 msgid "No collections"
 msgstr "Aucune collection"
 
-#: views/links/show.html.twig:217 views/organisations/deletion.html.twig:31
+#: views/links/show.html.twig:237 views/organisations/deletion.html.twig:31
 #, php-format
 msgid "%d collection"
 msgid_plural "%d collections"
 msgstr[0] "%d collection"
 msgstr[1] "%d collections"
 
-#: views/links/show.html.twig:231
+#: views/links/show.html.twig:251
 msgid "Share"
 msgstr "Partager"
 
-#: views/links/show.html.twig:249
+#: views/links/show.html.twig:269
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: views/links/show.html.twig:254
+#: views/links/show.html.twig:274
 msgid "Copy external link"
 msgstr "Copier le lien externe"
 
-#: views/links/show.html.twig:260 views/profiles/layout.html.twig:101
-#: views/sources/_source.html.twig:175 views/sources/show.html.twig:233
+#: views/links/show.html.twig:280 views/profiles/layout.html.twig:101
+#: views/sources/_source.html.twig:180 views/sources/show.html.twig:244
 #: views/streams/show.html.twig:168
 msgid "Copy link to Web feed"
 msgstr "Copier le lien du flux Web"
 
-#: views/links/show.html.twig:353
+#: views/links/show.html.twig:373
 msgid "Add a note"
 msgstr "Ajouter une note"
 
@@ -2814,53 +2835,45 @@ msgstr "Toujours rien ? Avez-vous vérifié votre spam ?"
 msgid "Didn’t receive the email? Resend it"
 msgstr "Courriel non reçu ? Renvoyer"
 
-#: views/notes/_note_field.html.twig:36
+#: views/notes/_note_field.html.twig:35
 msgid "Markdown and #tags supported."
 msgstr "Markdown et #tags acceptés."
 
-#: views/notes/_note_field.html.twig:42
-msgid "This link being hidden, the notes are private."
-msgstr "Ce lien étant masqué, les notes sont privées."
-
-#: views/notes/_note_field.html.twig:44
-msgid "Private"
-msgstr "Privée"
-
-#: views/notes/_note_header.html.twig:22 views/notes/_note_header.html.twig:26
+#: views/notes/_note_header.html.twig:27 views/notes/_note_header.html.twig:31
 msgid "This note is featured in lists."
 msgstr "Cette note est mise en avant dans des listes."
 
-#: views/notes/_note_header.html.twig:33 views/notes/_note_header.html.twig:39
+#: views/notes/_note_header.html.twig:38 views/notes/_note_header.html.twig:44
 #: views/streams/_views.html.twig:119
 msgid "Date"
 msgstr "Date"
 
-#: views/notes/_note_header.html.twig:46
+#: views/notes/_note_header.html.twig:51
 #, php-format
 msgid "Written on %s at %s."
 msgstr "Rédigée le %s à %s."
 
-#: views/notes/_note_header.html.twig:86
+#: views/notes/_note_header.html.twig:91
 msgid "Copy as Markdown"
 msgstr "Copier le Markdown"
 
-#: views/notes/_note_header.html.twig:91
+#: views/notes/_note_header.html.twig:96
 msgid "Copy as HTML"
 msgstr "Copier le HTML"
 
-#: views/notes/_note_header.html.twig:97
+#: views/notes/_note_header.html.twig:102
 msgid "Copy link to note"
 msgstr "Copier le lien de la note"
 
-#: views/notes/_note_header.html.twig:106
+#: views/notes/_note_header.html.twig:111
 msgid "Stop featuring"
 msgstr "Ne plus mettre en avant"
 
-#: views/notes/_note_header.html.twig:114
+#: views/notes/_note_header.html.twig:119
 msgid "Feature"
 msgstr "Mettre en avant"
 
-#: views/notes/_note_header.html.twig:130
+#: views/notes/_note_header.html.twig:135
 msgid "Are you sure that you want to delete this note?"
 msgstr "Êtes-vous sur·e de vouloir supprimer cette note ?"
 
@@ -3385,7 +3398,7 @@ msgid "Leave"
 msgstr "Quitter"
 
 #: views/organisations/members/index.html.twig:59
-#: views/streams/sources/_source.html.twig:118
+#: views/streams/sources/_source.html.twig:123
 msgid "Remove"
 msgstr "Retirer"
 
@@ -3840,7 +3853,7 @@ msgstr "Vous n’avez encore partagé aucune collection publique."
 msgid "This user didn’t share any public collections yet."
 msgstr "Cet·te utilisateur·ice n’a pas encore partagé de collection publique."
 
-#: views/profiles/layout.html.twig:6 views/sources/show.html.twig:31
+#: views/profiles/layout.html.twig:6 views/sources/show.html.twig:35
 #: views/streams/show.html.twig:17
 #, php-format
 msgid "Syndication feed of %s"
@@ -3916,7 +3929,7 @@ msgstr "Vous n’avez encore partagé aucun fil public."
 msgid "This user didn’t share any public streams yet."
 msgstr "Cet·te utilisateur·ice n’a pas encore partagé de fil public."
 
-#: views/read_later/index.html.twig:45 views/sources/show.html.twig:296
+#: views/read_later/index.html.twig:45 views/sources/show.html.twig:307
 msgid "Add a link"
 msgstr "Ajouter un lien"
 
@@ -4057,7 +4070,7 @@ msgstr ""
 "Êtes-vous sur·e de vouloir arrêter de suivre les sources sélectionnées ? "
 "Elles seront retirées de tous vos fils."
 
-#: views/sources/_bulk_bar.html.twig:169 views/sources/_source.html.twig:186
+#: views/sources/_bulk_bar.html.twig:169 views/sources/_source.html.twig:191
 #: views/sources/_unfollow_form.html.twig:21
 msgid "Unfollow"
 msgstr "Ne plus suivre"
@@ -4079,12 +4092,12 @@ msgid "Links received in the journal"
 msgstr "Liens reçus dans le journal"
 
 #: views/sources/_details.html.twig:28
-#: views/streams/sources/_source.html.twig:86
+#: views/streams/sources/_source.html.twig:91
 msgid "Streams displaying this source"
 msgstr "Fils affichant cette source"
 
 #: views/sources/_details.html.twig:31
-#: views/streams/sources/_source.html.twig:89
+#: views/streams/sources/_source.html.twig:94
 #, php-format
 msgid "%d stream"
 msgid_plural "%d streams"
@@ -4092,7 +4105,7 @@ msgstr[0] "%d fil"
 msgstr[1] "%d fils"
 
 #: views/sources/_details.html.twig:33
-#: views/streams/sources/_source.html.twig:91
+#: views/streams/sources/_source.html.twig:96
 msgid "No stream"
 msgstr "Aucun fil"
 
@@ -4172,7 +4185,7 @@ msgstr "Seulement les flux inaccessibles"
 msgid "Select %s"
 msgstr "Sélectionner %s"
 
-#: views/sources/_source.html.twig:93 views/sources/show.html.twig:103
+#: views/sources/_source.html.twig:93 views/sources/show.html.twig:107
 #: views/streams/sources/_source.html.twig:53
 #, php-format
 msgid "Feed of %s website"
@@ -4183,21 +4196,21 @@ msgstr "Flux du site %s"
 msgid "By"
 msgstr "Par"
 
-#: views/sources/_source.html.twig:140 views/sources/follows/edit.html.twig:3
-#: views/sources/show.html.twig:176
+#: views/sources/_source.html.twig:145 views/sources/follows/edit.html.twig:3
+#: views/sources/show.html.twig:185
 msgid "Manage the subscription"
 msgstr "Gérer l’abonnement"
 
-#: views/sources/_source.html.twig:155 views/sources/_source.html.twig:161
+#: views/sources/_source.html.twig:160 views/sources/_source.html.twig:166
 #, php-format
 msgid "Actions on %s"
 msgstr "Actions sur %s"
 
-#: views/sources/_source.html.twig:170 views/sources/show.html.twig:228
+#: views/sources/_source.html.twig:175 views/sources/show.html.twig:239
 msgid "Copy link to collection"
 msgstr "Copier le lien de la collection"
 
-#: views/sources/_source.html.twig:189
+#: views/sources/_source.html.twig:194
 #: views/sources/_unfollow_form.html.twig:13
 #, php-format
 msgid ""
@@ -4345,34 +4358,34 @@ msgstr "Un flux issu de %s, sur %s."
 msgid "A collection created by %s on %s."
 msgstr "Une collection créée par %s sur %s."
 
-#: views/sources/show.html.twig:97
+#: views/sources/show.html.twig:101
 #, php-format
 msgid "Original name: %s"
 msgstr "Nom d’origine : %s"
 
-#: views/sources/show.html.twig:132
+#: views/sources/show.html.twig:136
 msgid "Published by"
 msgstr "Publiée par"
 
-#: views/sources/show.html.twig:150
+#: views/sources/show.html.twig:159
 msgid "Topic:"
 msgid_plural "Topics:"
 msgstr[0] "Thématique :"
 msgstr[1] "Thématiques :"
 
-#: views/sources/show.html.twig:202 views/streams/show.html.twig:148
+#: views/sources/show.html.twig:213 views/streams/show.html.twig:148
 msgid "Access"
 msgstr "Accès"
 
-#: views/sources/show.html.twig:219
+#: views/sources/show.html.twig:230
 msgid "Put in a group"
 msgstr "Placer dans un groupe"
 
-#: views/sources/show.html.twig:260
+#: views/sources/show.html.twig:271
 msgid "Leave collection"
 msgstr "Quitter la collection"
 
-#: views/sources/show.html.twig:263
+#: views/sources/show.html.twig:274
 msgid ""
 "You will no longer have access to this collection. To get it back, you will "
 "have to be invited again."
@@ -4380,7 +4393,7 @@ msgstr ""
 "Vous n’aurez plus accès à cette collection. Pour le récupérer, il faudra que "
 "vous soyez invité·e à nouveau."
 
-#: views/sources/show.html.twig:275
+#: views/sources/show.html.twig:286
 msgid ""
 "Are you sure that you want to delete this collection? You may lose the links "
 "that are attached only to this collection."
@@ -4388,7 +4401,7 @@ msgstr ""
 "Êtes-vous sur·e de vouloir supprimer cette collection ? Vous pourriez perdre "
 "les liens qui lui sont attachés."
 
-#: views/sources/show.html.twig:320
+#: views/sources/show.html.twig:331
 msgid "This collection is empty."
 msgstr "Cette collection est vide."
 
@@ -4614,7 +4627,7 @@ msgstr "Afficher les sources suivantes"
 msgid "No source matches your search."
 msgstr "Aucune source ne correspond à votre recherche."
 
-#: views/streams/sources/_source.html.twig:106
+#: views/streams/sources/_source.html.twig:111
 msgid "Add"
 msgstr "Ajouter"
 
