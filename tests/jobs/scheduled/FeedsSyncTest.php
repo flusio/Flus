@@ -244,6 +244,48 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(1617096360, $link_to_list->created_at->getTimestamp());
     }
 
+    public function testPerformLimitsPublishedDateToNow(): void
+    {
+        $now = new \DateTimeImmutable('2021-04-01T12:00:00+00:00');
+        $this->freeze($now);
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+        ]);
+        $user = UserFactory::create([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $user->follow($feed);
+        $this->mockHttpWithFixture('https://flus.fr/carnet/', 'responses/flus.fr_carnet_index.html');
+        $this->cacheHttpResponse($feed_url, <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: application/xml
+
+            <?xml version='1.0' encoding='UTF-8'?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+                <title>Carnet de Flus</title>
+                <link href="https://flus.fr/carnet/" rel="alternate" type="text/html" />
+                <id>urn:uuid:4c04fe8e-c966-5b7e-af89-74d092a6ccb0</id>
+                <updated>2021-03-30T11:26:00+02:00</updated>
+                <entry>
+                    <title>Les nouveautés de mars 2021</title>
+                    <id>urn:uuid:027e66f5-8137-5040-919d-6377c478ae9d</id>
+                    <link href="https://flus.fr/carnet/nouveautes-mars-2021.html" rel="alternate" type="text/html" />
+                    <published>2026-03-30T11:26:00+02:00</published>
+                    <updated>2026-03-30T11:26:00+02:00</updated>
+                </entry>
+            </feed>
+            TEXT);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $link_to_list = models\LinkToList::take();
+        $this->assertNotNull($link_to_list);
+        $this->assertSame($now->getTimestamp(), $link_to_list->created_at->getTimestamp());
+    }
+
     public function testPerformIgnoresFeedNotYetToFetch(): void
     {
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
