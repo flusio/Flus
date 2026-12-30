@@ -174,7 +174,11 @@ class Storage
             throw new StorageError('Cannot read the data as an image', previous: $e);
         }
 
-        $image->resize($width, $height);
+        if ($type === 'covers') {
+            $image->resizeCover($width, $height);
+        } else {
+            $image->resize($width, $height);
+        }
 
         $filename = "{$hash}.webp";
         $filepath = self::filepath($type, $filename);

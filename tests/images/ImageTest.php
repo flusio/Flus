@@ -117,4 +117,58 @@ class ImageTest extends \PHPUnit\Framework\TestCase
             ],
         ];
     }
+
+    /**
+     * @param array{int, int} $initial_size
+     * @param array{int, int, int, int} $expected_src
+     * @param array{int, int, int, int} $expected_dst
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('coverProvider')]
+    public function testCoverRectangles(array $initial_size, array $expected_src, array $expected_dst): void
+    {
+        [$src_rect, $dst_rect] = Image::coverRectangles($initial_size, [400, 400]);
+
+        $this->assertSame($expected_src, array_values($src_rect));
+        $this->assertSame($expected_dst, array_values($dst_rect));
+    }
+
+    /**
+     * @return array<string, array{
+     *     array{int, int},
+     *     array{int, int, int, int},
+     *     array{int, int, int, int},
+     * }>
+     */
+    public static function coverProvider(): array
+    {
+        return [
+            'landscape is cropped' => [[1200, 600], [300, 0, 600, 600], [0, 0, 400, 400]],
+            'slightly tall is cropped' => [[800, 1000], [0, 100, 800, 800], [0, 0, 400, 400]],
+            'tall is kept whole' => [[800, 1600], [0, 0, 800, 1600], [100, 0, 200, 400]],
+            'small is not enlarged' => [[100, 100], [0, 0, 100, 100], [150, 150, 100, 100]],
+            'small and tall is not enlarged' => [[100, 200], [0, 0, 100, 200], [150, 100, 100, 200]],
+            'wide and low is cropped but not enlarged' => [[1000, 200], [300, 0, 400, 200], [0, 100, 400, 200]],
+            'extremely tall keeps at least one pixel' => [[1, 10000], [0, 0, 1, 10000], [199, 0, 1, 400]],
+        ];
+    }
+
+    public function testResizeCoverFillsEmptySpaceWithTransparency(): void
+    {
+        $resource = imagecreatetruecolor(100, 200);
+        assert($resource !== false);
+        imagefill($resource, 0, 0, 0xff0000);
+        $image = new Image($resource);
+        $filepath = \App\Configuration::$tmp_path . '/' . \Minz\Random::hex(16) . '.webp';
+
+        $image->resizeCover(400, 400);
+        $image->save($filepath);
+
+        $cover = imagecreatefromwebp($filepath);
+        @unlink($filepath);
+        assert($cover !== false);
+        $this->assertSame(400, imagesx($cover));
+        $this->assertSame(400, imagesy($cover));
+        $this->assertSame(127, imagecolorsforindex($cover, (int) imagecolorat($cover, 0, 0))['alpha']);
+        $this->assertSame(0, imagecolorsforindex($cover, (int) imagecolorat($cover, 200, 200))['alpha']);
+    }
 }
