@@ -297,6 +297,9 @@ class FeedFetcher
 
             $dom = \SpiderBits\Dom::fromText($data);
             $url_illustration = \SpiderBits\DomExtractor::illustration($dom);
+            if ($url_illustration) {
+                $url_illustration = \SpiderBits\Url::absolutize($url_illustration, $feed->feed_site_url);
+            }
             $url_illustration = \SpiderBits\Url::sanitize($url_illustration);
             if (!$url_illustration) {
                 $feed->image_fetched_at = \Minz\Time::now();

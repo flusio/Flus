@@ -198,6 +198,9 @@ class LinkFetcher
 
         // Get the illustration URL if any
         $url_illustration = \SpiderBits\DomExtractor::illustration($dom);
+        if ($url_illustration) {
+            $url_illustration = \SpiderBits\Url::absolutize($url_illustration, $url);
+        }
         $url_illustration = \SpiderBits\Url::sanitize($url_illustration);
         if ($url_illustration) {
             $info['url_illustration'] = $url_illustration;

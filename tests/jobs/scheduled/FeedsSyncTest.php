@@ -1039,6 +1039,48 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         $this->assertSame('https://flus.fr/carnet/nouveautes-mars-2021.html', $link->url);
     }
 
+    public function testPerformAbsolutizesIllustrationUrl(): void
+    {
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $feed = FeedFactory::create([
+            'feed_url' => $feed_url,
+            'feed_fetched_next_at' => \Minz\Time::now(),
+        ]);
+        $user = UserFactory::create([
+            'validated_at' => \Minz\Time::now(),
+        ]);
+        $user->follow($feed);
+        $this->mockHttpWithFile('https://flus.fr/static/card.png', 'public/static/og-card.png');
+        $this->cacheHttpResponse('https://flus.fr/carnet/', <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: text/html
+
+            <html>
+                <head>
+                    <meta property="og:image" content="/static/card.png" />
+                </head>
+            </html>
+            TEXT);
+        $this->cacheHttpResponse($feed_url, <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: application/xml
+
+            <?xml version='1.0' encoding='UTF-8'?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+                <title>Carnet de Flus</title>
+                <link href="https://flus.fr/carnet/" rel="alternate" type="text/html" />
+                <id>urn:uuid:4c04fe8e-c966-5b7e-af89-74d092a6ccb0</id>
+                <updated>2021-03-30T11:26:00+02:00</updated>
+            </feed>
+            TEXT);
+        $feeds_sync_job = new FeedsSync();
+
+        $feeds_sync_job->perform();
+
+        $feed = $feed->reload();
+        $this->assertNotEmpty($feed->image_filename);
+    }
+
     public function testPerformUsesFeedUrlIfSiteUrlIsMissing(): void
     {
         $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';

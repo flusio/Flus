@@ -2,6 +2,7 @@
 
 namespace App\services;
 
+use App\http;
 use App\models;
 use App\utils;
 use tests\factories\LinkFactory;
@@ -168,6 +169,59 @@ class LinkFetcherTest extends \PHPUnit\Framework\TestCase
         $subpath = utils\Belt::filenameToSubpath($image_filename);
         $cover_filepath = "{$media_path}/covers/{$subpath}/{$image_filename}";
         $this->assertTrue(file_exists($cover_filepath));
+    }
+
+    public function testFetchAbsolutizesIllustrationUrl(): void
+    {
+        $link_fetcher_service = new LinkFetcher();
+        $url = 'https://flus.fr/carnet/index.html';
+        $this->mockHttpWithFile('https://flus.fr/static/card.png', 'public/static/og-card.png');
+        $this->cacheHttpResponse($url, <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: text/html
+
+            <html>
+                <head>
+                    <title>Carnet de Flus</title>
+                    <meta property="og:image" content="/static/card.png" />
+                </head>
+            </html>
+            TEXT);
+        $link = LinkFactory::create([
+            'url' => $url,
+            'image_filename' => null,
+        ]);
+
+        $link_fetcher_service->fetch($link);
+
+        $link = $link->reload();
+        $this->assertNotEmpty($link->image_filename);
+    }
+
+    public function testFetchDoesNotFetchIllustrationIfMissing(): void
+    {
+        $link_fetcher_service = new LinkFetcher();
+        $url = 'https://flus.fr/carnet/index.html';
+        $this->cacheHttpResponse($url, <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: text/html
+
+            <html>
+                <head>
+                    <title>Carnet de Flus</title>
+                </head>
+            </html>
+            TEXT);
+        $link = LinkFactory::create([
+            'url' => $url,
+            'image_filename' => null,
+        ]);
+
+        $link_fetcher_service->fetch($link);
+
+        $link = $link->reload();
+        $this->assertNull($link->image_filename);
+        $this->assertSame(0, http\FetchLog::count());
     }
 
     public function testFetchChangesTitleIfAlreadySetAndForceSync(): void
