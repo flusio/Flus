@@ -8,6 +8,7 @@ use App\models\Feed;
 use App\models\LinkList;
 use App\models\LinkToList;
 use App\models\Source;
+use App\models\SystemOwner;
 use App\models\User;
 use App\utils\ArrayHelper;
 use App\utils\Belt;
@@ -155,6 +156,22 @@ trait InLists
         $this->unmemoizePrefixed('number_collections_');
         $this->unmemoizePrefixed('shared_with_');
         $this->unmemoize('in_public_collection');
+    }
+
+    /**
+     * Return whether anyone can view the link.
+     *
+     * The links of the feeds are always public. The other ones are public
+     * only if they are visible and published in a public collection.
+     */
+    public function isPublic(): bool
+    {
+        if ($this->is_hidden) {
+            return false;
+        }
+
+        $is_feed_link = $this->owner_id === SystemOwner::ID;
+        return $is_feed_link || $this->isInPublicCollection();
     }
 
     /**

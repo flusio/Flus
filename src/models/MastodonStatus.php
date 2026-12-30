@@ -143,8 +143,7 @@ class MastodonStatus
         $content = $link->title;
         $content .= "\n\n" . $link->url;
 
-        $is_link_public = !$link->is_hidden && $link->isInPublicCollection();
-        if ($options['link_to_notes'] && $is_link_public) {
+        if ($options['link_to_notes'] && $link->isPublic()) {
             $url_to_notes = \Minz\Url::absoluteFor('link', ['id' => $link->id]);
             $content .= "\n" . $url_to_notes;
         }

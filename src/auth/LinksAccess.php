@@ -16,13 +16,8 @@ class LinksAccess
             return true;
         }
 
-        if (!$link->is_hidden) {
-            // The links of the feeds are always public. The other ones are
-            // public only if their owner published them in a collection.
-            $is_feed_link = $link->owner_id === models\SystemOwner::ID;
-            if ($is_feed_link || $link->isInPublicCollection()) {
-                return true;
-            }
+        if ($link->isPublic()) {
+            return true;
         }
 
         return $user && $link->sharedWith($user);
