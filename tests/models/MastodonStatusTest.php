@@ -2,10 +2,12 @@
 
 namespace App\models;
 
+use tests\factories\CollectionFactory;
 use tests\factories\LinkFactory;
 use tests\factories\MastodonAccountFactory;
 use tests\factories\MastodonServerFactory;
 use tests\factories\NoteFactory;
+use tests\factories\UserFactory;
 
 class MastodonStatusTest extends \PHPUnit\Framework\TestCase
 {
@@ -46,11 +48,18 @@ class MastodonStatusTest extends \PHPUnit\Framework\TestCase
 
     public function testBuildDefaultContentWithLinkToNotes(): void
     {
+        $user = UserFactory::create();
         $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
             'title' => 'My title',
             'url' => 'https://flus.fr',
             'is_hidden' => false,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $user);
         $options = [
             'prefill_with_notes' => false,
             'link_to_notes' => true,
@@ -74,11 +83,51 @@ class MastodonStatusTest extends \PHPUnit\Framework\TestCase
 
     public function testBuildDefaultContentWithLinkToNotesButHiddenLink(): void
     {
+        $user = UserFactory::create();
         $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
             'title' => 'My title',
             'url' => 'https://flus.fr',
             'is_hidden' => true,
         ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'is_public' => true,
+        ]);
+        $collection->addLinks([$link], by: $user);
+        $options = [
+            'prefill_with_notes' => false,
+            'link_to_notes' => true,
+            'post_scriptum' => '',
+            'post_scriptum_in_all_posts' => false,
+        ];
+        $account = MastodonAccountFactory::create([
+            'options' => $options,
+        ]);
+        $status = new MastodonStatus($account, $link);
+        $expected_content = <<<"TEXT"
+            My title
+
+            https://flus.fr
+            TEXT;
+
+        $this->assertSame($expected_content, $status->content);
+    }
+
+    public function testBuildDefaultContentWithLinkToNotesButLinkNotInPublicCollection(): void
+    {
+        $user = UserFactory::create();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'title' => 'My title',
+            'url' => 'https://flus.fr',
+            'is_hidden' => false,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'is_public' => false,
+        ]);
+        $collection->addLinks([$link], by: $user);
         $options = [
             'prefill_with_notes' => false,
             'link_to_notes' => true,
