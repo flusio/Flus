@@ -8,6 +8,7 @@ use tests\factories\CollectionFactory;
 use tests\factories\CollectionShareFactory;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class NotesTest extends \PHPUnit\Framework\TestCase
@@ -121,6 +122,29 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->assertNull($note->featured_at);
         $existing_note = $existing_note->reload();
         $this->assertNull($existing_note->featured_at);
+    }
+
+    public function testCreateWorksIfLinkIsOwnedByOrganisationOfUser(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $content = $this->fake('paragraphs', 3, true);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/notes", [
+            'csrf_token' => $this->csrfToken(forms\notes\NewNote::class),
+            'content' => $content,
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}");
+        $note = models\Note::take();
+        $this->assertNotNull($note);
+        $this->assertSame($content, $note->content);
+        $this->assertSame($user->id, $note->user_id);
+        $this->assertSame($link->id, $note->link_id);
     }
 
     public function testCreateRedirectsIfNotConnected(): void

@@ -141,6 +141,9 @@ class Links extends BaseController
             auth\CurrentUser::require();
         }
 
+        $notes = $link->notes();
+        models\notes\Preloader::for($notes)->authors();
+
         $form = new forms\notes\NewNote();
 
         return Response::ok('links/show.html.twig', [

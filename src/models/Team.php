@@ -103,7 +103,7 @@ class Team
     {
         $membership = new TeamMembership($this, $user, $role);
         $membership->save();
-        $this->memoizeValue(['membership', $user], $membership);
+        $this->unmemoize('memberships');
     }
 
     /**
@@ -111,12 +111,23 @@ class Team
      */
     public function membership(User $user): ?TeamMembership
     {
-        return $this->memoize(['membership', $user], fn(): ?TeamMembership => (
-            TeamMembership::findBy([
+        return $this->memberships()[$user->id] ?? null;
+    }
+
+    /**
+     * Return the memberships of the team, indexed by the ids of their users.
+     *
+     * @return array<string, TeamMembership>
+     */
+    public function memberships(): array
+    {
+        return $this->memoize('memberships', function (): array {
+            $memberships = TeamMembership::listBy([
                 'team_id' => $this->id,
-                'user_id' => $user->id,
-            ])
-        ));
+            ]);
+
+            return array_column($memberships, null, 'user_id');
+        });
     }
 
     /**

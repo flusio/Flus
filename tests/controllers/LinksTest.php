@@ -399,6 +399,78 @@ class LinksTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseNotContains($response, "/p/{$former_member->id}");
     }
 
+    public function testShowSignsNotesOfMembersOfOrganisationWithTheirName(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $user->id,
+        ]);
+        NoteFactory::create([
+            'user_id' => $other_member->id,
+            'link_id' => $link->id,
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Charlie Gature');
+        $this->assertResponseNotContains($response, 'Former member');
+    }
+
+    public function testShowSignsNotesOfFormerMembersOfOrganisationAnonymously(): void
+    {
+        $user = $this->login();
+        $former_member = UserFactory::create([
+            'username' => 'Charlie Gature',
+        ]);
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($former_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $user->id,
+        ]);
+        NoteFactory::create([
+            'user_id' => $former_member->id,
+            'link_id' => $link->id,
+        ]);
+        $organisation->removeMember($former_member, $user);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Former member');
+        $this->assertResponseNotContains($response, 'Charlie Gature');
+    }
+
+    public function testShowSignsNotesOfDeletedAccountsAsFormerMembersOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+            'user_id' => $user->id,
+        ]);
+        NoteFactory::create([
+            'user_id' => null,
+            'link_id' => $link->id,
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Former member');
+        $this->assertResponseNotContains($response, 'Deleted account');
+    }
+
     public function testShowDisplaysFormerMemberIfAccountOfTheMemberIsDeleted(): void
     {
         $user = $this->login();

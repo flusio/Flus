@@ -7,6 +7,7 @@ use App\models;
 use App\utils;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class NotesTest extends \PHPUnit\Framework\TestCase
@@ -140,6 +141,64 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(['bar' => 'Bar'], $link->tags);
     }
 
+    public function testUpdateWorksIfUserIsAuthorOfNoteOnLinkOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        /** @var string */
+        $old_content = $this->fakeUnique('sentence');
+        /** @var string */
+        $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $user->id,
+            'link_id' => $link->id,
+            'content' => $old_content,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/edit", [
+            'content' => $new_content,
+            'csrf_token' => $this->csrfToken(forms\notes\EditNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$note->link_id}#note-{$note->id}");
+        $note = $note->reload();
+        $this->assertSame($new_content, $note->content);
+    }
+
+    public function testUpdateWorksIfUserIsAdminOfOrganisation(): void
+    {
+        $user = $this->login();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
+        /** @var string */
+        $old_content = $this->fakeUnique('sentence');
+        /** @var string */
+        $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $member->id,
+            'link_id' => $link->id,
+            'content' => $old_content,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/edit", [
+            'content' => $new_content,
+            'csrf_token' => $this->csrfToken(forms\notes\EditNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$note->link_id}#note-{$note->id}");
+        $note = $note->reload();
+        $this->assertSame($new_content, $note->content);
+    }
+
     public function testUpdateRedirectsToLoginIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -200,6 +259,67 @@ class NotesTest extends \PHPUnit\Framework\TestCase
             'link_id' => $link->id,
             'content' => $old_content,
         ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/edit", [
+            'content' => $new_content,
+            'csrf_token' => $this->csrfToken(forms\notes\EditNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $note = $note->reload();
+        $this->assertSame($old_content, $note->content);
+    }
+
+    public function testUpdateFailsIfNoteIsWrittenByAnotherMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        /** @var string */
+        $old_content = $this->fakeUnique('sentence');
+        /** @var string */
+        $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $other_member->id,
+            'link_id' => $link->id,
+            'content' => $old_content,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/edit", [
+            'content' => $new_content,
+            'csrf_token' => $this->csrfToken(forms\notes\EditNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $note = $note->reload();
+        $this->assertSame($old_content, $note->content);
+    }
+
+    public function testUpdateFailsIfAuthorIsNoLongerMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $admin = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($admin, 'admin', 'support');
+        $organisation->addMember($user, 'member', 'support');
+        /** @var string */
+        $old_content = $this->fakeUnique('sentence');
+        /** @var string */
+        $new_content = $this->fakeUnique('sentence');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $user->id,
+            'link_id' => $link->id,
+            'content' => $old_content,
+        ]);
+        $organisation->removeMember($user, $admin);
 
         $response = $this->appRun('POST', "/notes/{$note->id}/edit", [
             'content' => $new_content,
@@ -306,6 +426,29 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals([], $link->tags);
     }
 
+    public function testDeleteWorksIfUserIsAdminOfOrganisation(): void
+    {
+        $user = $this->login();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        $organisation->addMember($member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $member->id,
+            'link_id' => $link->id,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\notes\DeleteNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $this->assertFalse(models\Note::exists($note->id));
+    }
+
     public function testDeleteRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -330,6 +473,29 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
+        ]);
+
+        $response = $this->appRun('POST', "/notes/{$note->id}/delete", [
+            'csrf_token' => $this->csrfToken(forms\notes\DeleteNote::class),
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertTrue(models\Note::exists($note->id));
+    }
+
+    public function testDeleteFailsIfNoteIsWrittenByAnotherMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $other_member->id,
             'link_id' => $link->id,
         ]);
 

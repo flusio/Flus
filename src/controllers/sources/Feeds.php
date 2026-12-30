@@ -56,7 +56,9 @@ class Feeds extends BaseController
             'limit' => 30,
         ]);
 
-        models\links\Preloader::for($links)->notes();
+        models\links\Preloader::for($links)
+            ->owners()
+            ->notes();
 
         return Response::ok('sources/feeds/show.atom.xml.twig', [
             'source' => $source,

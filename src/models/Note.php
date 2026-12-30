@@ -119,12 +119,34 @@ class Note
      */
     public function contentAsHtml(): string
     {
-        $user = $this->user();
+        // The tags point to the links of the author of the note. They are
+        // left as plain text in a team, as its links are not listed by member.
+        $is_team_note = $this->link()->owner() instanceof TeamOwner;
+        $context_user = $is_team_note ? null : $this->user();
 
-        return $this->memoize(['content_as_html', $user], function () use ($user): string {
-            $markdown = new utils\MiniMarkdown(context_user: $user);
-            return $markdown->text($this->content);
-        });
+        return $this->memoize(
+            ['content_as_html', $context_user],
+            function () use ($context_user): string {
+                $markdown = new utils\MiniMarkdown($context_user);
+                return $markdown->text($this->content);
+            },
+        );
+    }
+
+    /**
+     * Return whether the author of the note is no longer in the team owning
+     * the link.
+     */
+    public function isWrittenByFormerTeamMember(): bool
+    {
+        $link_owner = $this->link()->owner();
+
+        if (!($link_owner instanceof TeamOwner)) {
+            return false;
+        }
+
+        $user = $this->user();
+        return !$user || !$link_owner->team()->hasMember($user);
     }
 
     /**
@@ -206,23 +228,8 @@ class Note
      */
     public static function listByLink(Link $link): array
     {
-        $sql = <<<SQL
-             SELECT * FROM notes
-             WHERE link_id = ?
-             ORDER BY created_at
-        SQL;
-
-        $database = Database::get();
-        $statement = $database->prepare($sql);
-        $statement->execute([$link->id]);
-
-        $notes = self::fromDatabaseRows($statement->fetchAll());
-
-        foreach ($notes as $note) {
-            $note->setLink($link);
-        }
-
-        return $notes;
+        $notes_by_link_ids = self::listByLinks([$link]);
+        return $notes_by_link_ids[$link->id] ?? [];
     }
 
     /**
@@ -257,13 +264,17 @@ class Note
         $statement = $database->prepare($sql);
         $statement->execute($link_ids);
 
-        $notes = [];
+        $notes = self::fromDatabaseRows($statement->fetchAll());
 
-        foreach (self::fromDatabaseRows($statement->fetchAll()) as $note) {
-            $notes[$note->link_id][] = $note;
+        $links_by_ids = array_column($links, null, 'id');
+        $notes_by_link_ids = [];
+
+        foreach ($notes as $note) {
+            $note->setLink($links_by_ids[$note->link_id]);
+            $notes_by_link_ids[$note->link_id][] = $note;
         }
 
-        return $notes;
+        return $notes_by_link_ids;
     }
 
     /**

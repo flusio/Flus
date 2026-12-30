@@ -3,6 +3,7 @@
 namespace App\models\links;
 
 use App\models\Owner;
+use App\models\TeamOwner;
 use App\models\User;
 use App\utils\Belt;
 use Minz\Database;
@@ -86,6 +87,22 @@ trait AddedByUser
 
             return User::find($this->user_id);
         });
+    }
+
+    /**
+     * Return whether the user who added the link is no longer in the team
+     * owning it.
+     */
+    public function isAddedByFormerTeamMember(): bool
+    {
+        $owner = $this->owner();
+
+        if (!($owner instanceof TeamOwner)) {
+            return false;
+        }
+
+        $user = $this->user();
+        return !$user || !$owner->team()->hasMember($user);
     }
 
     /**

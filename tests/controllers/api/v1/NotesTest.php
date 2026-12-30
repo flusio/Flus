@@ -5,6 +5,7 @@ namespace App\controllers\api\v1;
 use App\models;
 use tests\factories\LinkFactory;
 use tests\factories\NoteFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 class NotesTest extends \PHPUnit\Framework\TestCase
@@ -74,6 +75,36 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
+            'content' => $old_content,
+        ]);
+
+        $response = $this->apiRun('PATCH', "/api/v1/notes/{$note->id}", [
+            'content' => $new_content,
+        ]);
+
+        $this->assertResponseCode($response, 403);
+        $this->assertApiResponse($response, [
+            'error' => 'You cannot update the note.',
+        ]);
+        $note = $note->reload();
+        $this->assertSame($old_content, $note->content);
+    }
+
+    public function testUpdateFailsIfNoteIsWrittenByAnotherMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $old_content = 'My note';
+        $new_content = 'The note';
+        $note = NoteFactory::create([
+            'user_id' => $other_member->id,
             'link_id' => $link->id,
             'content' => $old_content,
         ]);
@@ -160,6 +191,30 @@ class NotesTest extends \PHPUnit\Framework\TestCase
         ]);
         $note = NoteFactory::create([
             'user_id' => $other_user->id,
+            'link_id' => $link->id,
+        ]);
+
+        $response = $this->apiRun('DELETE', "/api/v1/notes/{$note->id}");
+
+        $this->assertResponseCode($response, 403);
+        $this->assertApiResponse($response, [
+            'error' => 'You cannot delete the note.',
+        ]);
+        $this->assertTrue(models\Note::exists($note->id));
+    }
+
+    public function testDeleteFailsIfNoteIsWrittenByAnotherMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $other_member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $organisation->addMember($other_member, 'member', 'support');
+        $link = LinkFactory::create([
+            'owner_id' => $organisation->defaultTeam()->owner()->id,
+        ]);
+        $note = NoteFactory::create([
+            'user_id' => $other_member->id,
             'link_id' => $link->id,
         ]);
 

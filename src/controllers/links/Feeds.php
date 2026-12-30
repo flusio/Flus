@@ -37,9 +37,12 @@ class Feeds extends BaseController
 
         utils\Locale::setCurrentLocale($link->owner()->locale());
 
+        $notes = $link->notes();
+        models\notes\Preloader::for($notes)->authors();
+
         return Response::ok('links/feeds/show.atom.xml.twig', [
             'link' => $link,
-            'notes' => $link->notes(),
+            'notes' => $notes,
         ]);
     }
 

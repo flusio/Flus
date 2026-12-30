@@ -23,7 +23,11 @@
     {% endif %}
 
     {% for note in notes %}
-        {% set username = note.user.username ?? t('Deleted account') %}
+        {% if note.isWrittenByFormerTeamMember %}
+            {% set username = t('Former member') %}
+        {% else %}
+            {% set username = note.user.username ?? t('Deleted account') %}
+        {% endif %}
         <entry>
             <title>{{ t('Notes by %s', [username]) }}</title>
             <id>{{ note.tagUri }}</id>

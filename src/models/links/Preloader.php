@@ -5,6 +5,7 @@ namespace App\models\links;
 use App\models\Collection;
 use App\models\Link;
 use App\models\Note;
+use App\models\notes;
 use App\models\Owner;
 use App\models\Source;
 use App\models\SystemOwner;
@@ -89,6 +90,12 @@ class Preloader
     public function notes(): self
     {
         $notes_by_link_ids = Note::listByLinks($this->links);
+
+        $notes = [];
+        foreach ($notes_by_link_ids as $link_notes) {
+            $notes = array_merge($notes, $link_notes);
+        }
+        notes\Preloader::for($notes)->authors();
 
         foreach ($this->links as $link) {
             $link->preloadNotes($notes_by_link_ids[$link->id] ?? []);

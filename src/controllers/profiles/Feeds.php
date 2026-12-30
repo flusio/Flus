@@ -50,7 +50,9 @@ class Feeds extends BaseController
         }
         $links = array_values($links_by_id);
 
-        models\links\Preloader::for($links)->notes();
+        models\links\Preloader::for($links)
+            ->owners()
+            ->notes();
 
         return Response::ok('profiles/feeds/show.atom.xml.twig', [
             'user' => $user,

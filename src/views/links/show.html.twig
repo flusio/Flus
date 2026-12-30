@@ -137,10 +137,7 @@
                         {% endif %}
 
                         <p>
-                            {% set is_added_by_team_member = is_team_link and link_user and link_owner.team.hasMember(link_user) %}
-                            {% set is_added_by_former_team_member = is_team_link and not is_added_by_team_member %}
-
-                            {% if is_added_by_former_team_member %}
+                            {% if link.isAddedByFormerTeamMember %}
                                 {{ t('Added by a former member') }}
                             {% elseif link_user %}
                                 {{ t('Added by') }}

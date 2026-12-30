@@ -83,7 +83,9 @@ class Feeds extends BaseController
         }
         $links = array_values($links_by_id);
 
-        models\links\Preloader::for($links)->notes();
+        models\links\Preloader::for($links)
+            ->owners()
+            ->notes();
 
         return Response::ok('streams/feeds/show.atom.xml.twig', [
             'stream' => $stream,
