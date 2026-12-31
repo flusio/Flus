@@ -53,7 +53,19 @@ class Login extends BaseForm
             return;
         }
 
+        if (models\FailedLogin::isLimitReached($user)) {
+            $this->addError(
+                '@base',
+                'too_many_attempts',
+                _('Too many failed login attempts. Try again in a few minutes or reset your password.')
+            );
+            return;
+        }
+
         if (!$user->verifyPassword($this->password)) {
+            $failed_login = new models\FailedLogin($user);
+            $failed_login->save();
+
             $this->addError(
                 'password',
                 'invalid_credentials',

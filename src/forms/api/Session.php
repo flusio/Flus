@@ -44,7 +44,15 @@ class Session extends Form
             return;
         }
 
+        if (models\FailedLogin::isLimitReached($user)) {
+            $this->addError('@base', 'too_many_attempts', 'Too many failed login attempts, try again later.');
+            return;
+        }
+
         if (!$user->verifyPassword($this->password)) {
+            $failed_login = new models\FailedLogin($user);
+            $failed_login->save();
+
             $this->addError('@base', 'invalid_credentials', 'The credentials are invalid.');
         }
     }

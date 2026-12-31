@@ -44,6 +44,7 @@ class Cleaner extends \Minz\Job
         models\Session::deleteExpired();
         models\AltchaUsedChallenge::deleteExpired();
         models\SentEmail::deleteOlderThan(\Minz\Time::ago(1, 'day'));
+        models\FailedLogin::deleteOlderThan(\Minz\Time::ago(1, 'day'));
 
         // The users to delete who are members of an organisation are deleted
         // one by one, so that their removal from it is recorded in the

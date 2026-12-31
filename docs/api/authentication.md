@@ -47,6 +47,18 @@ $ curl -H "Content-Type: application/json" \
 }
 ```
 
+`400 Bad Request` if too many logins failed recently for this user:
+
+```json
+{
+    "errors": {
+        "@base": [
+            {"code": "too_many_attempts", "description": "Too many failed login attempts, try again later."}
+        ]
+    }
+}
+```
+
 `400 Bad Request` if a parameter is missing:
 
 ```json
