@@ -15,16 +15,15 @@ use Minz\Response;
 class Events extends BaseController
 {
     /**
-     * List the events of the administration log of an organisation, month by
-     * month.
+     * List the events of the administration log of an organisation.
      *
      * @request_param string id
-     * @request_param string month
-     *     The month to display, as YYYY-MM. Default is the current month.
+     * @request_param string before
+     *     Only list the days before this one, as YYYY-MM-DD. Default is to
+     *     list the most recent days.
      *
      * @response 404
-     *     If the month is invalid, in the future, or older than the retention
-     *     period of the events.
+     *     If the before date is invalid or in the future.
      * @response 200
      *     On success.
      *
@@ -42,37 +41,23 @@ class Events extends BaseController
 
         auth\Access::require($user, 'update', $organisation);
 
-        $current_month = \Minz\Time::now()->modify('first day of this month midnight');
+        $before = $request->parameters->getDatetime('before', format: '!Y-m-d');
+        $is_before_invalid = $request->parameters->has('before') && !$before;
 
-        [$retention_number, $retention_unit] = models\OrganisationEvent::RETENTION;
-        $oldest_month = \Minz\Time::ago($retention_number, $retention_unit);
-        $oldest_month = $oldest_month->modify('first day of this month midnight');
-
-        $month_parameter = $request->parameters->getString('month');
-
-        if ($month_parameter === null) {
-            $month = $current_month;
-        } else {
-            $month = \DateTimeImmutable::createFromFormat('!Y-m', $month_parameter);
-
-            if (
-                !$month ||
-                $month->format('Y-m') !== $month_parameter ||
-                $month < $oldest_month ||
-                $month > $current_month
-            ) {
-                return Response::notFound('errors/not_found.html.twig');
-            }
+        if ($is_before_invalid || $before > \Minz\Time::now()) {
+            return Response::notFound('errors/not_found.html.twig');
         }
 
-        $events = models\OrganisationEvent::listByOrganisationAndMonth($organisation, $month);
+        [$events_by_days, $next_before] = models\OrganisationEvent::listDaysByOrganisation(
+            $organisation,
+            $before,
+        );
 
         return Response::ok('organisations/events/index.html.twig', [
             'organisation' => $organisation,
-            'events' => $events,
-            'month' => $month,
-            'previous_month' => $month > $oldest_month ? $month->modify('-1 month') : null,
-            'next_month' => $month < $current_month ? $month->modify('+1 month') : null,
+            'events_by_days' => $events_by_days,
+            'before' => $before,
+            'next_before' => $next_before,
         ]);
     }
 }

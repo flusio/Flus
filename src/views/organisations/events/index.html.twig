@@ -2,7 +2,7 @@
 
 {% set title = t('Administration log of %s', [organisation.name]) %}
 
-{% block title %}{{ title }} · {{ d(month, 'MMMM y') }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 {% block canonical %}{{ url_full('organisation events', { id: organisation.id }) }}{% endblock %}
 
 {% block layout_header %}
@@ -17,107 +17,58 @@
     <div class="wrapper wrapper--small wrapper--center flow flow--large">
         <h1 class="text--center">{{ title }}</h1>
 
-        <nav class="cols cols--always cols--center cols--gap-small" aria-label="{{ t('Months') }}">
-            <div class="col--extend">
-                {% if previous_month %}
-                    <a class="button button--icon-mobile" href="{{ url('organisation events', { id: organisation.id, month: previous_month.format('Y-m') }) }}">
-                        {{ icon('arrow-left') }}
+        <p class="text--secondary text--center">
+            {% if events_by_days or before %}
+                {{ t('The administration actions of the past year.') }}
+            {% else %}
+                {{ t('No administration actions in the past year.') }}
+            {% endif %}
+        </p>
 
-                        <span class="sr-mobile">
-                            {{ d(previous_month, 'MMM y') }}
-                        </span>
+        {# The days are loaded by the frame having the same id at the end of the previous batch. #}
+        {% if before %}
+            <turbo-frame id="events-before-{{ before.format('Y-m-d') }}" class="activity__batch flow flow--large" target="_top">
+        {% endif %}
+
+        {% for day, events in events_by_days %}
+            <section class="group flow">
+                <header class="group__header">
+                    <h2 class="group__title">
+                        <time datetime="{{ day }}">{{ (events | first).created_at | format_day }}</time>
+                    </h2>
+
+                    <div class="group__separator"></div>
+                </header>
+
+                <div class="group__body flow flow--large">
+                    {% for event in events %}
+                        {{ include('organisations/events/_entry.html.twig', { event: event }) }}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+
+        {% if next_before %}
+            {% set next_before_day = next_before.format('Y-m-d') %}
+            {% set next_url = url('organisation events', { id: organisation.id, before: next_before_day }) %}
+
+            <turbo-frame
+                id="events-before-{{ next_before_day }}"
+                class="activity__batch flow flow--large"
+                src="{{ next_url }}"
+                loading="lazy"
+                target="_top"
+            >
+                <p class="text--center">
+                    <a class="button" href="{{ next_url }}" data-turbo-frame="events-before-{{ next_before_day }}">
+                        {{ t('View the previous days') }}
                     </a>
-                {% endif %}
-            </div>
+                </p>
+            </turbo-frame>
+        {% endif %}
 
-            <h2 class="text--center text--normal">
-                {{ d(month, 'MMMM y') }}
-            </h2>
-
-            <div class="col--extend text--right">
-                {% if next_month %}
-                    <a class="button button--icon-mobile" href="{{ url('organisation events', { id: organisation.id, month: next_month.format('Y-m') }) }}">
-                        <span class="sr-mobile">
-                            {{ d(next_month, 'MMM y') }}
-                        </span>
-
-                        {{ icon('arrow-right') }}
-                    </a>
-                {% endif %}
-            </div>
-        </nav>
-
-        {% if events %}
-            <ol class="log flow">
-                {% for event in events %}
-                    {% set day = d(event.created_at, 'y-MM-dd') %}
-                    {% set previous_day = loop.first ? null : d(events[loop.index0 - 1].created_at, 'y-MM-dd') %}
-
-                    {% if day != previous_day %}
-                        <li class="log__day">
-                            <h3 class="text--normal text--bold">
-                                <time datetime="{{ day }}">
-                                    {{ d(event.created_at, 'EEEE d MMMM') }}
-                                </time>
-                            </h3>
-                        </li>
-                    {% endif %}
-
-                    <li class="log__event flow flow--smaller">
-                        <p class="text--break">
-                            {% if event.type == 'name_changed' %}
-                                {{ t('Name changed from “%s” to “%s”', [event.organisation_name, event.metadata.new_name]) }}
-                            {% elseif event.type == 'logo_changed' %}
-                                {{ t('Logo changed') }}
-                            {% elseif event.type == 'member_removed' and event.metadata.via == 'admin' %}
-                                {{ t('Member removed:') }}
-                            {% elseif event.type == 'member_removed' and event.metadata.via == 'account_deletion' %}
-                                {{ t('Member removed after the deletion of their account:') }}
-                            {% elseif event.type == 'member_removed' and event.metadata.via == 'self' %}
-                                {{ t('Member left the organisation:') }}
-                            {% elseif event.type == 'organisation_without_admin' %}
-                                {{ t('Organisation left without admin') }}
-                            {% elseif event.type == 'organisation_created' %}
-                                {{ t('Organisation created with this admin:') }}
-                            {% elseif event.type == 'member_added' and event.metadata.via == 'support' %}
-                                {{ t('Member added:') }}
-                            {% elseif event.type == 'member_added' and event.metadata.via == 'invitation' %}
-                                {{ t('Member joined by accepting an invitation:') }}
-                            {% elseif event.type == 'member_added' and event.metadata.via == 'open_invitation' %}
-                                {{ t('Member joined with the invitation link:') }}
-                            {% elseif event.type == 'admin_appointed' %}
-                                {{ t('Admin appointed:') }}
-                            {% elseif event.type == 'invitation_sent' %}
-                                {{ t('Invitation sent to:') }}
-                            {% elseif event.type == 'invitation_resent' %}
-                                {{ t('Invitation sent again to:') }}
-                            {% elseif event.type == 'invitation_cancelled' %}
-                                {{ t('Invitation cancelled:') }}
-                            {% elseif event.type == 'open_invitation_generated' %}
-                                {{ t('Invitation link generated') }}
-                            {% elseif event.type == 'open_invitation_disabled' %}
-                                {{ t('Invitation link disabled') }}
-                            {% endif %}
-
-                            {% if event.target_type %}
-                                {{ include('organisations/events/_identity.html.twig', { type: event.target_type, user: event.target, label: event.target_label }) }}
-                            {% endif %}
-                        </p>
-
-                        <p class="text--secondary text--small">
-                            <time datetime="{{ event.created_at | date_iso }}">
-                                {{ event.created_at | format_time }}
-                            </time>
-                            ·
-                            {{ include('organisations/events/_identity.html.twig', { type: event.actor_type, user: event.actor, label: event.actor_label }) }}
-                        </p>
-                    </li>
-                {% endfor %}
-            </ol>
-        {% else %}
-            <p class="text--secondary text--center">
-                {{ t('No administration action was recorded this month.') }}
-            </p>
+        {% if before %}
+            </turbo-frame>
         {% endif %}
     </div>
 {% endblock %}

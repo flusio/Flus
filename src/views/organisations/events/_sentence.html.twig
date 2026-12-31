@@ -1,0 +1,54 @@
+{# The sentence describing an event of the administration log.
+ #
+ # The names are escaped before being inserted in the translated strings, as
+ # these may contain the link to the profile of the target. #}
+{% if event.actor_type == 'support' %}
+    {% set actor_name = t('The support') %}
+{% else %}
+    {% set actor_name = event.actor ? event.actor.username : (event.actor_label ?? t('Former member')) %}
+{% endif %}
+
+{% if event.target %}
+    {% set target = '<a href="%s">%s</a>' | format(
+        url('profile', { id: event.target.id }) | escape,
+        event.target.username | escape,
+    ) %}
+{% elseif event.target_type == 'email' %}
+    {% set target = (event.target_label ?? t('someone')) | escape %}
+{% else %}
+    {% set target = (event.target_label ?? t('a former member')) | escape %}
+{% endif %}
+
+{% if event.type == 'organisation_created' %}
+    {{- t('%s created the organisation with %s as admin', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'name_changed' %}
+    {{- t('%s renamed the organisation from “%s” to “%s”', [actor_name, event.organisation_name, event.metadata.new_name]) -}}
+{% elseif event.type == 'logo_changed' %}
+    {{- t('%s changed the logo', [actor_name]) -}}
+{% elseif event.type == 'organisation_without_admin' %}
+    {{- t('The organisation no longer has an admin') -}}
+{% elseif event.type == 'member_added' and event.metadata.via == 'support' %}
+    {{- t('%s added %s', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'member_added' and event.metadata.via == 'invitation' %}
+    {{- t('%s joined by accepting an invitation', [actor_name]) -}}
+{% elseif event.type == 'member_added' and event.metadata.via == 'open_invitation' %}
+    {{- t('%s joined with the invitation link', [actor_name]) -}}
+{% elseif event.type == 'member_removed' and event.metadata.via == 'admin' %}
+    {{- t('%s removed %s', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'member_removed' and event.metadata.via == 'self' %}
+    {{- t('%s left the organisation', [actor_name]) -}}
+{% elseif event.type == 'member_removed' and event.metadata.via == 'account_deletion' %}
+    {{- t('%s left the organisation by deleting their account', [event.target_label ?? t('Former member')]) -}}
+{% elseif event.type == 'admin_appointed' %}
+    {{- t('%s appointed %s as admin', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'invitation_sent' %}
+    {{- t('%s invited %s', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'invitation_resent' %}
+    {{- t('%s resent the invitation to %s', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'invitation_cancelled' %}
+    {{- t('%s cancelled the invitation to %s', [actor_name | escape, target]) | raw -}}
+{% elseif event.type == 'open_invitation_generated' %}
+    {{- t('%s generated an invitation link', [actor_name]) -}}
+{% elseif event.type == 'open_invitation_disabled' %}
+    {{- t('%s disabled the invitation link', [actor_name]) -}}
+{% endif %}

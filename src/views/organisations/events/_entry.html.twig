@@ -1,0 +1,25 @@
+<div class="activity">
+    <div class="activity__header">
+        <p class="activity__time">
+            {{ include('organisations/events/_icon.html.twig', { event: event }) }}
+
+            <time datetime="{{ event.created_at | date_iso }}">
+                {{- event.created_at | format_time -}}
+            </time>
+        </p>
+
+        <div class="activity__avatar">
+            {% if event.actor %}
+                <a href="{{ url('profile', { id: event.actor.id }) }}">
+                    <img class="avatar" src="{{ url_avatar(event.actor.avatar_filename) }}" alt="{{ t('Profile of %s', [event.actor.username]) }}">
+                </a>
+            {% else %}
+                <img class="avatar" src="{{ url_avatar(null) }}" alt="">
+            {% endif %}
+        </div>
+
+        <p class="activity__sentence">
+            {{ include('organisations/events/_sentence.html.twig', { event: event }) }}
+        </p>
+    </div>
+</div>

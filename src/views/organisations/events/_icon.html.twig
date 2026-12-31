@@ -1,0 +1,17 @@
+{# The icon representing the type of an event. #}
+{% set icons_by_types = {
+    organisation_created: 'cog',
+    name_changed: 'cog',
+    logo_changed: 'cog',
+    organisation_without_admin: 'cog',
+    member_added: 'users',
+    member_removed: 'users',
+    admin_appointed: 'star',
+    invitation_sent: 'share',
+    invitation_resent: 'share',
+    invitation_cancelled: 'share',
+    open_invitation_generated: 'share',
+    open_invitation_disabled: 'share',
+} %}
+
+{{ icon(icons_by_types[event.type] ?? 'cog') }}

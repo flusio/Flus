@@ -42,6 +42,12 @@ class OrganisationEvent
 
     public const VALID_TARGET_TYPES = ['user', 'email'];
 
+    /**
+     * The minimal number of events in a batch of days, unless there are not
+     * enough events.
+     */
+    public const BATCH_SIZE = 100;
+
     public const RETENTION = [1, 'year'];
 
     /**
@@ -210,35 +216,97 @@ class OrganisationEvent
     }
 
     /**
-     * Return the events of the given organisation recorded during the month
-     * starting at the given date, with their actors and targets, from the
-     * oldest to the most recent.
+     * Return a batch of whole days of events of the given organisation, with
+     * their actors and targets, from the most recent to the oldest, and the
+     * date to pass as $before to get the next batch (null if there are no
+     * older days).
      *
-     * @return self[]
+     * The events are indexed by their day (Y-m-d), in the timezone of the
+     * application.
+     *
+     * @param ?\DateTimeImmutable $before
+     *     Only return the days before this one (at midnight).
+     *
+     * @return array{array<string, self[]>, ?\DateTimeImmutable}
      */
-    public static function listByOrganisationAndMonth(Organisation $organisation, \DateTimeImmutable $month): array
-    {
+    public static function listDaysByOrganisation(
+        Organisation $organisation,
+        ?\DateTimeImmutable $before = null,
+    ): array {
+        $parameters = [
+            ':organisation_id' => $organisation->id,
+            ':timezone' => date_default_timezone_get(),
+            ':batch_size' => self::BATCH_SIZE,
+        ];
+
+        $before_clause = '';
+        if ($before) {
+            $before_clause = 'AND oe.created_at < :before';
+            $parameters[':before'] = $before->format(Database\Column::DATETIME_FORMAT);
+        }
+
+        // "OVER ()" calculates the oldest day among all the events, not only
+        // the ones of the batch.
+        // "WITH TIES" completes the last day of the batch in order to load a
+        // whole day.
         $sql = <<<SQL
+            WITH last_days AS (
+                SELECT
+                    oe.*,
+                    to_char(oe.created_at AT TIME ZONE :timezone, 'YYYY-MM-DD') AS day,
+                    MIN(to_char(oe.created_at AT TIME ZONE :timezone, 'YYYY-MM-DD')) OVER () AS oldest_day
+                FROM organisation_events oe
+
+                WHERE oe.organisation_id = :organisation_id
+                {$before_clause}
+
+                ORDER BY day DESC
+                FETCH FIRST :batch_size ROWS WITH TIES
+            )
+
             SELECT *
-            FROM organisation_events
-
-            WHERE organisation_id = :organisation_id
-            AND created_at >= :since
-            AND created_at < :until
-
-            ORDER BY created_at, id
+            FROM last_days
+            ORDER BY created_at DESC, id DESC
         SQL;
 
         $database = Database::get();
         $statement = $database->prepare($sql);
-        $statement->execute([
-            ':organisation_id' => $organisation->id,
-            ':since' => $month->format(Database\Column::DATETIME_FORMAT),
-            ':until' => $month->modify('+1 month')->format(Database\Column::DATETIME_FORMAT),
-        ]);
+        $statement->execute($parameters);
 
-        $events = self::fromDatabaseRows($statement->fetchAll());
+        /** @var list<array<string, mixed>&array{day: string, oldest_day: string}> */
+        $rows = $statement->fetchAll();
 
+        if (!$rows) {
+            return [[], null];
+        }
+
+        $last_day = $rows[count($rows) - 1]['day'];
+        $has_older_days = $last_day !== $rows[0]['oldest_day'];
+        $next_before = $has_older_days ? new \DateTimeImmutable($last_day) : null;
+
+        $events = [];
+        $events_by_days = [];
+        foreach ($rows as $row) {
+            $day = $row['day'];
+
+            // These columns are not part of the model.
+            unset($row['day'], $row['oldest_day']);
+
+            $event = self::fromDatabaseRow($row);
+            $events[] = $event;
+            $events_by_days[$day][] = $event;
+        }
+
+        self::loadActorsAndTargets($events);
+
+        return [$events_by_days, $next_before];
+    }
+
+    /**
+     * @param self[] $events
+     */
+    private static function loadActorsAndTargets(array $events): void
+    {
         $users_ids = array_unique(array_filter(array_merge(
             array_column($events, 'actor_user_id'),
             array_column($events, 'target_user_id'),
@@ -258,8 +326,6 @@ class OrganisationEvent
             $target = $users_by_ids[$event->target_user_id ?? ''] ?? null;
             $event->memoizeValue('target', $target);
         }
-
-        return $events;
     }
 
     /**

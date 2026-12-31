@@ -37,8 +37,8 @@ class EventsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'organisations/events/index.html.twig');
-        $this->assertResponseContains($response, 'Name changed from “Flus Corp” to “Acme Corp”');
-        $this->assertResponseContains($response, 'Alix Hambourg');
+        $this->assertResponseContains($response, 'Alix Hambourg renamed the organisation');
+        $this->assertResponseContains($response, 'from “Flus Corp” to “Acme Corp”');
     }
 
     public function testIndexRendersTheCurrentUsernameOfTheActor(): void
@@ -83,8 +83,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Logo changed');
-        $this->assertResponseContains($response, 'Alix Hambourg');
+        $this->assertResponseContains($response, 'Alix Hambourg changed the logo');
     }
 
     public function testIndexRendersAFormerMemberOnceTheIdentityIsErased(): void
@@ -108,15 +107,14 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Logo changed');
-        $this->assertResponseContains($response, 'a former member');
+        $this->assertResponseContains($response, 'Former member changed the logo');
         $this->assertResponseNotContains($response, 'Alix Hambourg');
         $this->assertResponseNotContains($response, "/p/{$actor->id}");
     }
 
     public function testIndexRendersTheTargetOfAnEvent(): void
     {
-        $user = $this->login();
+        $user = $this->login(['username' => 'Alix Hambourg']);
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
         $target = UserFactory::create([
@@ -135,13 +133,13 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Member removed:');
+        $this->assertResponseContains($response, 'Alix Hambourg removed');
         $this->assertResponseContains($response, 'Charlie Gature');
     }
 
     public function testIndexRendersTheEmailOfAnInvitedPersonWithoutTheirAccount(): void
     {
-        $user = $this->login();
+        $user = $this->login(['username' => 'Alix Hambourg']);
         $invited_user = UserFactory::create([
             'email' => 'charlie@example.org',
             'username' => 'Charlie Gature',
@@ -155,15 +153,14 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Invitation sent to:');
-        $this->assertResponseContains($response, 'charlie@example.org');
+        $this->assertResponseContains($response, 'Alix Hambourg invited charlie@example.org');
         $this->assertResponseNotContains($response, 'Charlie Gature');
         $this->assertResponseNotContains($response, "/p/{$invited_user->id}");
     }
 
     public function testIndexDoesNotRenderTheEmailOfAnInvitedPersonOnceErased(): void
     {
-        $user = $this->login();
+        $user = $this->login(['username' => 'Alix Hambourg']);
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
         OrganisationEventFactory::record(
@@ -179,8 +176,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Invitation cancelled:');
-        $this->assertResponseContains($response, 'an invited person');
+        $this->assertResponseContains($response, 'Alix Hambourg cancelled the invitation to someone');
         $this->assertResponseNotContains($response, 'charlie@example.org');
     }
 
@@ -205,9 +201,8 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Member added:');
+        $this->assertResponseContains($response, 'The support added');
         $this->assertResponseContains($response, 'Charlie Gature');
-        $this->assertResponseContains($response, 'the support');
     }
 
     public function testIndexRendersTheSystemAsActor(): void
@@ -224,8 +219,7 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Organisation left without admin');
-        $this->assertResponseContains($response, 'the system');
+        $this->assertResponseContains($response, 'The organisation no longer has an admin');
     }
 
     public function testIndexDoesNotRenderTheEventsOfOtherOrganisations(): void
@@ -251,77 +245,109 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseNotContains($response, 'Acme Corp');
     }
 
-    public function testIndexRendersTheCurrentMonthByDefault(): void
+    public function testIndexEscapesTheNamesInTheSentences(): void
     {
-        $this->freeze(new \DateTimeImmutable('2026-12-23'));
-        $user = $this->login();
+        $user = $this->login(['username' => '<b>Alix</b>']);
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
+        $target = UserFactory::create([
+            'username' => '<b>Charlie</b>',
+        ]);
         OrganisationEventFactory::record(
             $organisation,
-            'logo_changed',
+            'member_removed',
             actor: $user,
+            target: $target,
             values: [
-                'created_at' => new \DateTimeImmutable('2026-11-30'),
+                'metadata' => ['via' => 'admin'],
             ],
         );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'December 2026');
-        $this->assertResponseNotContains($response, 'Logo changed');
+        $this->assertResponseContains($response, '&lt;b&gt;Alix&lt;/b&gt; removed');
+        $this->assertResponseContains($response, '&lt;b&gt;Charlie&lt;/b&gt;');
+        $this->assertResponseNotContains($response, '<b>Alix</b>');
+        $this->assertResponseNotContains($response, '<b>Charlie</b>');
     }
 
-    public function testIndexRendersAMessageIfTheMonthHasNoEvent(): void
+    public function testIndexRendersAMessageIfThereAreNoEvents(): void
     {
-        $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
+        models\OrganisationEvent::deleteAll();
 
-        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
-            'month' => '2026-11',
-        ]);
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'No administration action was recorded this month.');
+        $this->assertResponseContains($response, 'No administration actions in the past year.');
     }
 
-    public function testIndexRendersOnlyTheEventsOfTheGivenMonth(): void
+    public function testIndexListsOnlyTheDaysBeforeTheGivenDate(): void
     {
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
         $organisation = OrganisationFactory::create();
         $organisation->addMember($user, 'admin', 'support');
-        OrganisationEventFactory::record(
-            $organisation,
-            'name_changed',
-            actor: $user,
-            values: [
-                'created_at' => new \DateTimeImmutable('2026-11-30'),
-                'organisation_name' => 'Flus Corp',
-                'metadata' => ['new_name' => 'Acme Corp'],
-            ],
-        );
         OrganisationEventFactory::record(
             $organisation,
             'logo_changed',
             actor: $user,
             values: [
-                'created_at' => new \DateTimeImmutable('2026-12-01'),
+                'created_at' => new \DateTimeImmutable('2026-11-30 23:59'),
+            ],
+        );
+        OrganisationEventFactory::record(
+            $organisation,
+            'open_invitation_disabled',
+            actor: $user,
+            values: [
+                'created_at' => new \DateTimeImmutable('2026-12-01 00:00'),
             ],
         );
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
-            'month' => '2026-11',
+            'before' => '2026-12-01',
         ]);
 
         $this->assertResponseCode($response, 200);
-        $this->assertResponseContains($response, 'Name changed from “Flus Corp” to “Acme Corp”');
-        $this->assertResponseNotContains($response, 'Logo changed');
-        $this->assertResponseContains($response, 'Oct 2026');
-        $this->assertResponseContains($response, 'Dec 2026');
+        $this->assertResponseContains($response, 'changed the logo');
+        $this->assertResponseNotContains($response, 'disabled the invitation link');
+    }
+
+    public function testIndexLinksToThePreviousDays(): void
+    {
+        $this->freeze(new \DateTimeImmutable('2026-12-23'));
+        $user = $this->login();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'admin', 'support');
+        // These events fill the first batch of days.
+        foreach (range(1, models\OrganisationEvent::BATCH_SIZE) as $number) {
+            OrganisationEventFactory::record(
+                $organisation,
+                'open_invitation_generated',
+                actor: $user,
+                values: [
+                    'created_at' => new \DateTimeImmutable('2026-12-10 10:00'),
+                ],
+            );
+        }
+        OrganisationEventFactory::record(
+            $organisation,
+            'logo_changed',
+            actor: $user,
+            values: [
+                'created_at' => new \DateTimeImmutable('2026-12-08 10:00'),
+            ],
+        );
+
+        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseNotContains($response, 'changed the logo');
+        $this->assertResponseContains($response, "/organisations/{$organisation->id}/events?before=2026-12-10");
     }
 
     public function testIndexRedirectsIfNotConnected(): void
@@ -357,23 +383,11 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events");
 
         $this->assertResponseCode($response, 403);
-        $this->assertResponseNotContains($response, 'Logo changed');
+        $this->assertResponseNotContains($response, 'changed the logo');
     }
 
-    public function testIndexFailsIfMonthIsInvalid(): void
-    {
-        $user = $this->login();
-        $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin', 'support');
-
-        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
-            'month' => 'not a month',
-        ]);
-
-        $this->assertResponseCode($response, 404);
-    }
-
-    public function testIndexFailsIfMonthIsInTheFuture(): void
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidBeforeProvider')]
+    public function testIndexFailsIfBeforeIsInvalid(string $before): void
     {
         $this->freeze(new \DateTimeImmutable('2026-12-23'));
         $user = $this->login();
@@ -381,23 +395,20 @@ class EventsTest extends \PHPUnit\Framework\TestCase
         $organisation->addMember($user, 'admin', 'support');
 
         $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
-            'month' => '2027-01',
+            'before' => $before,
         ]);
 
         $this->assertResponseCode($response, 404);
     }
 
-    public function testIndexFailsIfMonthIsOlderThanTheRetentionPeriod(): void
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidBeforeProvider(): array
     {
-        $this->freeze(new \DateTimeImmutable('2026-12-23'));
-        $user = $this->login();
-        $organisation = OrganisationFactory::create();
-        $organisation->addMember($user, 'admin', 'support');
-
-        $response = $this->appRun('GET', "/organisations/{$organisation->id}/events", [
-            'month' => '2025-11',
-        ]);
-
-        $this->assertResponseCode($response, 404);
+        return [
+            'not a date' => ['not-a-date'],
+            'future day' => ['2026-12-24'],
+        ];
     }
 }

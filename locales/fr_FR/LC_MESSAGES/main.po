@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
 "POT-Creation-Date: 2026-12-31 11:09+0100\n"
-"PO-Revision-Date: 2026-12-31 11:09+0100\n"
+"PO-Revision-Date: 2026-12-31 11:35+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -3311,99 +3311,109 @@ msgstr "Paramètres de l’organisation"
 msgid "What’s the name of the organisation?"
 msgstr "Quel est le nom de l’organisation ?"
 
-#: views/organisations/events/_identity.html.twig:9
-msgid "the support"
-msgstr "le support"
+#: views/organisations/events/_sentence.html.twig:6
+msgid "The support"
+msgstr "Le support"
 
-#: views/organisations/events/_identity.html.twig:11
-msgid "the system"
-msgstr "le système"
+#: views/organisations/events/_sentence.html.twig:17
+msgid "someone"
+msgstr "quelqu’un"
 
-#: views/organisations/events/_identity.html.twig:13
-msgid "an invited person"
-msgstr "une personne invitée"
-
-#: views/organisations/events/_identity.html.twig:20
+#: views/organisations/events/_sentence.html.twig:19
 msgid "a former member"
-msgstr "un ancien membre"
+msgstr "un·e ancien·ne membre"
+
+#: views/organisations/events/_sentence.html.twig:23
+#, php-format
+msgid "%s created the organisation with %s as admin"
+msgstr "%s a créé l’organisation avec %s comme admin"
+
+#: views/organisations/events/_sentence.html.twig:25
+#, php-format
+msgid "%s renamed the organisation from “%s” to “%s”"
+msgstr "%s a renommé l’organisation de « %s » en « %s »"
+
+#: views/organisations/events/_sentence.html.twig:27
+#, php-format
+msgid "%s changed the logo"
+msgstr "%s a changé le logo"
+
+#: views/organisations/events/_sentence.html.twig:29
+msgid "The organisation no longer has an admin"
+msgstr "L’organisation n’a plus d’admin"
+
+#: views/organisations/events/_sentence.html.twig:31
+#, php-format
+msgid "%s added %s"
+msgstr "%s a ajouté %s"
+
+#: views/organisations/events/_sentence.html.twig:33
+#, php-format
+msgid "%s joined by accepting an invitation"
+msgstr "%s a rejoint l’organisation en acceptant une invitation"
+
+#: views/organisations/events/_sentence.html.twig:35
+#, php-format
+msgid "%s joined with the invitation link"
+msgstr "%s a rejoint l’organisation avec le lien d’invitation"
+
+#: views/organisations/events/_sentence.html.twig:37
+#, php-format
+msgid "%s removed %s"
+msgstr "%s a retiré %s"
+
+#: views/organisations/events/_sentence.html.twig:39
+#, php-format
+msgid "%s left the organisation"
+msgstr "%s a quitté l’organisation"
+
+#: views/organisations/events/_sentence.html.twig:41
+#, php-format
+msgid "%s left the organisation by deleting their account"
+msgstr "%s a quitté l’organisation en supprimant son compte"
+
+#: views/organisations/events/_sentence.html.twig:43
+#, php-format
+msgid "%s appointed %s as admin"
+msgstr "%s a nommé %s admin"
+
+#: views/organisations/events/_sentence.html.twig:45
+#, php-format
+msgid "%s invited %s"
+msgstr "%s a invité %s"
+
+#: views/organisations/events/_sentence.html.twig:47
+#, php-format
+msgid "%s resent the invitation to %s"
+msgstr "%s a renvoyé l’invitation à %s"
+
+#: views/organisations/events/_sentence.html.twig:49
+#, php-format
+msgid "%s cancelled the invitation to %s"
+msgstr "%s a annulé l’invitation envoyée à %s"
+
+#: views/organisations/events/_sentence.html.twig:51
+#, php-format
+msgid "%s generated an invitation link"
+msgstr "%s a généré un lien d’invitation"
+
+#: views/organisations/events/_sentence.html.twig:53
+#, php-format
+msgid "%s disabled the invitation link"
+msgstr "%s a désactivé le lien d’invitation"
 
 #: views/organisations/events/index.html.twig:3
 #, php-format
 msgid "Administration log of %s"
 msgstr "Historique d’administration de %s"
 
-#: views/organisations/events/index.html.twig:20
-msgid "Months"
-msgstr "Mois"
+#: views/organisations/events/index.html.twig:22
+msgid "The administration actions of the past year."
+msgstr "Les actions d’administration des douze derniers mois."
 
-#: views/organisations/events/index.html.twig:69
-#, php-format
-msgid "Name changed from “%s” to “%s”"
-msgstr "Nom modifié de « %s » en « %s »"
-
-#: views/organisations/events/index.html.twig:71
-msgid "Logo changed"
-msgstr "Logo modifié"
-
-#: views/organisations/events/index.html.twig:73
-msgid "Member removed:"
-msgstr "Membre retiré :"
-
-#: views/organisations/events/index.html.twig:75
-msgid "Member removed after the deletion of their account:"
-msgstr "Membre retiré après la suppression de son compte :"
-
-#: views/organisations/events/index.html.twig:77
-msgid "Member left the organisation:"
-msgstr "Départ de l’organisation :"
-
-#: views/organisations/events/index.html.twig:79
-msgid "Organisation left without admin"
-msgstr "Organisation laissée sans admin"
-
-#: views/organisations/events/index.html.twig:81
-msgid "Organisation created with this admin:"
-msgstr "Organisation créée, avec pour admin :"
-
-#: views/organisations/events/index.html.twig:83
-msgid "Member added:"
-msgstr "Membre ajouté :"
-
-#: views/organisations/events/index.html.twig:85
-msgid "Member joined by accepting an invitation:"
-msgstr "Arrivée par invitation :"
-
-#: views/organisations/events/index.html.twig:87
-msgid "Member joined with the invitation link:"
-msgstr "Arrivée par le lien d’invitation :"
-
-#: views/organisations/events/index.html.twig:89
-msgid "Admin appointed:"
-msgstr "Admin nommé·e :"
-
-#: views/organisations/events/index.html.twig:91
-msgid "Invitation sent to:"
-msgstr "Invitation envoyée à :"
-
-#: views/organisations/events/index.html.twig:93
-msgid "Invitation sent again to:"
-msgstr "Invitation envoyée à nouveau à :"
-
-#: views/organisations/events/index.html.twig:95
-msgid "Invitation cancelled:"
-msgstr "Invitation annulée :"
-
-#: views/organisations/events/index.html.twig:97
-msgid "Invitation link generated"
-msgstr "Lien d’invitation généré"
-
-#: views/organisations/events/index.html.twig:99
-msgid "Invitation link disabled"
-msgstr "Lien d’invitation désactivé"
-
-#: views/organisations/events/index.html.twig:119
-msgid "No administration action was recorded this month."
-msgstr "Aucune action d’administration n’a été enregistrée ce mois-ci."
+#: views/organisations/events/index.html.twig:24
+msgid "No administration actions in the past year."
+msgstr "Aucune action d’administration ces douze derniers mois."
 
 #: views/organisations/images/edit.html.twig:3
 msgid "Organisation logo"
