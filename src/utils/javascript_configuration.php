@@ -5,8 +5,6 @@ $translations = [
     'Back',
     'Copied',
     'Hide',
-    'Open the list',
-    ' (public)',
     'Show',
     'The post is too long.',
 ];

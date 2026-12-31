@@ -17,8 +17,11 @@
             method="post"
             action="{{ url('update link collections', { id: original_link.id }) }}"
             class="flow"
-            data-controller="autosave"
-            data-action="turbo:submit-start@document->autosave#clear"
+            data-controller="autosave selection"
+            data-action="
+                turbo:submit-start@document->autosave#clear
+                creatable:created->selection#refresh
+            "
         >
             {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
@@ -73,7 +76,12 @@
                 </div>
             </div>
 
-            <div class="text--center">
+            <div class="cols cols--center cols--gap-small">
+                <p class="col--extend text--secondary" role="status">
+                    {{ t('Selected collections:') }}
+                    <span data-selection-target="counter">{{ form.collection_ids | length + form.new_collection_names | length }}</span>
+                </p>
+
                 <button type="submit" class="button--primary button--big">
                     {% if form.mark_as_read %}
                         {{ t('Store the link and mark as read') }}

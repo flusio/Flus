@@ -1,0 +1,121 @@
+.picker {
+    background-color: var(--color-base);
+    border: 1px solid var(--color-grey-border);
+    border-radius: var(--border-radius);
+}
+
+.picker .picker__search {
+    width: 100%;
+
+    background-color: transparent;
+    border: none;
+    border-radius: var(--border-radius);
+}
+
+.picker__scroller {
+    border-top: 1px solid var(--color-grey-line);
+}
+
+/* Without any option, there is nothing to display below the search field
+ * until a name is typed. */
+.picker__scroller:not(:has(.picker__option, .picker__create:not([hidden]))) {
+    display: none;
+}
+
+/* The options are spaced with gaps, as the hidden ones must not leave a margin
+ * above the first visible one. */
+.picker__options,
+.picker__list {
+    display: flex;
+
+    flex-direction: column;
+    gap: var(--space-smaller);
+}
+
+.picker__options {
+    max-height: 17rem;
+}
+
+/* The height of the long lists is fixed so the elements below don't move while
+ * filtering. The short ones fit their content to not leave an empty space. */
+.picker__options--long {
+    height: 17rem;
+}
+
+.picker__group {
+    margin-top: var(--space-smaller);
+    padding-right: var(--space-small);
+    padding-left: var(--space-small);
+
+    color: var(--color-grey-text);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+}
+
+/* Keep the (visually hidden) checkbox anchored in its option, so it doesn't
+ * offset the scroll of the container when focused. */
+.picker__option {
+    position: relative;
+}
+
+.picker__option input[type="checkbox"] + label {
+    display: flex;
+    padding: var(--space-smaller) var(--space-small);
+
+    gap: var(--space-small);
+
+    font-weight: normal;
+
+    border-radius: var(--border-radius);
+
+    transition: background-color 0.2s ease-in-out;
+
+    cursor: pointer;
+}
+
+.picker__option input[type="checkbox"] + label:hover {
+    background-color: var(--color-grey-bg-hover);
+}
+
+.picker__option input[type="checkbox"]:checked + label {
+    font-weight: 600;
+
+    background-color: var(--color-accent-bg);
+}
+
+.picker__option input[type="checkbox"] + label::before {
+    margin-right: 0;
+}
+
+.picker__image {
+    width: 2rem;
+    height: 2rem;
+
+    flex-shrink: 0;
+
+    border-radius: var(--border-radius-small);
+
+    object-fit: cover;
+}
+
+.picker__name {
+    overflow: hidden;
+
+    min-width: 0;
+
+    flex: 1;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.picker__create {
+    display: flex;
+    width: 100%;
+
+    align-items: center;
+    gap: var(--space-small);
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}

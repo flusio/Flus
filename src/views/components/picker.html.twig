@@ -1,0 +1,187 @@
+{#
+ # A list of checkboxes with a field to filter it and, optionally, to create new
+ # options:
+ #
+ #     {{ include('components/picker.html.twig', {
+ #         id: 'collections',
+ #         label: t('Filter or create a collection…'),
+ #         input_name: 'collection_ids[]',
+ #         groups: [
+ #             { label: '', options: [{ value: '1', label: 'Reports', image: '…', checked: true }] },
+ #             { label: 'Archives', options: [{ value: '2', label: 'Studies', image: '…', badge: t('public') }] },
+ #         ],
+ #         new_option: {
+ #             input_name: 'new_collection_names[]',
+ #             values: form.new_collection_names,
+ #             image: '…',
+ #             badge: t('new'),
+ #             max_length: 100,
+ #         },
+ #         errors: [form.error('collection_ids'), form.error('new_collection_names')],
+ #     }) }}
+ #
+ # The checked options are listed first, outside of their group. A group with an
+ # empty label is displayed without title.
+ #
+ # An option to create is a checkbox like the others, valued with its label. The
+ # server creates it when the form is submitted, unless it has been unchecked.
+ # `new_option.values` are the options to create to render again after a
+ # validation error.
+ #
+ # The checked options can be counted anywhere in the form: declare the
+ # `selection` controller on it, with the `creatable:created->selection#refresh` action.
+ #}
+{% types {
+    id: 'string',
+    label: 'string',
+    input_name: 'string',
+    groups: 'array',
+    new_option?: 'array|null',
+    errors?: 'string[]',
+} %}
+
+{% set new_option = new_option ?? null %}
+{% set new_values = new_option.values ?? [] %}
+{% set errors = (errors ?? []) | filter(error => error != '') %}
+
+{% set number_options = new_values | length %}
+{% set number_checked = new_values | length %}
+{% for group in groups %}
+    {% set number_options = number_options + group.options | length %}
+    {% set number_checked = number_checked + group.options | filter(option => option.checked ?? false) | length %}
+{% endfor %}
+
+<div class="flow flow--small" data-controller="filter {{ new_option ? 'creatable' : '' }}">
+    {% if errors %}
+        <div id="{{ id }}-errors">
+            {% for error in errors %}
+                <p class="form-group__error">
+                    {{ t('Error:') }}
+                    {{ error }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="picker">
+        <input
+            type="search"
+            class="picker__search"
+            placeholder="{{ label }}"
+            aria-label="{{ label }}"
+            autocomplete="off"
+            {% if new_option %}
+                maxlength="{{ new_option.max_length }}"
+            {% endif %}
+            {% if errors %}
+                aria-errormessage="{{ id }}-errors"
+                aria-invalid="true"
+            {% endif %}
+            data-filter-target="search"
+            data-creatable-target="search"
+            data-action="
+                input->creatable#refresh
+                input->filter#filter
+                keydown.enter->filter#filter:prevent
+                keydown.enter->creatable#create
+                keydown.esc->filter#clear
+            "
+        >
+
+        {% embed 'components/scroller.html.twig' with {
+            previous_label: t('Display the previous options'),
+            next_label: t('Display the next options'),
+            class: 'picker__scroller',
+            strip_class: 'picker__options' ~ (number_options > 5 ? ' picker__options--long' : ''),
+            vertical: true,
+            actions: 'filter:filtered@document->scroller#refresh',
+        } %}
+            {% block strip %}
+                <div
+                    class="picker__list"
+                    data-filter-target="group"
+                    data-creatable-target="list"
+                    {{ number_checked == 0 ? 'hidden' : '' }}
+                >
+                    {% for value in new_values %}
+                        {{ include('components/_picker_option.html.twig', {
+                            id: id ~ '-new-' ~ loop.index,
+                            input_name: new_option.input_name,
+                            value: value,
+                            label: value,
+                            image: new_option.image,
+                            badge: new_option.badge,
+                            checked: true,
+                        }, with_context: false) }}
+                    {% endfor %}
+
+                    {% for group in groups %}
+                        {% for option in group.options | filter(option => option.checked ?? false) %}
+                            {{ include('components/_picker_option.html.twig', option | merge({
+                                id: id ~ '-' ~ option.value,
+                                input_name: input_name,
+                            }), with_context: false) }}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+
+                {% for group in groups %}
+                    {% set unchecked_options = group.options | filter(option => not (option.checked ?? false)) %}
+
+                    {% if unchecked_options %}
+                        <div
+                            class="picker__list"
+                            data-filter-target="group"
+                            {% if group.label != '' %}
+                                role="group"
+                                aria-labelledby="{{ id }}-group-{{ loop.index }}"
+                            {% endif %}
+                        >
+                            {% if group.label != '' %}
+                                <p id="{{ id }}-group-{{ loop.index }}" class="picker__group">
+                                    {{ group.label }}
+                                </p>
+                            {% endif %}
+
+                            {% for option in unchecked_options %}
+                                {{ include('components/_picker_option.html.twig', option | merge({
+                                    id: id ~ '-' ~ option.value,
+                                    input_name: input_name,
+                                }), with_context: false) }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if new_option %}
+                    <button
+                        type="button"
+                        class="button--ghost picker__create"
+                        data-creatable-target="createButton"
+                        data-action="creatable#create"
+                        hidden
+                    >
+                        {{ icon('plus') }}
+                        <span>
+                            {{ t('Create “%s”', ['<span data-creatable-target="createName"></span>']) | raw }}
+                        </span>
+                    </button>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+    </div>
+
+    {% if new_option %}
+        <template data-creatable-target="template">
+            {{ include('components/_picker_option.html.twig', {
+                id: id ~ '-new',
+                input_name: new_option.input_name,
+                value: '',
+                label: '',
+                image: new_option.image,
+                badge: new_option.badge,
+                checked: true,
+            }, with_context: false) }}
+        </template>
+    {% endif %}
+</div>

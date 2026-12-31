@@ -1,5 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
+import normalize from '../normalize.js';
+
 // Filter a list of items on the client side.
 //
 // The items are matched against a search field: each item declares in its
@@ -18,6 +20,9 @@ import { Controller } from '@hotwired/stimulus';
 // container marked with `role="group"`, which delimits the buttons to unpress
 // when one of them is selected.
 //
+// The `group` targets wrap the items displayed under a same title: a group is
+// hidden with its title when none of its items match.
+//
 // All the targets but `item` are optional, so a list can be filtered by a
 // search field only, by flags only, or by both.
 //
@@ -25,14 +30,14 @@ import { Controller } from '@hotwired/stimulus';
 // active. It is meant to be placed in front of the total number of items, which
 // the server renders.
 export default class extends Controller {
-    static targets = ['search', 'flag', 'item', 'empty', 'count'];
+    static targets = ['search', 'flag', 'item', 'group', 'empty', 'count'];
 
     connect () {
         this.filter();
     }
 
     filter () {
-        const query = this.hasSearchTarget ? this.normalize(this.searchTarget.value) : '';
+        const query = this.hasSearchTarget ? normalize(this.searchTarget.value) : '';
         const flags = this.flagTargets
             .map((flag) => this.flagValue(flag))
             .filter((flag) => flag);
@@ -44,6 +49,10 @@ export default class extends Controller {
             const matching = this.match(item, query, flags);
             item.hidden = !matching;
             return matching;
+        });
+
+        this.groupTargets.forEach((group) => {
+            group.hidden = !matchingItems.some((item) => group.contains(item));
         });
 
         if (this.hasEmptyTarget) {
@@ -59,6 +68,20 @@ export default class extends Controller {
         }
 
         this.dispatch('filtered');
+    }
+
+    // Empty the search field. The propagation is stopped so Escape doesn't
+    // also close the modal containing the list.
+    clear (event) {
+        if (this.searchTarget.value === '') {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        this.searchTarget.value = '';
+        this.searchTarget.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     // Select a toggle button and unselect the other buttons of its group.
@@ -95,7 +118,7 @@ export default class extends Controller {
     match (item, query, flags) {
         const searchableTerms = JSON.parse(item.dataset.search);
         const matchingQuery = searchableTerms.some((term) => {
-            return this.normalize(term).includes(query);
+            return normalize(term).includes(query);
         });
 
         if (!matchingQuery) {
@@ -104,18 +127,5 @@ export default class extends Controller {
 
         const itemFlags = (item.dataset.flags ?? '').split(' ');
         return flags.every((flag) => itemFlags.includes(flag));
-    }
-
-    // Return a comparable version of the value, so searching for "eco" matches
-    // a attribute titled "Écologie".
-    //
-    // The NFD normalization splits the accented characters into a base letter
-    // followed by a combining mark ("é" becomes "e" + U+0301). The Diacritic
-    // Unicode property matches these marks, which are then removed.
-    //
-    // The characters that have no canonical decomposition are left alone, so
-    // "ø" or "ß" still have to be typed as is.
-    normalize (value) {
-        return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
     }
 }

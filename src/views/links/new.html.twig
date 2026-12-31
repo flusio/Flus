@@ -14,7 +14,13 @@
 {% block body %}
     <h1 class="text--center">{{ t('New link') }}</h1>
 
-    <form method="post" action="{{ url('create link') }}" class="flow">
+    <form
+        method="post"
+        action="{{ url('create link') }}"
+        class="flow"
+        data-controller="selection"
+        data-action="creatable:created->selection#refresh"
+    >
         {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
         <div class="form-group">
@@ -54,6 +60,11 @@
             <legend>{{ t('Collections') }}</legend>
 
             {{ include('collections/_selector.html.twig') }}
+
+            <p class="text--secondary" role="status">
+                {{ t('Selected collections:') }}
+                <span data-selection-target="counter">{{ form.collection_ids | length + form.new_collection_names | length }}</span>
+            </p>
         </fieldset>
 
         <div>

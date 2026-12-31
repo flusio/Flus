@@ -1,0 +1,40 @@
+{# An option of the picker component (see components/picker.html.twig). #}
+{% types {
+    id: 'string',
+    input_name: 'string',
+    value: 'string',
+    label: 'string',
+    image: 'string',
+    badge?: 'string',
+    checked?: 'boolean',
+} %}
+
+{% set badge = badge ?? '' %}
+{% set checked = checked ?? false %}
+
+<div
+    class="picker__option"
+    data-filter-target="item"
+    data-creatable-target="option"
+    data-search="{{ [label] | json_encode }}"
+>
+    <input
+        type="checkbox"
+        id="{{ id }}"
+        name="{{ input_name }}"
+        value="{{ value }}"
+        data-selection-target="checkbox"
+        data-action="selection#refresh"
+        {{ checked ? 'checked' : '' }}
+    >
+
+    <label for="{{ id }}">
+        <img class="picker__image" alt="" src="{{ image }}">
+
+        <span class="picker__name" data-target="name">{{ label }}</span>
+
+        {% if badge %}
+            <span class="badge badge--accent badge--border">{{ badge }}</span>
+        {% endif %}
+    </label>
+</div>
