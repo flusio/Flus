@@ -209,6 +209,8 @@ class Http
             curl_setopt($curl_handle, CURLOPT_INTERFACE, $options['interface']);
         }
 
+        $body = '';
+
         if (isset($options['max_size'])) {
             $max_size = $options['max_size'];
             curl_setopt($curl_handle, CURLOPT_BUFFERSIZE, 16 * 1024);
@@ -219,6 +221,22 @@ class Http
                 fn($resource, $download_size, $downloaded, $upload_size, $uploaded): int => (
                     $downloaded > $max_size ? 1 : 0
                 )
+            );
+            // The progress function counts the compressed bytes, while this one
+            // receives the decompressed data: a small response can be huge
+            // once decompressed.
+            curl_setopt(
+                $curl_handle,
+                CURLOPT_WRITEFUNCTION,
+                function ($curl, string $chunk) use (&$body, $max_size): int {
+                    if (strlen($body) + strlen($chunk) > $max_size) {
+                        return 0;
+                    }
+
+                    $body .= $chunk;
+
+                    return strlen($chunk);
+                }
             );
         }
 
@@ -252,7 +270,6 @@ class Http
             }
         );
 
-        /** @var string|false */
         $data = curl_exec($curl_handle);
         $status = curl_getinfo($curl_handle, CURLINFO_RESPONSE_CODE);
 
@@ -265,6 +282,11 @@ class Http
         if ($data === false) {
             $error = curl_error($curl_handle);
             throw new HttpError($error);
+        }
+
+        if ($data === true) {
+            // The data has been handled by the CURLOPT_WRITEFUNCTION.
+            $data = $body;
         }
 
         return new Response($status, $data, $headers);

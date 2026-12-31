@@ -62,6 +62,39 @@ class HttpTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($parameters['baz'], $data['args']['baz']);
     }
 
+    public function testGetWithMaxSizeReturnsDecompressedData(): void
+    {
+        $http = new Http();
+        /** @var non-empty-string */
+        $url = $this->fake('url');
+        $data = str_repeat('a', 100 * 1024);
+        $this->mockHttpWithResponse(
+            $url,
+            "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n\r\n" . gzencode($data)
+        );
+
+        $response = $http->get($url, options: ['max_size' => 100 * 1024]);
+
+        $this->assertSame(200, $response->status);
+        $this->assertSame($data, $response->data);
+    }
+
+    public function testGetFailsIfDecompressedDataExceedsMaxSize(): void
+    {
+        $this->expectException(HttpError::class);
+
+        $http = new Http();
+        /** @var non-empty-string */
+        $url = $this->fake('url');
+        $data = str_repeat('a', 100 * 1024 + 1);
+        $this->mockHttpWithResponse(
+            $url,
+            "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n\r\n" . gzencode($data)
+        );
+
+        $http->get($url, options: ['max_size' => 100 * 1024]);
+    }
+
     public function testGetWithMixedParameters(): void
     {
         $http = new Http();
