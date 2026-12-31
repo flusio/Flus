@@ -29,8 +29,6 @@ class Router
         $router->addRoute('GET', '/support', 'Support#show', 'support');
         $router->addRoute('POST', '/support', 'Support#create', 'call support');
 
-        $router->addRoute('GET', '/showcases/:id', 'Showcases#show', 'showcase');
-
         $router->addRoute('GET', '/altcha', 'Altcha#show', 'altcha');
 
         // Invitations
