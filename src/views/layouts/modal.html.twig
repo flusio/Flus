@@ -1,8 +1,20 @@
+{# The content of the modal, loaded in the dialog (see layouts/_modal_dialog.html.twig).
+ #
+ # A template can set the `compact` variable to get a narrower modal, with the
+ # title on the same line as the close button. The `subtitle` block is displayed
+ # under the title.
+ #}
+{% set compact = compact ?? false %}
+
 <turbo-frame id="modal-content">
-    <div class="flow flow--large">
-        <h1 class="text--center" id="modal-title">
-            {% block title %}{% endblock %}
-        </h1>
+    <div class="flow {{ compact ? 'modal__content--compact' : 'flow--large' }}">
+        <div class="modal__heading">
+            <h1 class="{{ compact ? '' : 'text--center' }}" id="modal-title">
+                {% block title %}{% endblock %}
+            </h1>
+
+            {% block subtitle %}{% endblock %}
+        </div>
 
         <div>
             {% block body %}

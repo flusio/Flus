@@ -37,6 +37,11 @@ export default class extends Controller {
         const textarea = this.textareaTarget;
         textarea.style.overflowY = 'hidden';
         textarea.style.resize = 'none';
+
+        if (textarea.value !== '') {
+            this.expand();
+        }
+
         this.refresh();
 
         // An autofocused textarea would get the caret at the start of its
@@ -51,6 +56,17 @@ export default class extends Controller {
                 button.tabIndex = index === 0 ? 0 : -1;
             });
         }
+    }
+
+    // Expand a compact editor. It is never collapsed again: the elements below
+    // would move under the pointer while the user clicks on them.
+    expand () {
+        if (!this.element.classList.contains('text-editor--collapsed')) {
+            return;
+        }
+
+        this.element.classList.remove('text-editor--collapsed');
+        this.refresh();
     }
 
     // Resize the textarea to fit its content.

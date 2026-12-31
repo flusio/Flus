@@ -1,0 +1,5 @@
+/* The field to hide the link only matters for the public collections. It keeps its
+ * value while it isn't displayed. */
+form:not(:has([data-picker-flag="public"]:checked)) .storing__hide {
+    display: none;
+}

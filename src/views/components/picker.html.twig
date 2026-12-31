@@ -28,6 +28,9 @@
  # `new_option.values` are the options to create to render again after a
  # validation error.
  #
+ # The `flag` of an option is exposed on its checkbox as `data-picker-flag`, so
+ # the form can adapt to the kind of the checked options in CSS.
+ #
  # The checked options can be counted anywhere in the form: declare the
  # `selection` controller on it, with the `creatable:created->selection#refresh` action.
  #}

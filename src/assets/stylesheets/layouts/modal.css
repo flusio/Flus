@@ -62,6 +62,44 @@
     }
 }
 
+/* The compact modals are narrower, and their title is on the same line as the
+ * close button. */
+.modal__box:has(.modal__content--compact) {
+    position: relative;
+
+    max-width: var(--width-small);
+}
+
+@media (min-width: 800px) {
+    .modal__box:has(.modal__content--compact) {
+        border-radius: var(--border-radius);
+    }
+}
+
+.modal__box:has(.modal__content--compact) .modal__header {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+}
+
+.modal__content--compact .modal__heading {
+    padding-right: var(--space-large);
+}
+
+.modal__content--compact h1 {
+    font-size: var(--font-size-big);
+}
+
+.modal__subtitle {
+    display: flex;
+
+    gap: var(--space-smaller);
+
+    color: var(--color-grey-text);
+    white-space: nowrap;
+}
+
 body.modal-opened {
     overflow: hidden;
 }

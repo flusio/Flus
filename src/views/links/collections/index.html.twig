@@ -1,13 +1,18 @@
 {% extends 'layouts/modal.html.twig' %}
 
+{% set compact = true %}
+
 {% block title %}{{ t('Storing a link') }}{% endblock %}
 
-{% block body %}
-    <div class="flow flow--large">
-        <p class="text--center">
-            {{ link.title }}
-        </p>
+{% block subtitle %}
+    <p class="modal__subtitle">
+        <span class="text--ellipsis" title="{{ link.title }}">{{ link.title }}</span>
+        <span class="col--noshrink">· {{ link.host }}</span>
+    </p>
+{% endblock %}
 
+{% block body %}
+    <div class="flow">
         {% if form.contexts | length > 1 %}
             {{ include('links/collections/_context_selector.html.twig') }}
         {% endif %}
@@ -25,8 +30,8 @@
         >
             {{ include('alerts/_error.html.twig', { message: form.error('@base') }) }}
 
-            <fieldset aria-describedby="collections-desc">
-                <legend>{{ t('Collections') }}</legend>
+            <fieldset class="fieldset--plain">
+                <legend class="sr-only">{{ t('Collections') }}</legend>
 
                 {% set collections_by_others = form.collectionsByOthers %}
                 {% if collections_by_others %}
@@ -39,7 +44,9 @@
                 {{ include('collections/_selector.html.twig') }}
             </fieldset>
 
-            <div>
+            {# If the link is not hidden yet, the field is only displayed while a
+             # public collection is checked (see storing.css). #}
+            <div class="{{ form.is_hidden ? '' : 'storing__hide' }}">
                 <input
                     type="checkbox"
                     id="is-hidden"
@@ -52,7 +59,7 @@
                 </label>
             </div>
 
-            <div class="notepad">
+            <div class="notepad notepad--plain">
                 {% set notes = app.user.isOwningLink(link, 'user') ? link.notes : [] %}
                 {% if notes %}
                     <details class="notepad__notes">
@@ -72,6 +79,7 @@
                         id: 'storing-content',
                         name: 'content',
                         label: t('What do you retain from this content?'),
+                        compact: true,
                     }) }}
                 </div>
             </div>

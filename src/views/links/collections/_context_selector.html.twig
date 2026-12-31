@@ -5,13 +5,10 @@
  # would erase the draft of the note (see the autosave controller). #}
 {% set current_context = form.contexts | filter(context => context.owner.id === link.owner_id) | first %}
 
-<div class="cols cols--always cols--center cols--gap-small">
-    <span aria-hidden="true">
-        {{ t('Store in') }}
-    </span>
-
+<div>
     {% embed 'components/popup.html.twig' with {
         position: 'left',
+        opener_class: 'button',
     } %}
         {% block opener %}
             <span class="cols cols--always cols--center cols--gap-smaller">

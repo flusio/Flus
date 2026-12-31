@@ -6,10 +6,12 @@
     label: 'string',
     image: 'string',
     badge?: 'string',
+    flag?: 'string',
     checked?: 'boolean',
 } %}
 
 {% set badge = badge ?? '' %}
+{% set flag = flag ?? '' %}
 {% set checked = checked ?? false %}
 
 <div
@@ -25,6 +27,7 @@
         value="{{ value }}"
         data-selection-target="checkbox"
         data-action="selection#refresh"
+        {% if flag %}data-picker-flag="{{ flag }}"{% endif %}
         {{ checked ? 'checked' : '' }}
     >
 

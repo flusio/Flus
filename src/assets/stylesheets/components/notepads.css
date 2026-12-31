@@ -84,3 +84,23 @@
 .notepad turbo-frame {
     display: block;
 }
+
+.notepad--plain {
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+}
+
+.notepad--plain .notepad__form {
+    padding: 0;
+}
+
+.notepad--plain .notepad__form .text-editor {
+    --input-border-color: var(--color-grey-border);
+}
+
+.notepad--plain .notepad__notes + .notepad__form {
+    padding-top: var(--space-small);
+
+    border-top: none;
+}

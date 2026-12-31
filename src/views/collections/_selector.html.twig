@@ -8,6 +8,7 @@
             label: collection.name(),
             image: url_media('covers', collection.image_filename, 'collection-card.png'),
             badge: collection.is_public ? t('public') : '',
+            flag: collection.is_public ? 'public' : '',
             checked: form.isCollectionSelected(collection),
         }]) %}
     {% endfor %}

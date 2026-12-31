@@ -1,5 +1,6 @@
 {% set required = required ?? false %}
 {% set autofocus = autofocus ?? false %}
+{% set compact = compact ?? false %}
 {% set display_submit = display_submit ?? false %}
 {% set cancel_url = cancel_url ?? '' %}
 {% set cancel_turbo_frame = cancel_turbo_frame ?? '' %}
@@ -28,6 +29,7 @@
         describedby: id ~ '-caption',
         required: required,
         autofocus: autofocus,
+        compact: compact,
     }) }}
 
     <div class="notepad__footer">

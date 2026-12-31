@@ -1,5 +1,8 @@
 {# A textarea topped by a toolbar inserting Markdown syntax (see the
  # "text-editor" Stimulus controller).
+ #
+ # The `compact` variant is reduced to a single line, without its toolbar, until
+ # it gets the focus. It is expanded from the start if it has a content.
  #}
 {% types {
     form: '\\App\\forms\\BaseForm',
@@ -9,12 +12,14 @@
     describedby: 'string',
     required: 'boolean',
     autofocus: 'boolean',
+    compact: 'boolean',
 } %}
 
 {% set placeholder = placeholder ?? '' %}
 {% set describedby = describedby ?? '' %}
 {% set required = required ?? false %}
 {% set autofocus = autofocus ?? false %}
+{% set compact = compact ?? false %}
 
 {% set tools = [
     { format: 'heading', label: t('Heading'), icon: 'heading' },
@@ -27,8 +32,11 @@
 ] %}
 
 <div
-    class="text-editor"
+    class="text-editor {{ compact ? 'text-editor--compact text-editor--collapsed' : '' }}"
     data-controller="text-editor"
+    {% if compact %}
+        data-action="focusin->text-editor#expand"
+    {% endif %}
     data-text-editor-bold-placeholder-value="{{ t('bold text') }}"
     data-text-editor-italic-placeholder-value="{{ t('italic text') }}"
     data-text-editor-link-placeholder-value="{{ t('link text') }}"
@@ -62,6 +70,7 @@
     <textarea
         id="{{ id }}"
         name="{{ name }}"
+        {% if compact %}rows="1"{% endif %}
         {% if required %}required{% endif %}
         {% if autofocus %}autofocus{% endif %}
         {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}

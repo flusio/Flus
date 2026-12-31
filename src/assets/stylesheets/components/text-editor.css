@@ -45,6 +45,20 @@
     border-radius: var(--border-radius);
 }
 
+.text-editor--compact textarea {
+    min-height: 7rem;
+}
+
+.text-editor--collapsed textarea {
+    min-height: 0;
+}
+
 .text-editor textarea:focus {
     outline: none;
+}
+
+/* The help text is still announced, as it describes the textarea. */
+.text-editor--collapsed .text-editor__toolbar,
+.text-editor--collapsed + .notepad__footer {
+    display: none;
 }
