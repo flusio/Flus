@@ -18,7 +18,7 @@ class SentEmail
 {
     use Database\Recordable;
 
-    public const VALID_TYPES = ['invitation'];
+    public const VALID_TYPES = ['invitation', 'reset_password'];
 
     #[Database\Column]
     public int $id;

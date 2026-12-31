@@ -77,6 +77,9 @@ class Passwords extends BaseController
         $user->reset_token = $reset_token->token;
         $user->save();
 
+        $sent_email = new models\SentEmail($user, 'reset_password');
+        $sent_email->save();
+
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Users::class, 'sendResetPasswordEmail', $user->id);
 
