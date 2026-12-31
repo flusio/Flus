@@ -33,25 +33,6 @@
         </div>
     {% endif %}
 
-    {% embed 'components/popup.html.twig' with {
-        opener_class: 'button button--ghost button--icon',
-        tooltip: t('Date'),
-    } %}
-        {% block opener %}
-            {{ icon('clock') }}
-
-            <span class="sr-only">
-                {{ t('Date') }}
-            </span>
-        {% endblock %}
-
-        {% block items %}
-            {% import _self as item %}
-
-            {{ item.heading(t('Written on %s at %s.', [d(note.created_at, 'd MMMM y'), note.created_at | format_time])) }}
-        {% endblock %}
-    {% endembed %}
-
     {% if display_actions and can(app.user, 'update', note) %}
         <a
             class="button button--ghost button--icon"
@@ -85,6 +66,8 @@
 
                 {% block items %}
                     {% import _self as item %}
+
+                    {{ item.heading(t('Written on %s at %s.', [d(note.created_at, 'd MMMM y'), note.created_at | format_time])) }}
 
                     {{ item.clipboard(
                         value: note.content,
