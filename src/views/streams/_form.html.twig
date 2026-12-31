@@ -30,7 +30,7 @@
             value="{{ form.name }}"
             autofocus
             maxlength="{{ form.stream_name_max_length }}"
-            data-action="keyup->autosave#save"
+            data-action="input->autosave#save"
             {% if form.isInvalid('name') %}
                 aria-errormessage="name-error"
                 aria-invalid="true"
