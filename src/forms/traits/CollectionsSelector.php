@@ -9,6 +9,13 @@ use Minz\Form;
 use Minz\Validable;
 
 /**
+ * Add the selection of the collections of a link to a form.
+ *
+ * The form must be bound to the link. If the link belongs to a team, only the
+ * collections of this team can be selected or created. Otherwise, they are the
+ * collections that the user (given by the `user` option) can write in
+ * personally.
+ *
  * @author  Marien Fressinaud <dev@marienfressinaud.fr>
  * @license http://www.gnu.org/licenses/agpl-3.0.en.html AGPL
  */
@@ -37,6 +44,13 @@ trait CollectionsSelector
     public function collectionsValues(): array
     {
         return $this->memoize('collections_values', function (): array {
+            $owner = $this->model()->owner();
+
+            if ($owner instanceof models\TeamOwner) {
+                $collections = $owner->team()->collections();
+                return ['' => utils\Sorter::localeSort($collections, 'name')];
+            }
+
             $user = $this->optionAs('user', models\User::class);
 
             $collection_values = [];
@@ -134,10 +148,16 @@ trait CollectionsSelector
     public function newCollections(): array
     {
         $user = $this->optionAs('user', models\User::class);
+        $owner = $this->model()->owner();
 
         $collections = [];
         foreach ($this->new_collection_names as $name) {
-            $collection = $user->initCollection();
+            if ($owner instanceof models\TeamOwner) {
+                $collection = $owner->team()->initCollection(by: $user);
+            } else {
+                $collection = $user->initCollection();
+            }
+
             $collection->name = $name;
 
             $collections[] = $collection;
@@ -147,10 +167,19 @@ trait CollectionsSelector
     }
 
     /**
+     * Return the collections in which other people added the link, if the user
+     * can write in them.
+     *
+     * The list is empty for a team, as its members share the same links.
+     *
      * @return models\Collection[]
      */
     public function collectionsByOthers(): array
     {
+        if ($this->model()->owner() instanceof models\TeamOwner) {
+            return [];
+        }
+
         $user = $this->optionAs('user', models\User::class);
 
         $collections_by_others = models\Collection::listWritableContainingNotOwnedLinkWithUrl(

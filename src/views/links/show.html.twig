@@ -226,7 +226,7 @@
                     <button
                         data-controller="modal-opener"
                         data-action="modal-opener#fetch"
-                        data-modal-opener-selector-value="{{ url('link collections', { id: link.id }) }}"
+                        data-modal-opener-selector-value="{{ url('link collections', { id: link.id, owner_id: link.owner_id }) }}"
                         aria-haspopup="dialog"
                         aria-controls="modal"
                     >

@@ -1,0 +1,42 @@
+{# The selector of the context in which the link is stored: the personal space
+ # of the current user, or one of their organisations.
+ #
+ # The choices are links reloading the modal, and not a form: submitting one
+ # would erase the draft of the note (see the autosave controller). #}
+{% set current_context = form.contexts | filter(context => context.owner.id === link.owner_id) | first %}
+
+<div class="cols cols--always cols--center cols--gap-small">
+    <span aria-hidden="true">
+        {{ t('Store in') }}
+    </span>
+
+    {% embed 'components/popup.html.twig' with {
+        position: 'left',
+    } %}
+        {% block opener %}
+            <span class="cols cols--always cols--center cols--gap-smaller">
+                <span class="sr-only">{{ t('Store in') }}</span>
+                {{ include('links/collections/_context.html.twig', { context: current_context }) }}
+                {{ icon('angle-down') }}
+            </span>
+        {% endblock %}
+
+        {% block items %}
+            {% for context in form.contexts %}
+                <a
+                    class="popup__item popup__item--context"
+                    role="menuitem"
+                    href="{{ url('link collections', {
+                        id: original_link.id,
+                        owner_id: context.owner.id,
+                        mark_as_read: form.mark_as_read,
+                        source: form.source,
+                    }) }}"
+                    {{ context.owner.id === link.owner_id ? 'aria-current="true"' : '' }}
+                >
+                    {{ include('links/collections/_context.html.twig', { context: context }) }}
+                </a>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+</div>

@@ -144,16 +144,3 @@
 
     cursor: pointer;
 }
-
-/* An entry of the account menu to switch to the personal space or to an
- * organisation, made of an image and a name. */
-.popup__item.header__context {
-    display: flex;
-
-    align-items: center;
-    gap: var(--space-smaller);
-}
-
-.popup__item.header__context[aria-current="true"] {
-    font-weight: 600;
-}

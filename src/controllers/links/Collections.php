@@ -7,6 +7,7 @@ use App\controllers\BaseController;
 use App\forms;
 use App\models;
 use App\utils;
+use Minz\Database;
 use Minz\Request;
 use Minz\Response;
 
@@ -22,6 +23,9 @@ class Collections extends BaseController
      * Show the page to update the link collections
      *
      * @request_param string id
+     * @request_param string owner_id
+     *     The owner for which the link is stored. It is the current user by
+     *     default, or if they cannot act on behalf of the given owner.
      * @request_param boolean mark_as_read
      * @request_param string source
      *
@@ -42,36 +46,31 @@ class Collections extends BaseController
 
         auth\Access::require($user, 'view', $link);
 
-        // Make sure that if the user has already saved the link's URL, we work
-        // with this one instead of a link potentially owned by another user.
-        // In particular, this allows to be sure that the collections are
-        // correctly selected.
-        $existing_link = $user->correspondingOwnedLink($link);
-        if ($existing_link) {
-            $link = $existing_link;
-        }
+        $owner_id = $request->parameters->getString('owner_id', '');
+        $owner = $user->owners()[$owner_id] ?? $user->owner();
 
-        // For now, this page only allows to store a link in the personal
-        // collections of a user.
-        if ($user->isOwningLink($link, 'user')) {
-            $collection_ids = array_column($link->collectionsFor($user), 'id');
-        } else {
-            $collection_ids = [];
-        }
+        // The page is about the link of the owner, which may differ from the
+        // requested one. If the owner doesn't have it yet, the copy is only
+        // used to render the page: it must not be saved.
+        $owner_link = models\Link::findOrCopy($link, $owner, by: $user);
 
         $mark_as_read = $request->parameters->getBoolean('mark_as_read');
         $source = $request->parameters->getString('source', '');
 
-        $form = new forms\links\EditLinkCollections([
-            'collection_ids' => $collection_ids,
-            'mark_as_read' => $mark_as_read,
-            'source' => $source,
-        ], $link, [
-            'user' => $user,
-        ]);
+        $form = new forms\links\EditLinkCollections(
+            default_values: [
+                'mark_as_read' => $mark_as_read,
+                'source' => $source,
+            ],
+            model: $owner_link,
+            options: [
+                'user' => $user,
+            ],
+        );
 
         return Response::ok('links/collections/index.html.twig', [
-            'link' => $link,
+            'original_link' => $link,
+            'link' => $owner_link,
             'form' => $form,
         ]);
     }
@@ -80,6 +79,8 @@ class Collections extends BaseController
      * Update the link collections list
      *
      * @request_param string id
+     * @request_param string owner_id
+     *     The owner for which the link is stored (default is the current user).
      * @request_param string[] collection_ids
      * @request_param string[] new_collection_names
      * @request_param boolean is_hidden
@@ -110,54 +111,60 @@ class Collections extends BaseController
 
         $from = utils\RequestHelper::from($request);
 
-        $link_is_new = false;
+        $owner_id = $request->parameters->getString('owner_id', '');
+        $owner = $user->owners()[$owner_id] ?? $user->owner();
 
-        // Only the links of the personal owner of the user are changed: the
-        // other ones are copied, even if the user can update them (i.e. the
-        // links of their teams). Otherwise, the collections of the teams
-        // would be replaced by personal ones.
-        if (!$user->isOwningLink($link, 'user')) {
-            $link = $user->obtainLink($link);
-            // The origin is only set on links that the user doesn't own yet:
-            // if they already have a copy of the link, it keeps its origin.
-            $link_is_new = !$link->isPersisted();
-        }
+        // Only the link of the owner is changed. The requested one is left
+        // untouched if it belongs to someone else.
+        $owner_link = models\Link::findOrCopy($link, $owner, by: $user);
 
-        $form = new forms\links\EditLinkCollections(model: $link, options: [
+        $form = new forms\links\EditLinkCollections(model: $owner_link, options: [
             'user' => $user,
         ]);
         $form->handleRequest($request);
 
         if (!$form->validate()) {
             return Response::badRequest('links/collections/index.html.twig', [
-                'link' => $link,
+                'original_link' => $link,
+                'link' => $owner_link,
                 'form' => $form,
             ]);
         }
 
-        $link = $form->model();
+        $owner_link = $form->model();
 
-        if ($link_is_new) {
-            $form->setLinkOrigin($link);
+        // If the owner already has the link, it keeps its origin.
+        if (!$owner_link->isPersisted()) {
+            $form->setLinkOrigin($owner_link);
         }
 
-        $link->save();
+        $database = Database::get();
+        $database->beginTransaction();
 
-        $link_collections = $form->selectedCollections();
-        foreach ($form->newCollections() as $collection) {
-            $collection->save();
-            $link_collections[] = $collection;
-        }
+        try {
+            $owner_link->save();
 
-        $link->setCollections($link_collections, by: $user);
+            $link_collections = $form->selectedCollections();
+            foreach ($form->newCollections() as $collection) {
+                $collection->save();
+                $link_collections[] = $collection;
+            }
 
-        $note = $form->note();
-        if ($note) {
-            $link->addNote($note);
-        }
+            $owner_link->setCollections($link_collections, by: $user);
 
-        if ($form->mark_as_read) {
-            $user->markAsRead($link);
+            $note = $form->note();
+            if ($note) {
+                $owner_link->addNote($note);
+            }
+
+            if ($form->mark_as_read) {
+                $user->markAsRead($owner_link);
+            }
+
+            $database->commit();
+        } catch (\Throwable $exception) {
+            $database->rollBack();
+            throw $exception;
         }
 
         return Response::found($from);

@@ -70,11 +70,13 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $link_not_owned = LinkFactory::create([
             'owner_id' => $other_user->owner()->id,
             'url' => $url,
+            'title' => 'The link of the other user',
             'is_hidden' => false,
         ]);
         $link_owned = LinkFactory::create([
             'owner_id' => $user->owner()->id,
             'url' => $url,
+            'title' => 'The link of the user',
         ]);
         $collection_not_owned = CollectionFactory::create([
             'owner_id' => $other_user->owner()->id,
@@ -90,8 +92,8 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
 
         $this->assertResponseCode($response, 200);
         $this->assertResponseTemplateName($response, 'links/collections/index.html.twig');
-        $this->assertResponseContains($response, $link_owned->id);
-        $this->assertResponseNotContains($response, $link_not_owned->id);
+        $this->assertResponseContains($response, 'The link of the user');
+        $this->assertResponseNotContains($response, 'The link of the other user');
     }
 
     public function testIndexRendersIfUrlAddedByAnotherUserInCollectionOwned(): void
@@ -229,6 +231,89 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseNotContains($response, $collection->id);
     }
 
+    public function testIndexRendersCollectionsOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'name' => 'Personal reports',
+        ]);
+        CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'name' => 'Team reports',
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}/collections", [
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Acme Corp');
+        $this->assertResponseContains($response, 'Team reports');
+        $this->assertResponseNotContains($response, 'Personal reports');
+        // The link is not copied to the organisation until the form is submitted
+        $this->assertSame(1, models\Link::count());
+    }
+
+    public function testIndexRendersPersonalCollectionsIfOwnerIsUnknown(): void
+    {
+        $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'name' => 'Personal reports',
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}/collections", [
+            'owner_id' => 'not-an-id',
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Personal reports');
+    }
+
+    public function testIndexRendersPersonalCollectionsIfUserIsNotMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+            'name' => 'Personal reports',
+        ]);
+        CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+            'name' => 'Team reports',
+        ]);
+
+        $response = $this->appRun('GET', "/links/{$link->id}/collections", [
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $this->assertResponseCode($response, 200);
+        $this->assertResponseContains($response, 'Personal reports');
+        $this->assertResponseNotContains($response, 'Team reports');
+        $this->assertResponseNotContains($response, 'Acme Corp');
+    }
+
     public function testIndexRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -283,6 +368,26 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame($user->id, $collection_2->linkAddedBy($link)?->id);
         $link = $link->reload();
         $this->assertSame($is_hidden, $link->is_hidden);
+    }
+
+    public function testUpdateRemovesLinkFromCollectionsIfNoneIsSelected(): void
+    {
+        $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $collection->addLinks([$link], by: $user);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            // Browsers don't send collection_ids when nothing is selected
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}/collections");
+        $this->assertFalse($collection->hasLink($link));
     }
 
     public function testUpdateDoesNotRemoveFromJournal(): void
@@ -602,6 +707,80 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue($collection->hasLink($link));
     }
 
+    public function testUpdateCanStoreLinkInOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        $personal_collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $team_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $personal_collection->addLinks([$link], by: $user);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => $team_owner->id,
+            'collection_ids' => [$team_collection->id],
+            'content' => 'To discuss with the team.',
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}/collections");
+        $team_link = models\Link::findBy([
+            'owner_id' => $team_owner->id,
+        ]);
+        $this->assertNotNull($team_link);
+        $this->assertSame($user->id, $team_link->user_id);
+        $this->assertSame($link->url, $team_link->url);
+        $this->assertTrue($team_collection->hasLink($team_link));
+        $notes = $team_link->notes();
+        $this->assertSame(1, count($notes));
+        $this->assertSame('To discuss with the team.', $notes[0]->content);
+        $this->assertSame($user->id, $notes[0]->user_id);
+        // The personal link is left untouched
+        $this->assertTrue($personal_collection->hasLink($link));
+        $this->assertFalse($team_collection->hasLink($link));
+        $this->assertSame(0, count($link->notes()));
+    }
+
+    public function testUpdateCanCreateCollectionsInOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $team_owner->id,
+            'url' => 'https://example.org/report',
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => $team_owner->id,
+            'new_collection_names' => ['Team reports'],
+        ]);
+
+        $this->assertResponseCode($response, 302, "/links/{$link->id}/collections");
+        $collection = models\Collection::findBy([
+            'name' => 'Team reports',
+        ]);
+        $this->assertNotNull($collection);
+        $this->assertSame($team_owner->id, $collection->owner_id);
+        $this->assertSame($user->id, $collection->user_id);
+        $this->assertTrue($collection->hasLink($link));
+    }
+
     public function testUpdateRedirectsIfNotConnected(): void
     {
         $user = UserFactory::create();
@@ -650,6 +829,54 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 403);
         $this->assertTrue($collection_1->hasLink($link));
         $this->assertFalse($collection_2->hasLink($link));
+    }
+
+    public function testUpdateFailsIfOwnerIsUnknown(): void
+    {
+        $user = $this->login();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => 'not-an-id',
+            'content' => 'To discuss with the team.',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'This organisation doesn’t exist or you’re not a member of it.');
+        $this->assertSame(1, models\Link::count());
+        $this->assertSame(0, models\Note::count());
+    }
+
+    public function testUpdateFailsIfUserIsNotMemberOfOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        $team_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => $team_owner->id,
+            'collection_ids' => [$team_collection->id],
+            'content' => 'To discuss with the team.',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'This organisation doesn’t exist or you’re not a member of it.');
+        $this->assertSame(1, models\Link::count());
+        $this->assertSame(0, models\Note::count());
     }
 
     public function testUpdateFailsIfCollectionIdsContainsNotOwnedId(): void
@@ -718,6 +945,62 @@ class CollectionsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 400);
         $this->assertResponseContains($response, 'One of the associated collection doesn’t exist.');
         $this->assertFalse($collection->hasLink($link));
+    }
+
+    public function testUpdateFailsIfCollectionIsPersonalInOrganisation(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        $personal_collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => $team_owner->id,
+            'collection_ids' => [$personal_collection->id],
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'One of the associated collection doesn’t exist.');
+        $this->assertSame(1, models\Link::count());
+        $this->assertFalse($personal_collection->hasLink($link));
+    }
+
+    public function testUpdateFailsIfCollectionBelongsToOrganisationInPersonalContext(): void
+    {
+        $user = $this->login();
+        $organisation = OrganisationFactory::create([
+            'name' => 'Acme Corp',
+        ]);
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'owner_id' => $user->owner()->id,
+            'url' => 'https://example.org/report',
+        ]);
+        $team_collection = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+
+        $response = $this->appRun('POST', "/links/{$link->id}/collections", [
+            'csrf_token' => $this->csrfToken(forms\links\EditLinkCollections::class),
+            'owner_id' => $user->owner()->id,
+            'collection_ids' => [$team_collection->id],
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'One of the associated collection doesn’t exist.');
+        $this->assertSame(1, models\Link::count());
+        $this->assertFalse($team_collection->hasLink($link));
     }
 
     public function testUpdateFailsIfNewCollectionNameIsInvalid(): void

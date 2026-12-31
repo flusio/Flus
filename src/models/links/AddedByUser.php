@@ -76,6 +76,26 @@ trait AddedByUser
     }
 
     /**
+     * Return the link of the given owner with the same URL as the given link.
+     *
+     * If the owner doesn't have this link yet, it is copied as added by the
+     * given user. The copy is not saved in database.
+     */
+    public static function findOrCopy(self $link, Owner $owner, User $by): self
+    {
+        if ($link->owner_id === $owner->id) {
+            return $link;
+        }
+
+        $owned_link = self::findBy([
+            'owner_id' => $owner->id,
+            'url_hash' => $link->url_hash,
+        ]);
+
+        return $owned_link ?? self::copy($link, $owner, $by);
+    }
+
+    /**
      * Return the user who added the link, if any.
      */
     public function user(): ?User
@@ -344,11 +364,15 @@ trait AddedByUser
         return self::fromDatabaseRows($statement->fetchAll());
     }
 
+    /**
+     * Return the number of collections containing the link, among those of the
+     * user and of their teams.
+     */
     public function numberCollectionsForUser(User $user): int
     {
         return $this->memoize(['number_collections', $user], function () use ($user): int {
-            $numbers = self::countCollectionsForUserByLinks($user, [$this]);
-            return $numbers[$this->url_hash] ?? 0;
+            $numbers = self::countCollectionsByOwners([$this], $user->owners());
+            return array_sum($numbers[$this->url_hash] ?? []);
         });
     }
 
@@ -363,24 +387,33 @@ trait AddedByUser
     }
 
     /**
-     * Return the numbers of collections of the given user containing the given
-     * links, indexed by the URL hashes of these links.
+     * Return the numbers of collections containing the given links, for each of
+     * the given owners.
      *
-     * The links without any collection are absent from the returned array.
+     * They are indexed by the URL hashes of the links, then by the ids of the
+     * owners.
+     *
+     * The links and the owners without any collection are absent from the
+     * returned array.
      *
      * @param self[] $links
+     * @param Owner[] $owners
      * @param positive-int $chunk_size
      *
-     * @return array<string, int>
+     * @return array<string, array<string, int>>
      */
-    public static function countCollectionsForUserByLinks(
-        User $user,
+    public static function countCollectionsByOwners(
         array $links,
+        array $owners,
         int $chunk_size = 1000,
     ): array {
         $url_hashes = array_column($links, 'url_hash');
         $url_hashes = array_unique($url_hashes);
         $url_hashes = array_values($url_hashes);
+
+        $owner_ids = array_column($owners, 'id');
+        $owner_ids_as_question_marks = array_fill(0, count($owner_ids), '?');
+        $owner_ids_where_statement = implode(', ', $owner_ids_as_question_marks);
 
         $numbers = [];
 
@@ -388,30 +421,29 @@ trait AddedByUser
             $hashes_as_question_marks = array_fill(0, count($chunk_url_hashes), '?');
             $hashes_where_statement = implode(', ', $hashes_as_question_marks);
 
-            $parameters = $chunk_url_hashes;
-            $parameters[] = $user->owner()->id;
-
             $sql = <<<SQL
-                SELECT l.url_hash, COUNT(*) AS number_collections
+                SELECT l.url_hash, l.owner_id, COUNT(*) AS number_collections
                 FROM collections c, links_to_collections lc, links l
 
                 WHERE l.url_hash IN ({$hashes_where_statement})
-                AND l.owner_id = ?
+                AND l.owner_id IN ({$owner_ids_where_statement})
 
                 AND lc.link_id = l.id
                 AND lc.collection_id = c.id
 
                 AND c.type = 'collection'
 
-                GROUP BY l.url_hash
+                GROUP BY l.url_hash, l.owner_id
             SQL;
 
             $database = Database::get();
             $statement = $database->prepare($sql);
-            $statement->execute($parameters);
+            $statement->execute(array_merge($chunk_url_hashes, $owner_ids));
 
             foreach ($statement->fetchAll() as $row) {
-                $numbers[strval($row['url_hash'])] = intval($row['number_collections']);
+                $url_hash = strval($row['url_hash']);
+                $owner_id = strval($row['owner_id']);
+                $numbers[$url_hash][$owner_id] = intval($row['number_collections']);
             }
         }
 

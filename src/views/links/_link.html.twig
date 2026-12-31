@@ -20,6 +20,10 @@
  # discovers the link (e.g. a source in a stream). #}
 {% set source_id = source_id ?? '' %}
 
+{# The id of the owner preselected when storing the link. It is the owner of the
+ # page displaying the link, which may differ from the owner of the link. #}
+{% set owner_id = owner_id ?? '' %}
+
 {% set tag_filter_mode = tag_filter_mode ?? 'profile filter' %}
 
 {% set can_update_link = can(app.user, 'update', link) %}
@@ -378,6 +382,7 @@
                 {{ include('links/_collections_button.html.twig', {
                     link: link,
                     source_id: source_id,
+                    owner_id: owner_id,
                     mark_as_read: storing_must_mark_as_read,
                 }) }}
             {% endif %}

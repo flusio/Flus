@@ -132,7 +132,7 @@
                 {{ item.heading(app.user.username) }}
             {% else %}
                 <a
-                    class="popup__item header__context"
+                    class="popup__item popup__item--context"
                     role="menuitem"
                     href="{{ url('profile', { id: app.user.id }) }}"
                     {{ not organisation ? 'aria-current="true"' : '' }}
@@ -143,7 +143,7 @@
 
                 {% for user_organisation in app.user.organisations %}
                     <a
-                        class="popup__item header__context"
+                        class="popup__item popup__item--context"
                         role="menuitem"
                         href="{{ url('organisation', { id: user_organisation.id }) }}"
                         {{ organisation and organisation.id === user_organisation.id ? 'aria-current="true"' : '' }}

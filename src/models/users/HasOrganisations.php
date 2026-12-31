@@ -3,6 +3,7 @@
 namespace App\models\users;
 
 use App\models\Organisation;
+use App\models\Team;
 use App\utils;
 
 /**
@@ -26,6 +27,23 @@ trait HasOrganisations
             $organisations = Organisation::listByMember($this);
 
             return utils\Sorter::localeSort($organisations, 'name');
+        });
+    }
+
+    /**
+     * Return the teams the user is a member of, sorted by the names of their
+     * organisations.
+     *
+     * @see Team::listByMember
+     *
+     * @return Team[]
+     */
+    public function teams(): array
+    {
+        return $this->memoize('teams', function (): array {
+            $teams = Team::listByMember($this);
+
+            return utils\Sorter::localeSort($teams, fn(Team $team): string => $team->organisation()->name);
         });
     }
 
@@ -57,6 +75,7 @@ trait HasOrganisations
         }
 
         $this->unmemoize('organisations');
+        $this->unmemoize('teams');
         $this->unmemoize('dependent_organisations');
         $this->unmemoize('owners');
     }

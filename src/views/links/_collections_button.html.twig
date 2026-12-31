@@ -1,18 +1,24 @@
 {# The button opening the modal to store a link in the collections of the
- # current user. It displays the number of collections in which the link
- # already is. It expects a connected user.
+ # current user or of their organisations. It displays the total number of
+ # collections in which the link already is. It expects a connected user.
  #
- # `source_id` is the id of the collection from which the link is displayed, so
- # the modal can set the origin of the stored link. `mark_as_read` tells the
- # modal to mark the link as read once it is stored. #}
+ # - `source_id` is the id of the collection from which the link is displayed,
+ #   so the modal can set the origin of the stored link.
+ # - `mark_as_read` tells the modal to mark the link as read once it is stored.
+ # - `owner_id` is the id of the owner preselected in the modal.
+ #}
 {% set source_id = source_id ?? '' %}
 {% set mark_as_read = mark_as_read ?? false %}
+{% set owner_id = owner_id ?? '' %}
 
 {% set number_collections = link.numberCollectionsForUser(app.user) %}
 
 {% set params = { id: link.id, mark_as_read: mark_as_read } %}
 {% if source_id %}
     {% set params = params | merge({ source: source_id }) %}
+{% endif %}
+{% if owner_id %}
+    {% set params = params | merge({ owner_id: owner_id }) %}
 {% endif %}
 
 <button

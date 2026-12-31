@@ -8,6 +8,19 @@
     padding: var(--space-small) var(--space-smaller);
 }
 
+/* A choice between the personal space and the organisations, made of an image
+ * and a name. */
+.popup__item--context {
+    display: flex;
+
+    align-items: center;
+    gap: var(--space-smaller);
+}
+
+.popup__item--context[aria-current="true"] {
+    font-weight: 600;
+}
+
 @media (max-width: 799px) {
     .popup__container {
         position: fixed;

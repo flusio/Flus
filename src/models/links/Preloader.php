@@ -241,7 +241,8 @@ class Preloader
     }
 
     /**
-     * Preload the number of collections of the given user containing the links.
+     * Preload the number of collections of the given user and of their teams
+     * containing the links.
      */
     public function numberCollectionsFor(?User $user): self
     {
@@ -249,10 +250,10 @@ class Preloader
             return $this;
         }
 
-        $numbers_by_url_hashes = Link::countCollectionsForUserByLinks($user, $this->links);
+        $numbers_by_url_hashes = Link::countCollectionsByOwners($this->links, $user->owners());
 
         foreach ($this->links as $link) {
-            $number = $numbers_by_url_hashes[$link->url_hash] ?? 0;
+            $number = array_sum($numbers_by_url_hashes[$link->url_hash] ?? []);
             $link->preloadNumberCollectionsForUser($user, $number);
         }
 

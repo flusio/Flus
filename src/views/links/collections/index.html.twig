@@ -8,10 +8,14 @@
             {{ link.title }}
         </p>
 
+        {% if form.contexts | length > 1 %}
+            {{ include('links/collections/_context_selector.html.twig') }}
+        {% endif %}
+
         <form
             data-turbo-preserve-scroll
             method="post"
-            action="{{ url('update link collections', { id: link.id }) }}"
+            action="{{ url('update link collections', { id: original_link.id }) }}"
             class="flow"
             data-controller="autosave"
             data-action="turbo:submit-start@document->autosave#clear"
@@ -80,6 +84,7 @@
             </div>
 
             <input type="hidden" name="csrf_token" value="{{ csrf_token(form) }}">
+            <input type="hidden" name="owner_id" value="{{ link.owner_id }}">
             <input type="hidden" name="mark_as_read" value="{{ form.mark_as_read }}">
             <input type="hidden" name="source" value="{{ form.source }}">
         </form>

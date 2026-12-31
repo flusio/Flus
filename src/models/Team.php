@@ -137,4 +137,28 @@ class Team
     {
         return $this->membership($user) !== null;
     }
+
+    /**
+     * Return the teams the given user is a member of.
+     *
+     * @return self[]
+     */
+    public static function listByMember(User $user): array
+    {
+        $sql = <<<SQL
+            SELECT t.*
+            FROM teams t, team_memberships tm
+
+            WHERE tm.team_id = t.id
+            AND tm.user_id = :user_id
+        SQL;
+
+        $database = Database::get();
+        $statement = $database->prepare($sql);
+        $statement->execute([
+            ':user_id' => $user->id,
+        ]);
+
+        return self::fromDatabaseRows($statement->fetchAll());
+    }
 }

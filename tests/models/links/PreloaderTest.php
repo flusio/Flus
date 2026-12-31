@@ -6,6 +6,7 @@ use App\models;
 use tests\factories\CollectionFactory;
 use tests\factories\FeedFactory;
 use tests\factories\LinkFactory;
+use tests\factories\OrganisationFactory;
 use tests\factories\UserFactory;
 
 /**
@@ -223,6 +224,51 @@ class PreloaderTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(2, $link_in_two_collections->numberCollectionsForUser($user));
         $this->assertSame(1, $link_in_one_collection->numberCollectionsForUser($user));
         $this->assertSame(0, $link_in_no_collection->numberCollectionsForUser($user));
+    }
+
+    public function testNumberCollectionsForAddsUpTheCollectionsOfOrganisations(): void
+    {
+        $url = 'https://example.org/report';
+        $user = UserFactory::create();
+        $member = UserFactory::create();
+        $organisation = OrganisationFactory::create();
+        $organisation->addMember($user, 'member', 'support');
+        $team_owner = $organisation->defaultTeam()->owner();
+        $other_organisation = OrganisationFactory::create();
+        $other_organisation->addMember($member, 'member', 'support');
+        $other_team_owner = $other_organisation->defaultTeam()->owner();
+        $link = LinkFactory::create([
+            'url' => $url,
+            'owner_id' => $user->owner()->id,
+        ]);
+        $team_link = LinkFactory::create([
+            'url' => $url,
+            'owner_id' => $team_owner->id,
+        ]);
+        $other_team_link = LinkFactory::create([
+            'url' => $url,
+            'owner_id' => $other_team_owner->id,
+        ]);
+        $collection = CollectionFactory::create([
+            'owner_id' => $user->owner()->id,
+        ]);
+        $team_collection_1 = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $team_collection_2 = CollectionFactory::create([
+            'owner_id' => $team_owner->id,
+        ]);
+        $other_team_collection = CollectionFactory::create([
+            'owner_id' => $other_team_owner->id,
+        ]);
+        $link->addCollection($collection, by: $user);
+        $team_link->addCollections([$team_collection_1, $team_collection_2], by: $user);
+        // The user is not a member of this organisation
+        $other_team_link->addCollection($other_team_collection, by: $member);
+
+        Preloader::for([$link])->numberCollectionsFor($user);
+
+        $this->assertSame(3, $link->numberCollectionsForUser($user));
     }
 
     public function testNumberCollectionsForIgnoresTheCollectionsOfOtherUsers(): void
