@@ -22,18 +22,24 @@
 .group__title {
     overflow: hidden;
 
-    font-size: var(--font-size-big);
+    padding: var(--space-smaller) var(--space-small);
+
+    color: var(--color-grey-base);
+    font-size: var(--font-size-normal);
     text-overflow: ellipsis;
+
+    background-color: var(--color-grey-text-contrast);
+    border-radius: var(--border-radius);
 }
 
 .group__separator {
-    height: 2px;
+    height: 1px;
     margin-right: var(--space-medium);
     margin-left: var(--space-medium);
 
     flex: 1;
 
-    background-color: var(--color-accent-line);
+    background-color: var(--color-grey-line);
     border: none;
 }
 
