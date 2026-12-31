@@ -15,13 +15,7 @@
                     <section class="group flow">
                         <header class="group__header">
                             <h2 class="group__title">
-                                {{ d(date_group.date, 'd MMMM') }}
-
-                                {% if date_group.isToday %}
-                                    <small class="text--secondary">· {{ t('today') }}</small>
-                                {% elseif date_group.isYesterday %}
-                                    <small class="text--secondary">· {{ t('yesterday') }}</small>
-                                {% endif %}
+                                <time datetime="{{ date_group.date.format('Y-m-d') }}">{{ date_group.date | format_day }}</time>
                             </h2>
 
                             <div class="group__separator"></div>

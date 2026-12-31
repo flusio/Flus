@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Flus\n"
-"POT-Creation-Date: 2026-12-31 09:41+0100\n"
-"PO-Revision-Date: 2026-12-31 09:41+0100\n"
+"POT-Creation-Date: 2026-12-31 10:39+0100\n"
+"PO-Revision-Date: 2026-12-31 10:39+0100\n"
 "Last-Translator: Marien Fressinaud <dev@marienfressinaud.fr>\n"
 "Language-Team: \n"
 "Language: fr_FR\n"
@@ -757,35 +757,45 @@ msgstr[1] "il y a %d minutes"
 msgid "just now"
 msgstr "à l’instant"
 
-#: twig/FormattersExtension.php:127
+#: twig/FormattersExtension.php:132
+#, php-format
+msgid "Today, %s"
+msgstr "Aujourd’hui, %s"
+
+#: twig/FormattersExtension.php:136
+#, php-format
+msgid "Yesterday, %s"
+msgstr "Hier, %s"
+
+#: twig/FormattersExtension.php:157
 #, php-format
 msgid "%d link per day"
 msgid_plural "%d links per day"
 msgstr[0] "%d lien par jour"
 msgstr[1] "%d liens par jour"
 
-#: twig/FormattersExtension.php:136
+#: twig/FormattersExtension.php:166
 #, php-format
 msgid "%d link per week"
 msgid_plural "%d links per week"
 msgstr[0] "%d lien par semaine"
 msgstr[1] "%d liens par semaine"
 
-#: twig/FormattersExtension.php:145
+#: twig/FormattersExtension.php:175
 #, php-format
 msgid "%d link per month"
 msgid_plural "%d links per month"
 msgstr[0] "%d lien par mois"
 msgstr[1] "%d liens par mois"
 
-#: twig/FormattersExtension.php:154
+#: twig/FormattersExtension.php:184
 #, php-format
 msgid "%d link per year"
 msgid_plural "%d links per year"
 msgstr[0] "%d lien par an"
 msgstr[1] "%d liens par an"
 
-#: twig/FormattersExtension.php:161
+#: twig/FormattersExtension.php:191
 msgid "Inactive"
 msgstr "Inactif"
 
@@ -821,8 +831,8 @@ msgstr "aucun lien"
 
 #: views/collections/_collection.html.twig:23
 #: views/feeds/_feed_follow.html.twig:20 views/journal/index.html.twig:26
-#: views/journal/index.html.twig:97 views/links/_pagination_count.html.twig:7
-#: views/streams/_timeline.html.twig:9 views/streams/_timeline.html.twig:82
+#: views/journal/index.html.twig:91 views/links/_pagination_count.html.twig:7
+#: views/streams/_timeline.html.twig:9 views/streams/_timeline.html.twig:76
 #, php-format
 msgid "%s link"
 msgid_plural "%s links"
@@ -1404,8 +1414,8 @@ msgstr "Invitation en attente"
 msgid "Expires on %s"
 msgstr "Expire le %s"
 
-#: views/invitations/_items.html.twig:44 views/journal/index.html.twig:53
-#: views/journal/index.html.twig:107 views/journal/index.html.twig:153
+#: views/invitations/_items.html.twig:44 views/journal/index.html.twig:47
+#: views/journal/index.html.twig:101 views/journal/index.html.twig:147
 #: views/links/_link.html.twig:232 views/links/_link.html.twig:238
 #: views/links/_link_row.html.twig:102 views/links/_link_row.html.twig:108
 #: views/links/show.html.twig:257 views/links/show.html.twig:261
@@ -1413,8 +1423,8 @@ msgstr "Expire le %s"
 #: views/open_invitations/_section.html.twig:42
 #: views/organisations/show.html.twig:76 views/profiles/layout.html.twig:88
 #: views/sources/index.html.twig:48 views/sources/show.html.twig:221
-#: views/streams/_timeline.html.twig:38 views/streams/_timeline.html.twig:93
-#: views/streams/_timeline.html.twig:137 views/streams/show.html.twig:155
+#: views/streams/_timeline.html.twig:32 views/streams/_timeline.html.twig:87
+#: views/streams/_timeline.html.twig:131 views/streams/show.html.twig:155
 #: views/streams/sources/index.html.twig:44
 msgid "Actions"
 msgstr "Actions"
@@ -1545,27 +1555,19 @@ msgstr ""
 "Les liens ne seront plus considérés comme non lus et ne seront plus suggérés "
 "dans le journal. Êtes vous sur·es ?"
 
-#: views/journal/index.html.twig:37 views/streams/_timeline.html.twig:21
-msgid "today"
-msgstr "aujourd’hui"
-
-#: views/journal/index.html.twig:39 views/streams/_timeline.html.twig:23
-msgid "yesterday"
-msgstr "hier"
-
-#: views/journal/index.html.twig:59 views/streams/_timeline.html.twig:44
+#: views/journal/index.html.twig:53 views/streams/_timeline.html.twig:38
 msgid "Actions on the day"
 msgstr "Actions pour la journée"
 
-#: views/journal/index.html.twig:113 views/streams/_timeline.html.twig:99
+#: views/journal/index.html.twig:107 views/streams/_timeline.html.twig:93
 msgid "Actions on the source"
 msgstr "Actions sur la source"
 
-#: views/journal/index.html.twig:158
+#: views/journal/index.html.twig:152
 msgid "Empty the journal"
 msgstr "Vider le journal"
 
-#: views/journal/index.html.twig:164
+#: views/journal/index.html.twig:158
 msgid ""
 "Note: you will need to clear the journal before you can refresh it. Mark the "
 "links as read, to be read later, or remove them with the appropriate actions."
@@ -1574,18 +1576,18 @@ msgstr ""
 "Marquez les liens comme lus, à lire plus tard, ou retirez-les avec les "
 "actions adéquats."
 
-#: views/journal/index.html.twig:169
+#: views/journal/index.html.twig:163
 msgid ""
 "Fill your journal with the content published by the sources that you follow."
 msgstr ""
 "Remplissez votre journal avec le contenu publié par les sources que vous "
 "suivez."
 
-#: views/journal/index.html.twig:175
+#: views/journal/index.html.twig:169
 msgid "There are no relevant links to suggest at this time."
 msgstr "Il n’y a aucun lien pertinent à vous proposer pour le moment."
 
-#: views/journal/index.html.twig:194
+#: views/journal/index.html.twig:188
 msgid "Refresh the journal"
 msgstr "Rafraichir le journal"
 
@@ -3262,21 +3264,11 @@ msgid_plural "No activity for %s days"
 msgstr[0] "Aucune activité pendant %s jour"
 msgstr[1] "Aucune activité pendant %s jours"
 
-#: views/organisations/activity/index.html.twig:44
-#, php-format
-msgid "Today, %s"
-msgstr "Aujourd’hui, %s"
-
-#: views/organisations/activity/index.html.twig:46
-#, php-format
-msgid "Yesterday, %s"
-msgstr "Hier, %s"
-
-#: views/organisations/activity/index.html.twig:79
+#: views/organisations/activity/index.html.twig:69
 msgid "View the previous days"
 msgstr "Afficher les jours précédents"
 
-#: views/organisations/activity/index.html.twig:85
+#: views/organisations/activity/index.html.twig:75
 msgid "🌱 This is the beginning of your organisation."
 msgstr "🌱 C’est ici que commence votre organisation."
 
@@ -4538,11 +4530,11 @@ msgstr ""
 "Un point s’affiche à côté du fil lorsqu’il contient des liens non lus datant "
 "des sept derniers jours."
 
-#: views/streams/_timeline.html.twig:142
+#: views/streams/_timeline.html.twig:136
 msgid "Actions on the links"
 msgstr "Actions sur les liens"
 
-#: views/streams/_timeline.html.twig:156
+#: views/streams/_timeline.html.twig:150
 msgid "There is no link matching your filters."
 msgstr "Il n’y a aucun lien qui correspond à vos filtres."
 

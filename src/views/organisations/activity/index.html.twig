@@ -39,17 +39,7 @@
             <section class="group flow">
                 <header class="group__header">
                     <h2 class="group__title">
-                        <time datetime="{{ day }}">
-                            {%- if day == today -%}
-                                {{ t('Today, %s', [d(date, 'EEEE d MMMM')]) }}
-                            {%- elseif day == yesterday -%}
-                                {{ t('Yesterday, %s', [d(date, 'EEEE d MMMM')]) }}
-                            {%- elseif day | slice(0, 4) == today | slice(0, 4) -%}
-                                {{ d(date, 'EEEE d MMMM') }}
-                            {%- else -%}
-                                {{ d(date, 'EEEE d MMMM y') }}
-                            {%- endif -%}
-                        </time>
+                        <time datetime="{{ day }}">{{ date | format_day }}</time>
                     </h2>
 
                     <div class="group__separator"></div>

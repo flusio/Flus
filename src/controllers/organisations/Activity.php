@@ -58,8 +58,6 @@ class Activity extends BaseController
             'entries_by_days' => $entries_by_days,
             'before' => $before,
             'next_before' => $next_before,
-            'today' => \Minz\Time::now()->format('Y-m-d'),
-            'yesterday' => \Minz\Time::ago(1, 'day')->format('Y-m-d'),
         ]);
     }
 }

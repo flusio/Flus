@@ -41,18 +41,6 @@ class DateGroup
         }
     }
 
-    public function isToday(): bool
-    {
-        $today = \Minz\Time::now();
-        return $this->date->format('Y-m-d') === $today->format('Y-m-d');
-    }
-
-    public function isYesterday(): bool
-    {
-        $yesterday = \Minz\Time::ago(1, 'day');
-        return $this->date->format('Y-m-d') === $yesterday->format('Y-m-d');
-    }
-
     /**
      * Return the source groups sorted by the names of the sources, as the
      * given user sees them.

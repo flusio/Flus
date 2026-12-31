@@ -110,6 +110,36 @@ class FormattersExtension
     }
 
     /**
+     * Format the given day, mentioning if it is today or yesterday.
+     *
+     * The year is displayed only if it is not the current one.
+     */
+    #[AsTwigFilter('format_day')]
+    public static function formatDay(\DateTimeInterface $date): string
+    {
+        // DateTime::format() uses the timezone of the date, while
+        // translateDate() uses the default one. The days must be compared in
+        // the timezone in which they are displayed.
+        $day = \Minz\Template\TwigExtension::translateDate($date, 'y-MM-dd');
+        $today = \Minz\Time::now()->format('Y-m-d');
+        $yesterday = \Minz\Time::ago(1, 'day')->format('Y-m-d');
+        $is_current_year = substr($day, 0, 4) === substr($today, 0, 4);
+
+        $format = $is_current_year ? 'EEEE d MMMM' : 'EEEE d MMMM y';
+        $formatted_date = \Minz\Template\TwigExtension::translateDate($date, $format);
+
+        if ($day === $today) {
+            return \Minz\Template\TwigExtension::translate('Today, %s', [$formatted_date]);
+        }
+
+        if ($day === $yesterday) {
+            return \Minz\Template\TwigExtension::translate('Yesterday, %s', [$formatted_date]);
+        }
+
+        return $formatted_date;
+    }
+
+    /**
      * Format a publication frequency.
      *
      * It displays the frequency in priority by day, then week, month or year,
