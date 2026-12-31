@@ -459,6 +459,14 @@ CREATE TABLE sent_emails (
 
 CREATE INDEX idx_sent_emails_user_id_type_created_at ON sent_emails(user_id, type, created_at);
 
+CREATE TABLE failed_logins (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_failed_logins_user_id_created_at ON failed_logins(user_id, created_at);
+
 CREATE TABLE notes (
     id TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL,

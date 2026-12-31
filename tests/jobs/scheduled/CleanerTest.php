@@ -215,6 +215,23 @@ class CleanerTest extends \PHPUnit\Framework\TestCase
         $this->assertTrue(models\AltchaUsedChallenge::exists($signature));
     }
 
+    public function testPerformDeletesOldFailedLogins(): void
+    {
+        $user = UserFactory::create();
+        $this->freeze(\Minz\Time::ago(25, 'hours'));
+        $old_failed_login = new models\FailedLogin($user);
+        $old_failed_login->save();
+        $this->unfreeze();
+        $failed_login = new models\FailedLogin($user);
+        $failed_login->save();
+        $cleaner_job = new Cleaner();
+
+        $cleaner_job->perform();
+
+        $this->assertFalse(models\FailedLogin::exists($old_failed_login->id));
+        $this->assertTrue(models\FailedLogin::exists($failed_login->id));
+    }
+
     public function testPerformDeletesOldNotValidatedUsers(): void
     {
         /** @var \DateTimeImmutable */

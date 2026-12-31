@@ -99,6 +99,37 @@ class SessionsTest extends \PHPUnit\Framework\TestCase
         );
     }
 
+    public function testCreateFailsIfTooManyLoginsFailed(): void
+    {
+        $email = 'alix@example.com';
+        $password = 'secret';
+        UserFactory::create([
+            'email' => $email,
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        foreach (range(1, models\FailedLogin::MAX_PER_PERIOD) as $i) {
+            $this->apiRun('POST', '/api/v1/sessions', [
+                'email' => $email,
+                'password' => 'not the password',
+                'app_name' => 'My app',
+            ]);
+        }
+
+        $response = $this->apiRun('POST', '/api/v1/sessions', [
+            'email' => $email,
+            'password' => $password,
+            'app_name' => 'My app',
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertApiError(
+            $response,
+            '@base',
+            ['too_many_attempts', 'Too many failed login attempts, try again later.']
+        );
+        $this->assertSame(0, models\Session::count());
+    }
+
     public function testCreateFailsIfPasswordIsInvalid(): void
     {
         $email = 'alix@example.com';

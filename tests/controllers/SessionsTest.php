@@ -337,6 +337,64 @@ class SessionsTest extends \PHPUnit\Framework\TestCase
         $this->assertSame(0, models\Session::count());
     }
 
+    public function testCreateFailsIfTooManyLoginsFailed(): void
+    {
+        $this->freeze();
+        /** @var string */
+        $email = $this->fake('email');
+        /** @var string */
+        $password = $this->fake('password');
+        UserFactory::create([
+            'email' => $email,
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        foreach (range(1, models\FailedLogin::MAX_PER_PERIOD) as $i) {
+            $response = $this->appRun('POST', '/login', [
+                'csrf_token' => $this->csrfToken(forms\Login::class),
+                'email' => $email,
+                'password' => 'not the password',
+            ]);
+            $this->assertResponseContains($response, 'The password is incorrect');
+        }
+
+        $response = $this->appRun('POST', '/login', [
+            'csrf_token' => $this->csrfToken(forms\Login::class),
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'Too many failed login attempts');
+        $this->assertSame(0, models\Session::count());
+    }
+
+    public function testCreateLogsTheUserInIfTheFailedLoginsAreOld(): void
+    {
+        /** @var string */
+        $email = $this->fake('email');
+        /** @var string */
+        $password = $this->fake('password');
+        $user = UserFactory::create([
+            'email' => $email,
+            'password_hash' => models\User::passwordHash($password),
+        ]);
+        $this->freeze(\Minz\Time::ago(models\FailedLogin::PERIOD_IN_MINUTES + 1, 'minutes'));
+        foreach (range(1, models\FailedLogin::MAX_PER_PERIOD) as $i) {
+            $failed_login = new models\FailedLogin($user);
+            $failed_login->save();
+        }
+        $this->unfreeze();
+
+        $response = $this->appRun('POST', '/login', [
+            'csrf_token' => $this->csrfToken(forms\Login::class),
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/');
+        $this->assertSame(1, models\Session::count());
+    }
+
     public function testDeleteDeletesCurrentSessionAndRedirectsToHome(): void
     {
         $this->login();
