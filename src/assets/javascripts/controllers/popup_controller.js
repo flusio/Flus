@@ -51,6 +51,9 @@ export default class extends Controller {
 
     /**
      * Close the menu on Escape keydown.
+     *
+     * The propagation is stopped so Escape doesn't also close the modal
+     * containing the popup.
      */
     closeOnEscape (event) {
         if (event.key !== 'Escape') {
@@ -60,6 +63,8 @@ export default class extends Controller {
         if (!this.element.open) {
             return;
         }
+
+        event.stopPropagation();
 
         this.element.open = false;
 
