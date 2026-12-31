@@ -6,6 +6,7 @@ use App\forms\BaseForm;
 use App\models;
 use App\utils;
 use Minz\Form;
+use Minz\Template\TwigExtension;
 use Minz\Translatable;
 use Minz\Validable;
 
@@ -16,6 +17,8 @@ use Minz\Validable;
 class AskResetPassword extends BaseForm
 {
     use utils\Memoizer;
+
+    public const MAX_EMAILS_PER_HOUR = 5;
 
     #[Form\Field(transform: '\Minz\Email::sanitize')]
     #[Validable\Presence(
@@ -43,6 +46,33 @@ class AskResetPassword extends BaseForm
                 'email',
                 'missing_user',
                 _('We can’t find any account with this email address.'),
+            );
+        }
+    }
+
+    #[Validable\Check]
+    public function checkMaxEmailsPerHour(): void
+    {
+        try {
+            $user = $this->user();
+        } catch (\Minz\Errors\MissingRecordError) {
+            return;
+        }
+
+        $count_sent_emails = models\SentEmail::countByUserSince(
+            $user,
+            since: \Minz\Time::ago(1, 'hour'),
+            type: 'reset_password',
+        );
+
+        if ($count_sent_emails >= self::MAX_EMAILS_PER_HOUR) {
+            $this->addError(
+                '@base',
+                'user.max_reset_emails',
+                TwigExtension::translate(
+                    'You have reached the limit of %d reset emails per hour. Try again later.',
+                    [self::MAX_EMAILS_PER_HOUR],
+                ),
             );
         }
     }

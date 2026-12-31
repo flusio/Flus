@@ -116,6 +116,11 @@ class PasswordsTest extends \PHPUnit\Framework\TestCase
         ]);
 
         $this->assertEmailsCount(1);
+        $this->assertSame(1, models\SentEmail::countByUserSince(
+            $user,
+            since: \Minz\Time::ago(1, 'hour'),
+            type: 'reset_password',
+        ));
         $email_sent = \Minz\Tests\Mailer::take();
         $this->assertNotNull($email_sent);
         $user = $user->reload();
@@ -183,6 +188,56 @@ class PasswordsTest extends \PHPUnit\Framework\TestCase
         $this->assertResponseCode($response, 302, '/');
         $user = $user->reload();
         $this->assertNull($user->reset_token);
+    }
+
+    public function testResetFailsIfTooManyEmailsHaveBeenSent(): void
+    {
+        $this->freeze();
+        /** @var string */
+        $email = $this->fake('email');
+        $user = UserFactory::create([
+            'email' => $email,
+            'reset_token' => null,
+        ]);
+        foreach (range(1, forms\security\AskResetPassword::MAX_EMAILS_PER_HOUR) as $i) {
+            $sent_email = new models\SentEmail($user, 'reset_password');
+            $sent_email->save();
+        }
+
+        $response = $this->appRun('POST', '/password/forgot', [
+            'csrf_token' => $this->csrfToken(forms\security\AskResetPassword::class),
+            'email' => $email,
+        ]);
+
+        $this->assertResponseCode($response, 400);
+        $this->assertResponseContains($response, 'You have reached the limit of 5 reset emails per hour');
+        $this->assertEmailsCount(0);
+        $user = $user->reload();
+        $this->assertNull($user->reset_token);
+    }
+
+    public function testResetSendsAnEmailIfTheLimitWasReachedMoreThanOneHourAgo(): void
+    {
+        /** @var string */
+        $email = $this->fake('email');
+        $user = UserFactory::create([
+            'email' => $email,
+            'reset_token' => null,
+        ]);
+        $this->freeze(\Minz\Time::ago(61, 'minutes'));
+        foreach (range(1, forms\security\AskResetPassword::MAX_EMAILS_PER_HOUR) as $i) {
+            $sent_email = new models\SentEmail($user, 'reset_password');
+            $sent_email->save();
+        }
+        $this->unfreeze();
+
+        $response = $this->appRun('POST', '/password/forgot', [
+            'csrf_token' => $this->csrfToken(forms\security\AskResetPassword::class),
+            'email' => $email,
+        ]);
+
+        $this->assertResponseCode($response, 302, '/password/forgot');
+        $this->assertEmailsCount(1);
     }
 
     public function testResetFailsIfEmailIsEmpty(): void
