@@ -240,19 +240,28 @@
 }
 
 .link__counter {
+    --counter-height: 1.25em;
+
     position: absolute;
-    right: 0.2em;
-    bottom: 0.2em;
+    right: 0;
+    bottom: 0;
 
-    display: inline-block;
-    padding: 0.1em 0.3em;
+    display: flex;
+    min-width: var(--counter-height);
+    height: var(--counter-height);
+    padding: 0 0.3em;
 
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-accent-base);
     font-size: var(--font-size-smaller);
     line-height: 1;
-    text-align: center;
+    font-variant-numeric: lining-nums;
 
-    background-color: var(--color-accent-bg);
-    border-radius: 50%;
+    background-color: var(--color-accent-text-contrast);
+    box-shadow: 0 0 0 2px var(--color-background);
+    border-radius: calc(var(--counter-height) / 2);
 }
 
 /* The rows are a compact alternative to the cards above. */
