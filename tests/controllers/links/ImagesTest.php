@@ -97,7 +97,8 @@ class ImagesTest extends \PHPUnit\Framework\TestCase
             'owner_id' => $user->owner()->id,
             'image_filename' => $previous_image_filename,
         ]);
-        $copied_link = models\Link::copy($link, UserFactory::create());
+        $other_user = UserFactory::create();
+        $copied_link = models\Link::copy($link, $other_user->owner(), by: $other_user);
         $copied_link->save();
 
         $response = $this->appRun('POST', "/links/{$link->id}/image", [

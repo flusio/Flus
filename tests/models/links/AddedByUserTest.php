@@ -61,7 +61,7 @@ class AddedByUserTest extends \PHPUnit\Framework\TestCase
             'url' => $url,
         ]);
 
-        $copied_link = models\Link::copy($link, $user);
+        $copied_link = models\Link::copy($link, $user->owner(), by: $user);
 
         $this->assertSame($url, $copied_link->url);
         $this->assertSame($link->url_hash, $copied_link->url_hash);

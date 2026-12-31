@@ -112,7 +112,7 @@ trait HasLinks
         // The last not owned links must be copied to the current user. These
         // links must be saved in the database!
         foreach ($not_owned_links as $url_hash => $link) {
-            $owned_links[$url_hash] ??= Link::copy($link, $this);
+            $owned_links[$url_hash] ??= Link::copy($link, $this->owner(), by: $this);
         }
 
         return array_values($owned_links);

@@ -98,7 +98,7 @@ class Repairing extends BaseController
         if ($link->url !== $form->url) {
             // The copy is not saved: it only keeps the old URL in memory so
             // that its status can be transferred and dismissed.
-            $old_link = models\Link::copy($link, $user);
+            $old_link = models\Link::copy($link, $user->owner(), by: $user);
 
             $link->url = $form->url;
             $link->url_hash = utils\Belt::hashUrl($link->url);

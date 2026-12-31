@@ -49,15 +49,15 @@ trait AddedByUser
     }
 
     /**
-     * Copy a Link to the given user.
+     * Copy a Link to the given owner. The copy is added by the given user.
      *
      * The URL is kept as it is (i.e. it is not sanitized again) so the copy
      * has the same url_hash as the original link, even if the URL has been
      * sanitized with older rules.
      */
-    public static function copy(self $link, User $user): self
+    public static function copy(self $link, Owner $owner, User $by): self
     {
-        $link_copied = new self($link->url, $user->owner(), by: $user);
+        $link_copied = new self($link->url, $owner, $by);
 
         $link_copied->url = $link->url;
         $link_copied->url_hash = $link->url_hash;
