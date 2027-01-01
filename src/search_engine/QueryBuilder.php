@@ -23,7 +23,7 @@ abstract class QueryBuilder
      * designating the current one.
      */
     public const DATE_REGEX = '(?:'
-        . '\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?'
+        . '(?!0000)\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?'
         . '|today|current-month|current-year'
         . ')';
 
