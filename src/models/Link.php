@@ -153,14 +153,6 @@ class Link
         }
     }
 
-    /**
-     * Return whether the link URL is a feed URL.
-     */
-    public function isFeedUrl(): bool
-    {
-        return in_array($this->url, $this->url_feeds);
-    }
-
     public function host(): string
     {
         return utils\Belt::host($this->url);
