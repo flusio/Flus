@@ -4,6 +4,7 @@ namespace App\jobs\scheduled;
 
 use App\http;
 use App\models;
+use Minz\Database;
 use tests\factories\FeedFactory;
 use tests\factories\FeedLinkFactory;
 use tests\factories\FetchLogFactory;
@@ -318,6 +319,60 @@ class FeedsSyncTest extends \PHPUnit\Framework\TestCase
         $feed = $feed->reload();
         $this->assertSame($feed_hash, $feed->feed_last_hash);
         $this->assertSame($expected_name, $feed->name);
+    }
+
+    public function testPerformImportsEntriesAgainIfTheyCouldNotBeSaved(): void
+    {
+        $feed_url = 'https://flus.fr/carnet/feeds/all.atom.xml';
+        $entry_url = 'https://flus.fr/carnet/nouveautes-mars-2021.html';
+        $this->cacheHttpResponse($feed_url, <<<TEXT
+            HTTP/2 200 OK
+            Content-Type: application/xml
+
+            <?xml version='1.0' encoding='UTF-8'?>
+            <feed xmlns="http://www.w3.org/2005/Atom">
+                <title>carnet de flus</title>
+                <link href="https://flus.fr/carnet/" rel="alternate" type="text/html" />
+                <id>urn:uuid:4c04fe8e-c966-5b7e-af89-74d092a6ccb0</id>
+                <entry>
+                    <title>Les nouveautés de mars 2021</title>
+                    <id>urn:uuid:027e66f5-8137-5040-919d-6377c478ae9d</id>
+                    <link href="{$entry_url}" rel="alternate" type="text/html" />
+                    <published>2021-03-30T11:26:00+02:00</published>
+                </entry>
+            </feed>
+            TEXT);
+        $feeds_sync_job = new FeedsSync();
+        // The test must run out of a transaction, as PostgreSQL refuses any
+        // query after an error.
+        $database = Database::get();
+        $database->commit();
+
+        try {
+            $feed = FeedFactory::create([
+                'feed_url' => $feed_url,
+                'feed_fetched_next_at' => \Minz\Time::now(),
+                'feed_last_hash' => null,
+            ]);
+
+            $database->exec('ALTER TABLE links ADD CONSTRAINT refuse_all CHECK (false)');
+            $feeds_sync_job->perform();
+            $database->exec('ALTER TABLE links DROP CONSTRAINT refuse_all');
+
+            $this->assertSame(0, models\Link::count());
+
+            models\Feed::update($feed->id, ['feed_fetched_next_at' => \Minz\Time::now()]);
+            $feeds_sync_job->perform();
+
+            $this->assertTrue(models\Link::existsBy(['url' => $entry_url]));
+        } finally {
+            $database->exec('ALTER TABLE links DROP CONSTRAINT IF EXISTS refuse_all');
+            models\Link::deleteAll();
+            models\Feed::deleteAll();
+            models\User::deleteAll();
+            http\FetchLog::deleteAll();
+            $database->beginTransaction();
+        }
     }
 
     public function testPerformDuplicatesLinkUrlIfNotInCollection(): void

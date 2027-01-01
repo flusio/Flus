@@ -110,7 +110,6 @@ class FeedFetcher
             return;
         }
 
-        $feed->feed_last_hash = $feed_hash;
         $feed->feed_type = $parsed_feed->type;
 
         $title = utils\Belt::cut(trim($parsed_feed->title), models\Feed::NAME_MAX_LENGTH);
@@ -264,6 +263,10 @@ class FeedFetcher
         // We now can insert the links and links_to_collections via a bulkInsert
         models\Link::bulkInsert($links_to_create);
         models\LinkToList::bulkInsert($links_to_lists_to_create);
+
+        // Must be done once the links are saved. Otherwise, if it fails, the
+        // next fetch would consider that there is nothing new to import.
+        $feed->feed_last_hash = $feed_hash;
 
         $feed->syncPublicationFrequencyPerYear();
 
