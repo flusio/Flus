@@ -153,7 +153,7 @@ class Passwords extends BaseController
 
         // also, the user might be connected with a different account so we
         // make sure to log him in with the current one.
-        $session = auth\CurrentUser::createBrowserSession($user);
+        $session = auth\CurrentUser::createBrowserSession($user, $request);
 
         $response = Response::redirect('home');
         auth\SessionCookie::set($response, $session);

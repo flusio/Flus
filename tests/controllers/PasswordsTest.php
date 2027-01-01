@@ -433,6 +433,8 @@ class PasswordsTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($new_session);
         $this->assertNotSame($session->id, $new_session->id);
         $this->assertSame($user->id, $new_session->user_id);
+        $this->assertNotSame('unknown', $new_session->name);
+        $this->assertNotSame('unknown', $new_session->ip);
     }
 
     public function testUpdateFailsIfTokenIsNotPassed(): void
