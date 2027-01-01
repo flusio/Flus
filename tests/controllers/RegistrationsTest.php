@@ -187,6 +187,10 @@ class RegistrationsTest extends \PHPUnit\Framework\TestCase
         $this->assertNotNull($user);
         $this->assertSame($email, $user->email);
         $this->assertSame(1, models\Session::count());
+        $session = models\Session::take();
+        $this->assertNotNull($session);
+        $this->assertNotSame('unknown', $session->name);
+        $this->assertNotSame('unknown', $session->ip);
     }
 
     public function testCreateReturnsACookie(): void

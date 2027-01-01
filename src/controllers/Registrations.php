@@ -111,7 +111,7 @@ class Registrations extends BaseController
         $user->save();
 
         // Initialize the current session
-        $session = auth\CurrentUser::createBrowserSession($user);
+        $session = auth\CurrentUser::createBrowserSession($user, $request);
 
         $mailer_job = new Mailer\Job();
         $mailer_job->performAsap(mailers\Users::class, 'sendAccountValidationEmail', $user->id);
