@@ -28,9 +28,4 @@ trait HasFeatureFlags
     {
         return $this->memoize('feature_flag_beta', fn(): bool => FeatureFlag::isEnabled('beta', $this));
     }
-
-    public function isAlphaEnabled(): bool
-    {
-        return $this->memoize('feature_flag_alpha', fn(): bool => FeatureFlag::isEnabled('alpha', $this));
-    }
 }

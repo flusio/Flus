@@ -4,26 +4,6 @@ namespace App\utils;
 
 class BeltTest extends \PHPUnit\Framework\TestCase
 {
-    public function testStripsStart(): void
-    {
-        $string = 'foobar';
-        $substring = 'foo';
-
-        $result = Belt::stripsStart($string, $substring);
-
-        $this->assertSame('bar', $result);
-    }
-
-    public function testStripsStartDoesNotStartWith(): void
-    {
-        $string = 'foobar';
-        $substring = 'bar';
-
-        $result = Belt::stripsStart($string, $substring);
-
-        $this->assertSame('foobar', $result);
-    }
-
     public function testStripsEnd(): void
     {
         $string = 'foobar';

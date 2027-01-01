@@ -11,20 +11,6 @@ namespace App\utils;
 class Belt
 {
     /**
-     * Strip a substring if string starts with.
-     *
-     * If the string doesn’t start with substring, the string is returned.
-     */
-    public static function stripsStart(string $string, string $substring): string
-    {
-        if (str_starts_with($string, $substring)) {
-            return substr($string, strlen($substring));
-        } else {
-            return $string;
-        }
-    }
-
-    /**
      * Strip a substring if string ends with.
      *
      * If the string doesn’t end with substring, the string is returned.

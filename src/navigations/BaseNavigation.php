@@ -15,26 +15,6 @@ abstract class BaseNavigation
 
     abstract public function title(): string;
 
-    public function currentLabel(): string
-    {
-        $items = [];
-        foreach ($this->elements() as $element) {
-            if ($element instanceof ItemGroup) {
-                $items = array_merge($items, $element->items);
-            } elseif ($element instanceof Item) {
-                $items[] = $element;
-            }
-        }
-
-        foreach ($items as $item) {
-            if ($item instanceof Item && $this->isCurrent($item)) {
-                return $item->label;
-            }
-        }
-
-        return '';
-    }
-
     public function isCurrent(Item $item): bool
     {
         return $item->key === $this->current;
