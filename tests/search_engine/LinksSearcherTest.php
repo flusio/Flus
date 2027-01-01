@@ -870,4 +870,12 @@ class LinksSearcherTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame(1, $count);
     }
+
+    public function testBuildQueryFailsIfYearIsZero(): void
+    {
+        $this->expectException(SyntaxError::class);
+        $this->expectExceptionCode(SyntaxError::QUALIFIER_VALUE_INVALID);
+
+        LinksSearcher::buildQuery('date:2026..0000', 'links');
+    }
 }
